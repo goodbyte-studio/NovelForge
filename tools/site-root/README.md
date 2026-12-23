@@ -5,14 +5,11 @@ GitHub Pages serves a *project* site (this one, NovelForge) from
 `llms.txt` at the **root of a host**, so on their own the copies inside
 `site/` are never found.
 
-The root of `goodbyte-studio.github.io` is served from a repository named exactly
-that. To publish these files:
+The shared host-root repository [goodbyte-studio.github.io](https://github.com/goodbyte-studio/goodbyte-studio.github.io) already exists and handles discovery for multiple Goodbyte Studio projects. The files in this folder are **NovelForge-only examples**, not a complete root site.
 
-1. On GitHub, create a **public** repository named `goodbyte-studio.github.io`.
-2. Put the files in this folder at the top of it: `robots.txt`, `llms.txt`
-   and `index.html` (not this README).
-3. In that repository's Settings > Pages, publish from the `main` branch,
-   folder `/ (root)`.
+1. Keep other projects' sitemap directives in the live host-root `robots.txt`.
+2. Merge any new NovelForge discovery links into the shared `llms.txt`.
+3. Do not replace the shared `index.html` with this example redirect.
 4. Check that https://goodbyte-studio.github.io/robots.txt and
    https://goodbyte-studio.github.io/llms.txt open in a browser.
 

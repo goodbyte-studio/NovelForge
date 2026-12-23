@@ -22,9 +22,7 @@ even if you never touch the code yourself. Include:
 2. Keep the change scoped — one fix or one feature per pull request, not a
    grab-bag. It's much easier to review and much easier to revert if
    something's wrong with just one part of it.
-3. There is currently no automated test suite (see `CLAUDE.md` for why, and
-   for what a good first one would cover). Until there is, describe how you
-   tested the change by hand in the PR description.
+3. Run the automated suite on Windows with `python -m unittest discover -s tests -t .` and check the generated site with `python tools/build_site.py --check`. Follow the isolation safeguards in `CLAUDE.md`: never test against a real novel or private user workspace. Describe any manual or visual checks in the PR description.
 4. Follow the two rules that already shape this codebase:
    - Every window must fit any screen/DPI scaling — use `center_window()`
      in `novelforge/ui/widgets.py`, never call `.geometry()` directly.

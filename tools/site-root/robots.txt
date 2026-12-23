@@ -1,4 +1,4 @@
-# goodbyte-studio.github.io: the only project here is NovelForge, at /NovelForge/.
+# NovelForge-only discovery example for /NovelForge/ on goodbyte-studio.github.io.
 # Search engines and AI assistants are welcome.
 
 User-agent: *

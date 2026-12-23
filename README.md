@@ -852,9 +852,7 @@ bank's app...), or enter the ID by hand. Either way — thank you.
 ## Contributing
 
 Bug reports and feature ideas are welcome — [open an issue](../../issues/new/choose).
-If you want to submit code, see `CONTRIBUTING.md` for the two rules that
-matter and how to test a change by hand (there's no automated test suite
-yet). `CLAUDE.md` has the module map if you want to understand the codebase
+If you want to submit code, see [`CONTRIBUTING.md`](CONTRIBUTING.md) for the two rules that matter and the automated and manual checks. The Windows test suite runs with `python -m unittest discover -s tests -t .`; website generation is checked with `python tools/build_site.py --check`. `CLAUDE.md` has the module map if you want to understand the codebase
 first — this whole project was built through AI pairing, so that file is
 the closest thing it has to onboarding docs.
 

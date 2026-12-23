@@ -559,10 +559,11 @@ def root_files() -> Dict[Path, str]:
     Crawlers look for robots.txt and llms.txt at the *root of a host*, and this
     site is a project page under /NovelForge/, so on its own it cannot be
     found by them however well it is written. GitHub serves the account's own
-    root from a repository named `<account>.github.io`; these files are what to
-    put there. Nothing here is published by this script.
+    root from a repository named `<account>.github.io`; these are project-specific
+    examples to merge carefully into shared root files. Nothing here is published
+    by this script.
     """
-    lines = ["# goodbyte-studio.github.io: the only project here is NovelForge, at /NovelForge/.",
+    lines = ["# NovelForge-only discovery example for /NovelForge/ on goodbyte-studio.github.io.",
              "# Search engines and AI assistants are welcome.", "",
              "User-agent: *", "Allow: /", ""]
     for bot in CRAWLERS:
@@ -592,14 +593,11 @@ GitHub Pages serves a *project* site (this one, NovelForge) from
 `llms.txt` at the **root of a host**, so on their own the copies inside
 `site/` are never found.
 
-The root of `goodbyte-studio.github.io` is served from a repository named exactly
-that. To publish these files:
+The shared host-root repository [goodbyte-studio.github.io](https://github.com/goodbyte-studio/goodbyte-studio.github.io) already exists and handles discovery for multiple Goodbyte Studio projects. The files in this folder are **NovelForge-only examples**, not a complete root site.
 
-1. On GitHub, create a **public** repository named `goodbyte-studio.github.io`.
-2. Put the files in this folder at the top of it: `robots.txt`, `llms.txt`
-   and `index.html` (not this README).
-3. In that repository's Settings > Pages, publish from the `main` branch,
-   folder `/ (root)`.
+1. Keep other projects' sitemap directives in the live host-root `robots.txt`.
+2. Merge any new NovelForge discovery links into the shared `llms.txt`.
+3. Do not replace the shared `index.html` with this example redirect.
 4. Check that {SITE.rsplit('NovelForge/', 1)[0]}robots.txt and
    {SITE.rsplit('NovelForge/', 1)[0]}llms.txt open in a browser.
 

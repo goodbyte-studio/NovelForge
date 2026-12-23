@@ -537,10 +537,7 @@ Applebot-Extended, CCBot and others; `llms.txt` is a short plain-text summary.
 **But crawlers only read `robots.txt` and `llms.txt` at the root of a host**, and
 this is a *project* page under `/NovelForge/`, so those two files inside `site/`
 are not found by anything on their own. The fix is a repository named exactly
-`goodbyte-studio.github.io`; `tools/site-root/` holds the ready-made files (also
-generated) and a README with the steps. **Creating that repository was offered to
-the user, not done** - it is a new public repo under their account. Sitemap
-submission in Search Console works regardless of location.
+`goodbyte-studio.github.io`. That shared host-root repository now exists and serves discovery files for NovelForge, Magic Apply and the Goodbyte Studio portfolio. `tools/site-root/` holds generated project-specific examples; do not copy them over the shared root. Merge sitemap/discovery additions into the dedicated host-root repository while retaining every project. Sitemap submission in Search Console works regardless of location.
 
 **Google Search Console** is a URL-prefix property for the project page, verified
 by the `google-site-verification` meta tag on the home page (it is in
