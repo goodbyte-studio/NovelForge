@@ -39,7 +39,7 @@ to ask them to narrow it down technically.
 - **`site/`** — the project's public website (a multi-page marketing and
   documentation site: features, the map maker, an honest comparison, FAQ,
   download help, changelog), hosted free on GitHub Pages at
-  `https://sideeffects69.github.io/NovelForge/`. Plain HTML/CSS and one tiny
+  `https://goodbyte-studio.github.io/NovelForge/`. Plain HTML/CSS and one tiny
   script; **generated** from `tools/site/` by `tools/build_site.py` and the
   output is committed. This is **not the app** in any form. See the dedicated
   section below before touching it.
@@ -537,7 +537,7 @@ Applebot-Extended, CCBot and others; `llms.txt` is a short plain-text summary.
 **But crawlers only read `robots.txt` and `llms.txt` at the root of a host**, and
 this is a *project* page under `/NovelForge/`, so those two files inside `site/`
 are not found by anything on their own. The fix is a repository named exactly
-`sideeffects69.github.io`; `tools/site-root/` holds the ready-made files (also
+`goodbyte-studio.github.io`; `tools/site-root/` holds the ready-made files (also
 generated) and a README with the steps. **Creating that repository was offered to
 the user, not done** - it is a new public repo under their account. Sitemap
 submission in Search Console works regardless of location.
@@ -738,7 +738,7 @@ change it.
    Without `gh`, either use the website (Releases > Draft a new release > pick
    the tag > paste the notes) or the API, which is how 2.1.0 was made: POST
    `{tag_name, target_commitish, name, body, draft, prerelease, make_latest}` to
-   `https://api.github.com/repos/sideeffects69/NovelForge/releases` with the
+   `https://api.github.com/repos/goodbyte-studio/NovelForge/releases` with the
    token Git Credential Manager already holds. Get it with `git credential
    fill` (protocol=https, host=github.com) and `GCM_INTERACTIVE=never` so it can
    never open a prompt; keep it in memory, send it in one header, never print or
@@ -746,9 +746,9 @@ change it.
 5. Anything pushed under `site/` deploys Pages by itself (about a minute; the
    run is visible under the repo's Actions tab).
 6. Check it from the outside, not just from the working folder:
-   `https://github.com/sideeffects69/NovelForge/releases/latest` must redirect to
+   `https://github.com/goodbyte-studio/NovelForge/releases/latest` must redirect to
    the new tag (that is the site's Download button); the Pages run for the push
-   must be green (`api.github.com/repos/sideeffects69/NovelForge/actions/runs`);
+   must be green (`api.github.com/repos/goodbyte-studio/NovelForge/actions/runs`);
    and the live screenshots must be byte-identical to `site/assets/screenshots/`.
    Then download the tag's source zip into a short path (`C:
 f_rel`) and run
@@ -757,7 +757,7 @@ f_rel`) and run
 
 The `v1.0.0` release notes still link to the pre-rename username
 (`om-abhyankar.github.io`), which is dead - GitHub Pages does not redirect a
-renamed account. Use `sideeffects69` in anything new.
+renamed account. Use `goodbyte-studio` in anything new.
 
 ## Running it
 
@@ -787,5 +787,5 @@ python -m http.server 8000 --directory site   # then open localhost:8000
 ```
 Deploys automatically on every push to `main` that touches `site/**`
 (`.github/workflows/deploy-pages.yml`) to
-https://sideeffects69.github.io/NovelForge/ - no manual deploy step. `Write.bat`
+https://goodbyte-studio.github.io/NovelForge/ - no manual deploy step. `Write.bat`
 installs `python-docx` and `Pillow` on first run if they are missing.

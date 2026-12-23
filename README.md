@@ -12,7 +12,7 @@ database you hope to export from someday.**
 [![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-3776AB.svg)](#requirements)
 [![No account, no cloud, no telemetry](https://img.shields.io/badge/Cloud-None-success.svg)](#where-your-work-lives)
 [![Support this project](https://img.shields.io/badge/Support-Donate-ff69b4.svg)](#support-novelforge)
-[![Website](https://img.shields.io/badge/website-NovelForge-6e3a22.svg)](https://sideeffects69.github.io/NovelForge/)
+[![Website](https://img.shields.io/badge/website-NovelForge-6e3a22.svg)](https://goodbyte-studio.github.io/NovelForge/)
 
 Every single thing NovelForge creates — every scene, every character sheet,
 every map — is a real Microsoft Word document sitting in a folder on your own
@@ -126,7 +126,7 @@ That is the whole loop. Everything below is detail you can read when you need it
 
 ## The website
 
-**[sideeffects69.github.io/NovelForge](https://sideeffects69.github.io/NovelForge/)**
+**[goodbyte-studio.github.io/NovelForge](https://goodbyte-studio.github.io/NovelForge/)**
 — features, the map maker, an honest comparison with Scrivener, Atticus and
 others, a FAQ, download help and a changelog, if you'd rather look before you
 download. It's a website *about* the app, not the app itself: NovelForge can't
@@ -857,3 +857,7 @@ matter and how to test a change by hand (there's no automated test suite
 yet). `CLAUDE.md` has the module map if you want to understand the codebase
 first — this whole project was built through AI pairing, so that file is
 the closest thing it has to onboarding docs.
+
+## Goodbyte Studio
+
+Explore the [Goodbyte Studio project portfolio](https://goodbyte-studio.github.io/goodbyte-studio-site/) for the studio's current project listings and updates.

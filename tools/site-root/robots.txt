@@ -1,4 +1,4 @@
-# sideeffects69.github.io: the only project here is NovelForge, at /NovelForge/.
+# goodbyte-studio.github.io: the only project here is NovelForge, at /NovelForge/.
 # Search engines and AI assistants are welcome.
 
 User-agent: *
@@ -73,5 +73,5 @@ Allow: /
 User-agent: Bytespider
 Allow: /
 
-Sitemap: https://sideeffects69.github.io/NovelForge/sitemap.xml
-# Plain-text summary for language models: https://sideeffects69.github.io/NovelForge/llms.txt
+Sitemap: https://goodbyte-studio.github.io/NovelForge/sitemap.xml
+# Plain-text summary for language models: https://goodbyte-studio.github.io/NovelForge/llms.txt

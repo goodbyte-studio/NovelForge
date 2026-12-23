@@ -33,8 +33,8 @@ OUT = ROOT / "site"
 # Files for the ROOT of the host (see root_files); kept in step with the site.
 HOST_ROOT = ROOT / "tools" / "site-root"
 
-SITE = "https://sideeffects69.github.io/NovelForge/"
-REPO = "https://github.com/sideeffects69/NovelForge"
+SITE = "https://goodbyte-studio.github.io/NovelForge/"
+REPO = "https://github.com/goodbyte-studio/NovelForge"
 VERSION = "2.2.0"
 RELEASED = "2026-09-20"
 NAME = "NovelForge"
@@ -206,7 +206,7 @@ def software_graph() -> Dict:
 def base_graph() -> List[Dict]:
     return [
         {"@type": "Person", "@id": SITE + "#author", "name": AUTHOR,
-         "url": "https://github.com/sideeffects69"},
+         "url": "https://github.com/goodbyte-studio"},
         {"@type": "WebSite", "@id": SITE + "#website", "url": SITE, "name": NAME,
          "description": "Free, open-source novel writing software for Windows.",
          "inLanguage": "en", "publisher": {"@id": SITE + "#author"}},
@@ -554,7 +554,7 @@ def llms_full() -> str:
 
 def root_files() -> Dict[Path, str]:
     """
-    What belongs at the top of sideeffects69.github.io, for a repository of that name.
+    What belongs at the top of goodbyte-studio.github.io, for a repository of that name.
 
     Crawlers look for robots.txt and llms.txt at the *root of a host*, and this
     site is a project page under /NovelForge/, so on its own it cannot be
@@ -562,7 +562,7 @@ def root_files() -> Dict[Path, str]:
     root from a repository named `<account>.github.io`; these files are what to
     put there. Nothing here is published by this script.
     """
-    lines = ["# sideeffects69.github.io: the only project here is NovelForge, at /NovelForge/.",
+    lines = ["# goodbyte-studio.github.io: the only project here is NovelForge, at /NovelForge/.",
              "# Search engines and AI assistants are welcome.", "",
              "User-agent: *", "Allow: /", ""]
     for bot in CRAWLERS:
@@ -585,17 +585,17 @@ def root_files() -> Dict[Path, str]:
 </body>
 </html>
 """
-    readme = f"""# Files for the root of sideeffects69.github.io
+    readme = f"""# Files for the root of goodbyte-studio.github.io
 
 GitHub Pages serves a *project* site (this one, NovelForge) from
 `/NovelForge/`. Search engines and AI crawlers only look for `robots.txt` and
 `llms.txt` at the **root of a host**, so on their own the copies inside
 `site/` are never found.
 
-The root of `sideeffects69.github.io` is served from a repository named exactly
+The root of `goodbyte-studio.github.io` is served from a repository named exactly
 that. To publish these files:
 
-1. On GitHub, create a **public** repository named `sideeffects69.github.io`.
+1. On GitHub, create a **public** repository named `goodbyte-studio.github.io`.
 2. Put the files in this folder at the top of it: `robots.txt`, `llms.txt`
    and `index.html` (not this README).
 3. In that repository's Settings > Pages, publish from the `main` branch,
