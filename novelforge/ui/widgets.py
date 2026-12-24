@@ -869,7 +869,7 @@ class StatusBar(ttk.Frame):
 # off the screen. That is the "I have to maximise and resize before I can
 # click anything" problem.
 
-#: Cached work area, so a hundred dialogs do not each make a system call.
+#: Cached fallback work area for platforms without monitor-specific metrics.
 _WORK_AREA: Optional[Tuple[int, int, int, int]] = None
 
 #: Breathing room left around a clamped window so it never looks wedged in.
@@ -880,11 +880,17 @@ def screen_work_area(window: tk.Misc) -> Tuple[int, int, int, int]:
     """
     The usable desktop as (x, y, width, height) - the screen minus the taskbar.
 
-    Windows reports this properly through SPI_GETWORKAREA, which also handles
-    a taskbar docked to the side or the top. Anywhere else, or if the call
+    Windows reports the current monitor through GetMonitorInfoW, with
+    SPI_GETWORKAREA as a primary-monitor fallback. Anywhere else, or if the call
     fails, fall back to the full screen less a taskbar-sized strip: too
     cautious by a few pixels is survivable, too generous is not.
     """
+    from .dpi import windows_monitor_work_area
+    # Windows taskbar and the owner monitor may change mid-session. The old
+    # process-wide primary-monitor cache stranded secondary-monitor dialogs.
+    native = windows_monitor_work_area(window)
+    if native is not None:
+        return native
     global _WORK_AREA
     if _WORK_AREA is not None:
         return _WORK_AREA
@@ -934,15 +940,25 @@ def window_chrome(window: tk.Misc) -> Tuple[int, int]:
     that leaves the bottom edge - and every OK button on it - under the
     taskbar, which is precisely the bug this whole module exists to kill.
     """
+    import sys
     global _CHROME
-    if _CHROME is not None:
+    if _CHROME is not None and sys.platform != "win32":
         return _CHROME
 
     chrome = (16, 40)
     try:
         import ctypes
 
-        metric = ctypes.windll.user32.GetSystemMetrics
+        from .dpi import initial_window_dpi
+        user32 = ctypes.windll.user32
+        if hasattr(user32, "GetSystemMetricsForDpi"):
+            native = user32.GetSystemMetricsForDpi
+            native.argtypes = [ctypes.c_int, ctypes.c_uint]
+            native.restype = ctypes.c_int
+            dpi = round(initial_window_dpi(window))
+            metric = lambda key: native(key, dpi)
+        else:
+            metric = user32.GetSystemMetrics
         caption = metric(4)          # SM_CYCAPTION
         frame_x = metric(32)         # SM_CXSIZEFRAME
         frame_y = metric(33)         # SM_CYSIZEFRAME
