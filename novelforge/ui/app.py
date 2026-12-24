@@ -125,6 +125,7 @@ class App(WritingIntelligence, tk.Tk):
         self._inspector_visible = True
         self._normal_panes = (True, True)
         self._workspace_fit_job = None
+        self._workspace_size_job = None
         self._auto_hidden_inspector = False
         self._loaded_scene_revision = None
 
@@ -643,7 +644,7 @@ class App(WritingIntelligence, tk.Tk):
         self.tree.bind("<Button-3>", self.on_tree_right_click)
         bind_tree_shortcuts(self.tree)
         self._configure_tree_tags()
-        self.panes.add(self.binder_card, weight=0)
+        self.panes.add(self.binder_card, weight=1)
 
         # -- centre: a header, and the writing sheet ---------------------
         self.centre_card = Card(self.panes)
@@ -726,7 +727,7 @@ class App(WritingIntelligence, tk.Tk):
                                                pady=(0, 4), padx=2)
         self.inspector = ScrollFrame(self.inspector_frame)
         self.inspector.grid(row=1, column=0, sticky="nsew")
-        self.panes.add(self.inspector_card, weight=0)
+        self.panes.add(self.inspector_card, weight=1)
 
         self.status = StatusBar(self)
         self.status.grid(row=3, column=0, sticky="ew")
@@ -754,7 +755,9 @@ class App(WritingIntelligence, tk.Tk):
             self._set_side_panes(True, True)
 
     def _initial_workspace_widths(self) -> None:
-        """Set practical widths after pane insertion; sashes stay draggable."""
+        """Set practical widths after native pane insertion has settled."""
+        self._workspace_size_job = None
+        self.panes.update_idletasks()
         width = self.panes.winfo_width()
         if width < 500:
             return
@@ -3859,13 +3862,18 @@ class App(WritingIntelligence, tk.Tk):
                 self.panes.forget(card)
             elif visible and not present:
                 if card is self.binder_card:
-                    self.panes.insert(0, card, weight=0)
+                    self.panes.insert(0, card, weight=1)
                 else:
-                    self.panes.add(card, weight=0)
+                    self.panes.add(card, weight=1)
         self._binder_visible, self._inspector_visible = binder, inspector
         self.binder_toggle.configure(text="Hide Binder" if binder else "Show Binder")
         self.inspector_toggle.configure(text="Hide Inspector" if inspector else "Show Inspector")
-        self.after_idle(self._initial_workspace_widths)
+        # Tk on Windows can defer reattaching a forgotten pane until the
+        # geometry pass. Setting its sash at once can leave it zero-width.
+        # Give the new pane a non-zero resize weight and resize after mapping.
+        if self._workspace_size_job is not None:
+            self.after_cancel(self._workspace_size_job)
+        self._workspace_size_job = self.after(50, self._initial_workspace_widths)
         self._fit_workspace()
 
     def cmd_toggle_binder(self) -> None:

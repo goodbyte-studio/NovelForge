@@ -187,7 +187,11 @@ class MainWindow(unittest.TestCase):
                 if app._workspace_is_compact():
                     app.inspector_toggle.invoke()
                     self.pump(0.4)
-                    self.assertTrue(app.inspector_card.winfo_ismapped())
+                    self.assertTrue(app._inspector_visible, "Show Inspector command must set visible state")
+                    self.assertIn(str(app.inspector_card), tuple(map(str, app.panes.panes())))
+                    self.assertTrue(app.inspector_card.winfo_ismapped(),
+                                    f"Inspector attached but not displayed, width={app.inspector_card.winfo_width()}, center={app.centre_card.winfo_width()}, pane width={app.panes.winfo_width()}")
+                    self.assertGreaterEqual(app.inspector_card.winfo_width(), 220)
                     self.assertFalse(app.binder_card.winfo_ismapped())
                     self.assertGreaterEqual(app.centre_card.winfo_width(),
                                             int(app.panes.winfo_width() * 0.48))

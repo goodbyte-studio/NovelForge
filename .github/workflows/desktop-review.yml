@@ -16,13 +16,17 @@ jobs:
           python-version: "3.13"
       - name: Install existing dependencies
         run: python -m pip install -r requirements.txt
+      - name: Compact desktop geometry gate
+        run: python -u -m unittest -v tests.test_gui_smoke.MainWindow.test_compact_workbench_keeps_the_writing_surface_and_access_to_inspector
       - name: Verify Tk display and isolated test suite
         run: |
           python -c "import tkinter; r=tkinter.Tk(); r.update(); print('Tk display:', r.winfo_screenwidth(), r.winfo_screenheight()); r.destroy()"
           python -u -m unittest discover -v -s tests -t .
       - name: Render actual app on synthetic novel
+        if: always()
         run: python tools/uishots/run.py --out review-shots --themes monochrome --quick --client-only
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: desktop-review-screenshots
           path: review-shots/
