@@ -101,7 +101,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     permissions:
-      actions: read
+      actions: write  # explicit Pages dispatch after GITHUB_TOKEN publication
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
@@ -159,4 +159,11 @@ jobs:
           $assets = @($manifest.assets | ForEach-Object { "release-assets/$_" })
           $assets += "release-assets/SHA256SUMS.txt"
           gh release create $tag --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "NovelForge $($manifest.version)" --notes-file release-assets/release-notes.md @assets
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Refresh Pages after the complete release is public
+        if: steps.release.outputs.publish == 'true'
+        shell: pwsh
+        run: |
+          gh workflow run deploy-pages.yml --repo $env:GITHUB_REPOSITORY --ref main
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

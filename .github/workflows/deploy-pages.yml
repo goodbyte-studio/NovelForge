@@ -1,13 +1,21 @@
 name: Deploy the NovelForge website to GitHub Pages
 
-# site/ is the project's public website - plain static HTML/CSS. It is generated
-# from tools/site/ by tools/build_site.py and the output is committed, so there
-# is nothing to build here. This publishes only that folder: the desktop app's
-# Python code and the unfinished web/ redesign never leave the repo.
+# Deploy only after the matching stable release and its complete asset set exist.
+# Main pushes can update site copy, but a not-yet-published version keeps the
+# existing Pages deployment intact. The release workflow explicitly dispatches
+# this after publication because token-created release events may not run it.
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/deploy-pages.yml"]
+    paths:
+      - "site/**"
+      - "tools/site/**"
+      - "tools/build_site.py"
+      - "tools/published_site.py"
+      - "novelforge/__init__.py"
+      - ".github/workflows/deploy-pages.yml"
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -22,14 +30,31 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install site image metadata dependency
+        run: python -m pip install Pillow==13.0.0
+      - name: Validate published version and regenerate Pages
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m tools.published_site
       - uses: actions/configure-pages@v5
+        if: steps.release.outputs.deploy == 'true'
       - uses: actions/upload-pages-artifact@v3
+        if: steps.release.outputs.deploy == 'true'
         with:
           path: site
       - id: deployment
+        if: steps.release.outputs.deploy == 'true'
         uses: actions/deploy-pages@v4

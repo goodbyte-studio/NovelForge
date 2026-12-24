@@ -5,7 +5,7 @@
 ## Key facts
 
 - Name: NovelForge; author: Om Abhyankar; licence: MIT; price: free forever.
-- Current version: 2.3.1 (released 2026-12-25).
+- Current version: 2.3.1 (released 2026-12-24).
 - Platforms: Windows 10/11 x64, macOS 15 arm64 and x64 (not notarized), Linux x64 built on Ubuntu 22.04. Packaged builds include Python runtime. Source version requires Python 3.13 or newer.
 - Storage: real .docx files, one per scene, in a project folder. A small project.json holds only ordering, links and word counts, never prose.
 - Works fully offline. No account, no telemetry, nothing is uploaded.

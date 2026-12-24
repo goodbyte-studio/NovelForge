@@ -24,9 +24,9 @@ It bundles what a novelist otherwise pieces together from five different
 apps — a Scrivener-style binder and corkboard, nine outline frameworks, a
 timeline, a continuity checker that reads your actual prose, a fantasy map
 maker with one-click procedural worlds, and offline prose diagnostics — into
-one tool that opens in about a second and never asks you to sign in.
+one desktop tool that never asks you to sign in.
 
-**Download a [native desktop package](https://github.com/goodbyte-studio/NovelForge/releases/latest) for Windows, macOS or Linux.** No separate Python installation is required. See the [platform instructions](#requirements).
+**[Download NovelForge](https://goodbyte-studio.github.io/NovelForge/download/)** for Windows x64, macOS 15 (Apple silicon or Intel), or Ubuntu 22.04 x64. No separate Python installation is required. See the [platform instructions](#requirements) or the [latest verified release](https://github.com/goodbyte-studio/NovelForge/releases/latest).
 
 Desktop review: the manuscript is given more width; use **Hide/Show Binder**
 and **Hide/Show Inspector** as needed. On a narrow laptop window the two side panels
@@ -39,7 +39,7 @@ new text file without modifying your manuscript. See the
 
 <p align="center">
   <img src="site/assets/screenshots/main-editor.png" alt="The real NovelForge main window in the monochrome theme: chapter binder and expanded scene editor" width="860"><br>
-  <em>Actual Windows app capture: the monochrome writing canvas with a collapsible inspector. Existing themes remain available.</em>
+  <em>Actual NovelForge v2.3.1 Windows capture: the monochrome writing canvas with the new N-book mark and collapsible inspector. Existing themes remain available.</em>
 </p>
 
 ---

@@ -35,8 +35,13 @@ HOST_ROOT = ROOT / "tools" / "site-root"
 
 SITE = "https://goodbyte-studio.github.io/NovelForge/"
 REPO = "https://github.com/goodbyte-studio/NovelForge"
-VERSION = "2.3.1"
-RELEASED = "2026-12-25"
+# The app version is the single source for every versioned download link.
+# Read the literal without importing app modules or executing application code.
+_version = re.search(r'^APP_VERSION = "([0-9]+\.[0-9]+\.[0-9]+)"$', (ROOT / "novelforge" / "__init__.py").read_text(encoding="utf-8"), re.M)
+if not _version:
+    raise ValueError("Expected a stable APP_VERSION in novelforge/__init__.py")
+VERSION = _version.group(1)
+RELEASED = "2026-12-24"  # deterministic local preview; Pages uses official published_at
 NAME = "NovelForge"
 AUTHOR = "Om Abhyankar"
 VERIFICATION = "QoWigTsy_QxyrPABYvUnfKJEMl4INe3RrdUJNUFvf2E"   # Google Search Console
@@ -153,7 +158,7 @@ def size_images(fragment: str) -> str:
 
 def software_graph() -> Dict:
     shots = [SITE + f"assets/screenshots/{n}.png"
-             for n in ("main-editor", "editor-inspector", "editor-compact", "corkboard", "story-graph", "map-maker")]
+             for n in ("main-editor", "editor-inspector", "character-reference", "corkboard", "story-graph", "map-maker")]
     return {
         "@type": "SoftwareApplication",
         "@id": SITE + "#software",

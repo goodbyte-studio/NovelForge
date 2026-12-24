@@ -2,7 +2,7 @@
 
 > NovelForge is a free, open-source novel-writing studio for Windows, macOS and Linux. Every scene, character sheet and map it creates is a real Microsoft Word (.docx) file in a folder on your own disk. It has a binder and corkboard, nine outline frameworks, a timeline, a story graph that checks continuity, a procedural fantasy map maker and offline prose diagnostics. There is no account, no cloud, no subscription, no telemetry and no generative AI.
 
-This file is the readable text of every page on https://goodbyte-studio.github.io/NovelForge/, generated from the site itself (version 2.3.1, 2026-12-25).
+This file is the readable text of every page on https://goodbyte-studio.github.io/NovelForge/, generated from the site itself (version 2.3.1, 2026-12-24).
 
 
 ---
@@ -421,11 +421,11 @@ Dashboard — The Ashfall Crown
 
 ## Fast, and driven by the keyboard
 
-NovelForge opens in about a second, never asks you to sign in, and never does work on a timer behind your back. Press Ctrl+Shift+P to open the command palette, type what you want (“story graph”, “backup”, “theme”) and press Enter. It searches every command in every menu. File groups recovery, Manuscript groups drafts and exports, Tools brings revision together, and Planning contains story structure, relationships and worldbuilding. Choose the clean monochrome workspace or retain your preferred warm, light, dark or Premium theme. Show or hide the binder and scene inspector to make room for your manuscript. The layout adapts to smaller displays.
+NovelForge never asks you to sign in. Press Ctrl+Shift+P to open the command palette, type what you want (“story graph”, “backup”, “theme”) and press Enter. It searches every command in every menu. File groups recovery, Manuscript groups drafts and exports, Tools brings revision together, and Planning contains story structure, relationships and worldbuilding. Choose the clean monochrome workspace or retain your preferred warm, light, dark or Premium theme. Show or hide the binder and scene inspector to make room for your manuscript. The layout adapts to smaller displays.
 
-Command palette
+Character reference · v2.3.1
 
-[Image: The command palette open over the main window, filtering every menu command as you type.]
+[Image: NovelForge v2.3.1 character reference with a real Word sheet and commands to open the sheet or find mentions.]
 
 A flexible desk
 
@@ -435,9 +435,9 @@ A flexible desk
 
 Inspector open: edit scene details and links without crowding the manuscript.
 
-[Image: NovelForge compact Windows view at 900 pixels wide with chapter binder and editor.]
+[Image: NovelForge v2.3.1 Windows writing workspace with the scene binder visible and the inspector hidden.]
 
-Compact workspace: the editor remains the centre of the layout.
+Binder open: the writing canvas remains the centre of the layout.
 
 ## Try it. It costs nothing.
 
@@ -852,7 +852,7 @@ Changelog
 
 # What is new in NovelForge
 
-Every release, newest first. Your novels and Word documents are never changed by an upgrade; releases change the program, not your files. The full history, with downloads, is on [GitHub Releases](https://github.com/goodbyte-studio/NovelForge/releases).
+Every release, newest first. Your novels and Word documents are never changed by an upgrade; releases change the program, not your files. Latest release: [v2.3.1](https://github.com/goodbyte-studio/NovelForge/releases/tag/v2.3.1). For its official notes and all downloads, see [GitHub Releases](https://github.com/goodbyte-studio/NovelForge/releases).
 
 ## Version 2.3.1
 
