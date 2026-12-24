@@ -112,6 +112,12 @@ else:
     app.tree.selection_set(f"scene:{first.id}")
     pump(0.8)
     snap("main-scene")
+    if not app._inspector_visible:
+        app.cmd_toggle_inspector()
+        pump(0.5)
+        snap("main-scene-inspector")
+        app.cmd_toggle_binder()
+        pump(0.5)
 
     character = app.project.data.entities_of("character")[0]
     app.tree.selection_set(f"entity:{character.id}")

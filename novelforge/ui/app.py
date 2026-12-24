@@ -124,6 +124,8 @@ class App(WritingIntelligence, tk.Tk):
         self._binder_visible = True
         self._inspector_visible = True
         self._normal_panes = (True, True)
+        self._workspace_fit_job = None
+        self._auto_hidden_inspector = False
         self._loaded_scene_revision = None
 
         self.title(APP_NAME)
@@ -152,6 +154,8 @@ class App(WritingIntelligence, tk.Tk):
         # fonts come to: measured, not guessed.
         self.update_idletasks()
         self._toolbar_full_width = self.toolbar.winfo_reqwidth()
+        self.panes.bind("<Configure>", self._fit_workspace)
+        self.after_idle(self._apply_workspace_fit)
         self.after_idle(self._initial_workspace_widths)
         self.toolbar.bind("<Configure>", self._fit_toolbar)
         # With the icon font the toolbar can shrink to icons, so 900 is enough;
@@ -595,6 +599,7 @@ class App(WritingIntelligence, tk.Tk):
 
         # -- binder ------------------------------------------------------
         self.binder_card = Card(self.panes)
+        self.binder_card.configure(width=int(250 * self.ui_scale))
         self.binder_frame = self.binder_card.body
         self.binder_frame.rowconfigure(2, weight=1)
         self.binder_frame.columnconfigure(0, weight=1)
@@ -642,6 +647,7 @@ class App(WritingIntelligence, tk.Tk):
 
         # -- centre: a header, and the writing sheet ---------------------
         self.centre_card = Card(self.panes)
+        self.centre_card.configure(width=int(600 * self.ui_scale))
         self.centre = self.centre_card.body
         self.centre.rowconfigure(1, weight=1)
         self.centre.columnconfigure(0, weight=1)
@@ -650,22 +656,20 @@ class App(WritingIntelligence, tk.Tk):
         head.grid(row=0, column=0, sticky="ew")
         head.columnconfigure(0, weight=1)
         self.centre_kicker = ttk.Label(head, text="", style="Kicker.TLabel")
-        self.centre_kicker.grid(row=0, column=0, sticky="w")
+        self.centre_kicker.grid(row=1, column=0, sticky="w")
         self.centre_title = ttk.Label(head, text="", style="Display.TLabel",
                                       wraplength=600)
-        self.centre_title.grid(row=1, column=0, sticky="w")
+        self.centre_title.grid(row=2, column=0, sticky="w")
         self.centre_meta = ttk.Label(head, text="", style="Status.TLabel")
-        self.centre_meta.grid(row=2, column=0, sticky="w", pady=(2, 0))
+        self.centre_meta.grid(row=3, column=0, sticky="w", pady=(2, 0))
         layout_tools = ttk.Frame(head)
-        layout_tools.grid(row=0, column=1, sticky="ne", padx=(8, 0))
+        layout_tools.grid(row=0, column=0, sticky="w", pady=(0, 8))
         self.binder_toggle = ttk.Button(layout_tools, text="Hide Binder",
                                         command=self.cmd_toggle_binder)
         self.binder_toggle.pack(side="left", padx=(0, 4))
         self.inspector_toggle = ttk.Button(layout_tools, text="Hide Inspector",
                                            command=self.cmd_toggle_inspector)
         self.inspector_toggle.pack(side="left")
-        self.centre_title.grid_configure(columnspan=2)
-        self.centre_meta.grid_configure(columnspan=2)
         head.bind("<Configure>", lambda e: self.centre_title.configure(
             wraplength=max(200, e.width - 16)))
 
@@ -713,6 +717,7 @@ class App(WritingIntelligence, tk.Tk):
 
         # -- inspector ---------------------------------------------------
         self.inspector_card = Card(self.panes)
+        self.inspector_card.configure(width=int(340 * self.ui_scale))
         self.inspector_frame = self.inspector_card.body
         self.inspector_frame.rowconfigure(1, weight=1)
         self.inspector_frame.columnconfigure(0, weight=1)
@@ -727,16 +732,40 @@ class App(WritingIntelligence, tk.Tk):
         self.status.grid(row=3, column=0, sticky="ew")
         self._build_menu_strip()
 
-    def _initial_workspace_widths(self) -> None:
-        """Give prose first claim on space; sashes remain user-draggable."""
-        width = self.panes.winfo_width()
-        if width < 500 or len(self.panes.panes()) != 3:
+    def _workspace_is_compact(self) -> bool:
+        # Leave room for a real prose column when the two side panels would
+        # otherwise consume the viewport. Account for accessibility scaling.
+        return self.panes.winfo_width() < int(1120 * self.ui_scale)
+
+    def _fit_workspace(self, _event=None) -> None:
+        if self._workspace_fit_job is None:
+            self._workspace_fit_job = self.after(80, self._apply_workspace_fit)
+
+    def _apply_workspace_fit(self) -> None:
+        self._workspace_fit_job = None
+        if self._distraction_free:
             return
-        binder = min(int(270 * self.ui_scale), max(180, width // 4))
-        inspector = min(int(310 * self.ui_scale), max(220, width // 3))
+        if self._workspace_is_compact():
+            if self._binder_visible and self._inspector_visible:
+                self._auto_hidden_inspector = True
+                self._set_side_panes(True, False)
+        elif self._auto_hidden_inspector and self._binder_visible:
+            self._auto_hidden_inspector = False
+            self._set_side_panes(True, True)
+
+    def _initial_workspace_widths(self) -> None:
+        """Set practical widths after pane insertion; sashes stay draggable."""
+        width = self.panes.winfo_width()
+        if width < 500:
+            return
+        binder = min(int(250 * self.ui_scale), max(190, width // 3))
+        inspector = min(int(340 * self.ui_scale), max(280, int(width * 0.48)))
         try:
-            self.panes.sashpos(0, binder)
-            self.panes.sashpos(1, width - inspector)
+            if self._binder_visible:
+                self.panes.sashpos(0, binder)
+            if self._inspector_visible:
+                index = 1 if self._binder_visible else 0
+                self.panes.sashpos(index, width - inspector)
         except tk.TclError:
             pass
 
@@ -3836,16 +3865,28 @@ class App(WritingIntelligence, tk.Tk):
         self._binder_visible, self._inspector_visible = binder, inspector
         self.binder_toggle.configure(text="Hide Binder" if binder else "Show Binder")
         self.inspector_toggle.configure(text="Hide Inspector" if inspector else "Show Inspector")
+        self.after_idle(self._initial_workspace_widths)
+        self._fit_workspace()
 
     def cmd_toggle_binder(self) -> None:
         if self._distraction_free:
             self.cmd_toggle_distraction_free()
-        self._set_side_panes(not self._binder_visible, self._inspector_visible)
+        self._auto_hidden_inspector = False
+        binder = not self._binder_visible
+        inspector = self._inspector_visible
+        if binder and inspector and self._workspace_is_compact():
+            inspector = False
+        self._set_side_panes(binder, inspector)
 
     def cmd_toggle_inspector(self) -> None:
         if self._distraction_free:
             self.cmd_toggle_distraction_free()
-        self._set_side_panes(self._binder_visible, not self._inspector_visible)
+        self._auto_hidden_inspector = False
+        inspector = not self._inspector_visible
+        binder = self._binder_visible
+        if binder and inspector and self._workspace_is_compact():
+            binder = False
+        self._set_side_panes(binder, inspector)
 
     def cmd_toggle_distraction_free(self) -> None:
         self._distraction_free = not self._distraction_free

@@ -76,3 +76,14 @@ class WorkbenchSafety(unittest.TestCase):
         App._apply_toolbar_fit(app)
         self.assertFalse(app._toolbar_compact)
         button.configure.assert_called_with(text="Save", compound="left")
+
+
+    def test_workspace_compact_breakpoint_scales_with_display(self):
+        app=SimpleNamespace(panes=Mock(),ui_scale=1.0)
+        for width in (900,1024):
+            app.panes.winfo_width.return_value=width
+            self.assertTrue(App._workspace_is_compact(app))
+        app.panes.winfo_width.return_value=1340
+        self.assertFalse(App._workspace_is_compact(app))
+        app.ui_scale=1.25
+        self.assertTrue(App._workspace_is_compact(app))

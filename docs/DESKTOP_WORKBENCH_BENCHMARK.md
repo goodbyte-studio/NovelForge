@@ -49,7 +49,7 @@ These are individual public anecdotes, not representative survey results. A [Scr
 ## Applied in this pass
 
 - Newly installed applications start in a neutral monochrome theme: plain black/white/gray, modest corners, readable contrast. Existing saved themes remain selectable and unchanged. Semantic status cues and maps keep their meaningful visual language.
-- A narrower manuscript binder and inspector give the writing surface first claim on space. Both side panes can be independently hidden; distraction-free mode restores the previous pane arrangement.
+- A narrower manuscript binder and inspector give the writing surface first claim on space. Both side panes can be independently hidden on a wide display; narrow windows show one side pane at a time. Distraction-free mode restores the previous pane arrangement.
 - The command palette, menus, writing tools and DOCX storage stay intact. Creation leads to the first scene rather than an optional folder-view modal.
 - Safety first: a failed save blocks a scene switch, false autosave success is removed, external DOCX changes are protected by revision checks; independent copies and atomic snapshot restore keep previous versions.
 - Future: improved story context and clear revision comparisons, searchable links and project switching, simplification of dashboard/inspector and map-label decluttering. These are candidates, not shipped features.

@@ -163,6 +163,45 @@ class MainWindow(unittest.TestCase):
                             if "Tool" in p or "Gauge" in p or "toolbar" in p]
         self.assertEqual(toolbar_problems, [])
 
+    def test_compact_workbench_keeps_the_writing_surface_and_access_to_inspector(self):
+        app = self.app
+        old_geometry = app.geometry()
+        try:
+            # Real native view: verify both laptop widths, not just a pane model.
+            for requested in (900, 1024, 1340):
+                app.geometry(f"{requested}x680+0+0")
+                self.pump(0.5)
+                app._set_side_panes(True, True)
+                app._apply_workspace_fit()
+                app.tree.selection_set(f"scene:{self.scene_id}")
+                self.pump(0.5)
+                self.assertTrue(app.binder_card.winfo_ismapped())
+                if app._workspace_is_compact():
+                    self.assertFalse(app.inspector_card.winfo_ismapped())
+                self.assertGreaterEqual(app.centre_card.winfo_width(),
+                                        int(app.panes.winfo_width() * 0.48))
+                for button in (app.binder_toggle, app.inspector_toggle):
+                    self.assertTrue(button.winfo_ismapped())
+                    right = button.winfo_rootx() + button.winfo_width()
+                    self.assertLessEqual(right, app.centre_card.winfo_rootx() + app.centre_card.winfo_width())
+                if app._workspace_is_compact():
+                    app.inspector_toggle.invoke()
+                    self.pump(0.4)
+                    self.assertTrue(app.inspector_card.winfo_ismapped())
+                    self.assertFalse(app.binder_card.winfo_ismapped())
+                    self.assertGreaterEqual(app.centre_card.winfo_width(),
+                                            int(app.panes.winfo_width() * 0.48))
+                    app.binder_toggle.invoke()
+                    self.pump(0.4)
+                    self.assertTrue(app.binder_card.winfo_ismapped())
+                    self.assertFalse(app.inspector_card.winfo_ismapped())
+        finally:
+            app.geometry(old_geometry)
+            self.pump(0.5)
+            app._set_side_panes(True, True)
+            app._apply_workspace_fit()
+            self.pump(0.3)
+
     def test_save_state_follows_the_editor(self):
         app = self.app
         app.tree.selection_set(f"scene:{self.scene_id}")

@@ -29,7 +29,8 @@ one tool that opens in about a second and never asks you to sign in.
 **To start it: double-click `Write.bat`.**
 
 Desktop review: the manuscript is given more width; use **Hide/Show Binder**
-and **Hide/Show Inspector** as needed. F12 enters distraction-free mode and
+and **Hide/Show Inspector** as needed. On a narrow laptop window the two side panels
+alternate, leaving room for an actual writing column. F12 enters distraction-free mode and
 restores the prior pane arrangement. If Word or another process changes a
 scene on disk, NovelForge refuses to overwrite it. An unsaved scene stays
 in its editor, and **File > Save Unsaved Prose Copy** can save a separate,
