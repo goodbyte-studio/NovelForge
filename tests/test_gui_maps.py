@@ -156,7 +156,18 @@ class MapMaker(unittest.TestCase):
         box.pump(0.6)
         self.assertTrue(any(s.kind == "land" for s in ed.gm.shapes))
         self.assertTrue(ed._auto_fit)
-        self.assertGreater(ed.zoom, 0.25)
+        # A fixed zoom assumes a desktop size; the hosted runner has 1024x768.
+        # Verify the actual fitted map is fully visible, centered, and fills
+        # at least one canvas dimension instead of showing as a thumbnail.
+        width, height = ed.canvas.winfo_width(), ed.canvas.winfo_height()
+        self.assertGreater(width, 200)
+        self.assertGreater(height, 200)
+        map_width, map_height = ed.gm.width * ed.zoom, ed.gm.height * ed.zoom
+        self.assertLessEqual(map_width, width + 1)
+        self.assertLessEqual(map_height, height + 1)
+        self.assertGreater(max(map_width / width, map_height / height), 0.85)
+        self.assertAlmostEqual(ed.offset_x, (width - map_width) / 2, delta=2)
+        self.assertAlmostEqual(ed.offset_y, (height - map_height) / 2, delta=2)
         self.assertGreater(len(ed.canvas.find_all()), 200)
         self.assertEqual(box.errors, [])
 

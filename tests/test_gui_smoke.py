@@ -152,7 +152,16 @@ class MainWindow(unittest.TestCase):
         finally:
             self.app.geometry("1340x680+0+0")
             self.pump(0.6)
-        self.assertFalse(self.app._toolbar_compact)     # and comes back
+        # Some Windows runners only expose a 1024px desktop, so the wider
+        # geometry is clamped. When there is enough room, labels must return;
+        # otherwise the real toolbar must stay compact and unclipped.
+        enough_room = self.app.toolbar.winfo_width() >= self.app._toolbar_full_width
+        self.assertEqual(self.app._toolbar_compact, not enough_room)
+        for button, _icon, label in self.app._toolbar_buttons:
+            self.assertEqual(button.cget("text"), label if enough_room else "")
+        toolbar_problems = [p for p in clipped_content(self.app)
+                            if "Tool" in p or "Gauge" in p or "toolbar" in p]
+        self.assertEqual(toolbar_problems, [])
 
     def test_save_state_follows_the_editor(self):
         app = self.app

@@ -553,7 +553,20 @@ class FirstRun(unittest.TestCase):
         self.assertFalse(app.welcome.winfo_ismapped(), "the welcome screen stayed")
         self.assertTrue(app.gauge_frame.winfo_ismapped())
         self.assertTrue(app.tree.get_children(), "the binder is empty")
-        self.assertIn("askyesno", box.calls)         # offered to open the folder
+        # Creating a novel takes the writer straight to the editable first scene.
+        # File > Open Project Folder remains available, without a blocking modal.
+        self.assertNotIn("askyesno", box.calls)
+        first_scene = app.project.data.scenes[0]
+        self.assertEqual(app.current_scene_id, first_scene.id)
+        self.assertEqual(app.selection_kind, "scene")
+        self.assertEqual(app.tree.selection(), (f"scene:{first_scene.id}",))
+        self.assertTrue(app.editor.winfo_ismapped())
+        self.assertEqual(str(app.editor.text.cget("state")), "normal")
+        self.assertEqual(app.editor.text.index("insert"), "1.0")
+        app.editor.text.insert("insert", "A first line for the new novel.")
+        box.pump(0.2)
+        app.cmd_save(explicit=True)
+        self.assertIn("A first line for the new novel.", app.project.scene_text(first_scene.id))
         self.assertEqual(box.errors, [])
 
         # ...and File > Open on a second novel switches to it.

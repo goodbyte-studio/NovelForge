@@ -58,3 +58,21 @@ class WorkbenchSafety(unittest.TestCase):
         app._set_side_panes.assert_called_with(False,False)
         App.cmd_toggle_distraction_free(app)
         app._set_side_panes.assert_called_with(True,False)
+
+
+    def test_toolbar_returns_labels_when_width_becomes_available(self):
+        # Exercise both sides of the width threshold independent of a hosted
+        # runner's physical display; the native GUI suite verifies actual fit.
+        button=Mock()
+        toolbar=Mock()
+        toolbar.winfo_width.return_value=700
+        app=SimpleNamespace(_toolbar_fit_job=None,_toolbar_full_width=1050,
+                            icons=SimpleNamespace(available=True),toolbar=toolbar,
+                            _toolbar_compact=False,_toolbar_buttons=[(button,"save","Save")])
+        App._apply_toolbar_fit(app)
+        self.assertTrue(app._toolbar_compact)
+        button.configure.assert_called_with(text="", compound="image")
+        toolbar.winfo_width.return_value=1300
+        App._apply_toolbar_fit(app)
+        self.assertFalse(app._toolbar_compact)
+        button.configure.assert_called_with(text="Save", compound="left")
