@@ -32,7 +32,7 @@ def helper():
     folder=Path(sys.executable).resolve().parent
     if not (folder/"fixture-sha256.txt").is_file():
         return 1
-    write_json(folder/"fixture-helper-started.json",{"pid":os.getpid(),"version":APP_VERSION})
+    write_json(folder/"fixture-helper-started.json",{"pid":os.getpid(),"bootloader_pid":os.getppid(),"version":APP_VERSION})
     # Avoid a hung CI native modal on failure, while executing the actual
     # production frozen_helper_main and its --apply-update entry protocol.
     def capture_error(_hwnd,message,_title,_flags):
@@ -62,7 +62,7 @@ def app_main():
             if self.project is None:
                 self.after(100,self.fixture_ready)
                 return
-            write_json(root/"fixture-ready.json",{"pid":os.getpid(),"version":APP_VERSION,
+            write_json(root/"fixture-ready.json",{"pid":os.getpid(),"bootloader_pid":os.getppid(),"version":APP_VERSION,
                        "project":self.project.data.title if self.project else None})
             self.after(150,self.fixture_poll)
         def fixture_poll(self):

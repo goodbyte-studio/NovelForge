@@ -272,6 +272,40 @@ class FrozenHelperAcceptance(unittest.TestCase):
                         self.fail((stage/"fixture-helper-error.json").read_text(encoding="utf-8"))
                     time.sleep(.2)
                 self.fail(f"Fixture data did not arrive: {path.name}")
+            def wait_owned_exit(pid, expected_path):
+                """Wait for the exact fixture process and one-file bootloader.
+
+                A Python child finishing is not sufficient: the PyInstaller
+                parent can still hold its EXE open while unloading its bundle.
+                Verify executable identity before waiting on a possibly reused PID.
+                """
+                if not isinstance(pid, int) or pid <= 0:
+                    self.fail("Missing fixture process identity")
+                kernel=ctypes.WinDLL("kernel32",use_last_error=True)
+                kernel.OpenProcess.argtypes=[ctypes.c_uint32,ctypes.c_int,ctypes.c_uint32]
+                kernel.OpenProcess.restype=ctypes.c_void_p
+                kernel.QueryFullProcessImageNameW.argtypes=[ctypes.c_void_p,ctypes.c_uint32,ctypes.c_wchar_p,ctypes.POINTER(ctypes.c_uint32)]
+                kernel.QueryFullProcessImageNameW.restype=ctypes.c_int
+                kernel.WaitForSingleObject.argtypes=[ctypes.c_void_p,ctypes.c_uint32]
+                kernel.WaitForSingleObject.restype=ctypes.c_uint32
+                kernel.CloseHandle.argtypes=[ctypes.c_void_p]
+                handle=kernel.OpenProcess(0x101000,False,pid)
+                if not handle:
+                    self.assertEqual(ctypes.get_last_error(),87,"Cannot establish fixture process state")
+                    return
+                try:
+                    buffer=ctypes.create_unicode_buffer(32768)
+                    size=ctypes.c_uint32(len(buffer))
+                    if not kernel.QueryFullProcessImageNameW(handle,0,buffer,ctypes.byref(size)):
+                        # The child may have exited between OpenProcess and query.
+                        self.assertEqual(kernel.WaitForSingleObject(handle,0),0,"Fixture process identity unavailable")
+                        return
+                    if Path(buffer.value).resolve()!=expected_path.resolve():
+                        return  # PID reused or parent is not the fixture bootloader.
+                    self.assertEqual(kernel.WaitForSingleObject(handle,45000),0,"Fixture executable did not exit")
+                finally:
+                    kernel.CloseHandle(handle)
+
             def terminate_owned(pid,expected_path):
                 # Test cleanup must never kill an unrelated process whose PID
                 # has been reused. Verify the actual executable path first.
@@ -313,6 +347,8 @@ class FrozenHelperAcceptance(unittest.TestCase):
                 self.assertEqual(changed["project"],"Frozen Helper Synthetic Novel")
                 done=wait_json(stage/"fixture-helper-done.json")
                 self.assertEqual(done["result"],0)
+                wait_owned_exit(helper_pid,stage/"helper.exe")
+                wait_owned_exit(start["bootloader_pid"],stage/"helper.exe")
                 self.assertEqual(digest(target),new_hash)
                 self.assertEqual(digest(stage/"previous.exe"),old_hash)
                 self.assertEqual(digest(old_source),old_hash)
@@ -324,7 +360,8 @@ class FrozenHelperAcceptance(unittest.TestCase):
                 hwnd=find_window("Frozen Helper Synthetic Novel - NovelForge",new_pid,30)
                 self.assertTrue(hwnd,"new actual GUI did not open")
                 ctypes.windll.user32.PostMessageW(hwnd,WM_CLOSE,0,0)
-                updater._wait_parent(new_pid)
+                wait_owned_exit(new_pid,target)
+                wait_owned_exit(changed["bootloader_pid"],target)
                 self.assertEqual(docx_hashes(project.root),before)
                 self.assertFalse((root/"novelforge-errors.log").exists())
             finally:
