@@ -833,7 +833,9 @@ class App(WritingIntelligence, tk.Tk):
                 background=t["window"], foreground=t["panel_fg"],
                 activebackground=t["hover"], activeforeground=t["panel_fg"],
                 relief="flat", borderwidth=0, padx=11, pady=5,
-                font=(styling.UI_FONT, styling.BASE), takefocus=0,
+                font=(styling.UI_FONT, styling.BASE), takefocus=1,
+                highlightthickness=1, highlightbackground=t["window"],
+                highlightcolor=t["accent"],
             )
             clone = f"{button}.menu"
             self.tk.call(str(source), "clone", clone, "normal")
@@ -3043,27 +3045,29 @@ class App(WritingIntelligence, tk.Tk):
         if not self.commit_all():
             return
 
-        def open_result(kind: str, name: str) -> None:
-            data = self.project.data
-            if kind == "Scene":
-                scene = next((s for s in data.scenes if s.title == name), None)
-                if scene:
-                    self.tree.selection_set(f"scene:{scene.id}")
-                    self.tree.see(f"scene:{scene.id}")
-                    return
-            if kind == "Note":
-                note = next((n for n in data.notes if n.title == name), None)
-                if note:
-                    self.tree.selection_set(f"note:{note.id}")
-                    return
-            entity = next((e for e in data.entities if e.name == name), None)
-            if entity:
-                item = f"entity:{entity.id}"
-                if self.tree.exists(item):
-                    self.tree.selection_set(item)
-                    self.tree.see(item)
+        search_project = self.project
 
-        dialogs.SearchWindow(self, self.project, open_result)
+        def open_result(binder_id: str) -> bool:
+            # The modeless search dialog can outlive the novel or result.
+            # Never navigate to another project by accidentally matching names.
+            if self.project is not search_project or not self.tree.exists(binder_id):
+                return False
+            if not self.commit_all():
+                return False
+            self.tree.selection_set(binder_id)
+            self.tree.focus(binder_id)
+            self.tree.see(binder_id)
+            self.on_tree_select()
+            if f"{self.selection_kind}:{self.selection_id}" != binder_id:
+                return False
+            self.lift()
+            if self.selection_kind == "scene":
+                self.editor.text.focus_set()
+            else:
+                self.tree.focus_set()
+            return True
+
+        dialogs.SearchWindow(self, search_project, open_result)
 
     def cmd_diagnostics(self, scope: str) -> None:
         if not self.require_project():

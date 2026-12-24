@@ -18,7 +18,7 @@ import os
 import re
 import shutil
 from pathlib import Path, PureWindowsPath
-from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterable, List, NamedTuple, Optional, Sequence, Tuple
 
 from . import SCHEMA_VERSION
 from .atomic import (
@@ -46,6 +46,16 @@ from .model import (
 from .undo import Action, UndoStack
 
 BRACKET_TAG = re.compile(r"\[([^\]\n]{2,120})\]")
+
+
+class SearchHit(NamedTuple):
+    """A human-readable match with an unambiguous stable binder target."""
+
+    kind: str
+    name: str
+    snippet: str
+    binder_id: str
+    context: str
 
 
 class ProjectError(Exception):
@@ -1517,37 +1527,39 @@ class Project:
         return replaced, documents, problems
 
     def search(self, needle: str, limit: int = 200) -> List[Tuple[str, str, str]]:
-        """
-        Full-text search across scenes, sheets and notes.
+        """Compatibility report API used by the story graph."""
+        return [(hit.kind, hit.name, hit.snippet)
+                for hit in self.search_hits(needle, limit)]
 
-        Returns (kind, name, snippet).
-        """
+    def search_hits(self, needle: str, limit: int = 200) -> List[SearchHit]:
+        """Full-text search with stable IDs, even when titles are duplicated."""
         needle = needle.strip()
-        if len(needle) < 2:
+        if len(needle) < 2 or limit <= 0:
             return []
         pattern = re.compile(re.escape(needle), re.IGNORECASE)
-        results: List[Tuple[str, str, str]] = []
+        results: List[SearchHit] = []
 
         def snippet(text: str) -> str:
             match = pattern.search(text)
             if not match:
                 return ""
             start = max(0, match.start() - 70)
+            end = min(len(text), match.end() + 70)
             return ("..." if start else "") + \
-                text[start:match.end() + 70].replace("\n", " ").strip() + "..."
+                text[start:end].replace("\n", " ").strip() + ("..." if end < len(text) else "")
 
         for scene in self.data.ordered_scenes():
             if len(results) >= limit:
                 return results
+            chapter = self.data.chapter(scene.chapter_id)
+            context = f"{chapter.title} · {scene.order + 1}" if chapter else f"Manuscript · {scene.order + 1}"
             haystack = "\n".join([scene.title, scene.synopsis, scene.notes,
                                   scene.goal, scene.conflict, scene.disaster])
+            if not pattern.search(haystack) and scene.docx:
+                haystack = docxio.read_prose(self.abs(scene.docx))
             if pattern.search(haystack):
-                results.append(("Scene", scene.title, snippet(haystack)))
-                continue
-            if scene.docx:
-                text = docxio.read_prose(self.abs(scene.docx))
-                if pattern.search(text):
-                    results.append(("Scene", scene.title, snippet(text)))
+                results.append(SearchHit("Scene", scene.title, snippet(haystack),
+                                         f"scene:{scene.id}", context))
 
         for entity in self.data.entities:
             if len(results) >= limit:
@@ -1556,16 +1568,19 @@ class Project:
             haystack = "\n".join([entity.name, entity.summary] + list(fields.values()))
             if pattern.search(haystack):
                 label = entity.type.title()
-                results.append((label, entity.name, snippet(haystack)))
+                results.append(SearchHit(label, entity.name, snippet(haystack),
+                                         f"entity:{entity.id}", f"{label} {entity.order + 1}"))
 
         for note in self.data.notes:
             if len(results) >= limit:
                 return results
-            if not note.docx:
-                continue
-            text = docxio.read_prose(self.abs(note.docx))
-            if pattern.search(note.title) or pattern.search(text):
-                results.append(("Note", note.title, snippet(text or note.title)))
+            text = docxio.read_prose(self.abs(note.docx)) if note.docx else ""
+            # Include the note title even when the body is nonempty and only
+            # the title matches; otherwise the visible result had no snippet.
+            haystack = "\n".join([note.title, text])
+            if pattern.search(haystack):
+                results.append(SearchHit("Note", note.title, snippet(haystack),
+                                         f"note:{note.id}", f"{note.kind.title()} {note.order + 1}"))
 
         return results
 

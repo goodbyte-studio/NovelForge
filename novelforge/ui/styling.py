@@ -791,6 +791,9 @@ class Tooltip:
         widget.bind("<Enter>", self._enter, add="+")
         widget.bind("<Leave>", self._leave, add="+")
         widget.bind("<ButtonPress>", self._leave, add="+")
+        widget.bind("<FocusIn>", self._enter, add="+")
+        widget.bind("<FocusOut>", self._leave, add="+")
+        widget.bind("<Destroy>", self._leave, add="+")
 
     def _enter(self, _event=None) -> None:
         self._cancel()
