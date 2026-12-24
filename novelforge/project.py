@@ -13,9 +13,11 @@ Performance notes, because this runs on every keystroke's worth of state:
 
 from __future__ import annotations
 
+import os
+
 import re
 import shutil
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from . import SCHEMA_VERSION
@@ -161,6 +163,13 @@ class Project:
         return path
 
     def abs(self, relative: str) -> Path:
+        # Windows manifests use backslash-separated relative document paths.
+        # Existing absolute Windows paths cannot be resolved on POSIX; leave
+        # those untouched for the normal missing-file/relink workflow.
+        if os.name != "nt" and "\\" in str(relative):
+            windows = PureWindowsPath(relative)
+            if not windows.drive and not windows.root and ".." not in windows.parts:
+                relative = Path(*windows.parts).as_posix()
         return self.root / relative
 
     def rel(self, path: Path) -> str:

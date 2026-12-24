@@ -1,0 +1,88 @@
+name: NovelForge Mac and Linux package review
+on:
+  workflow_dispatch:
+  push:
+    branches: [review/macos-linux]
+    paths:
+      - ".github/workflows/desktop-posix-review.yml"
+      - "novelforge/**"
+      - "tests/**"
+      - "tools/packaging/**"
+      - "requirements.txt"
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref == 'refs/heads/review/macos-linux'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            platform: Linux-x64-Ubuntu22.04
+          - runner: macos-15
+            platform: macOS15-arm64
+          - runner: macos-15-intel
+            platform: macOS15-x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install build and app dependencies
+        run: python -m pip install -r requirements.txt pyinstaller==6.16.0
+      - name: Provide Linux display for native GUI smoke
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth libx11-6 libxext6 libxrender1 libxss1 libxft2
+      - name: Core source and migrated DOCX tests
+        run: python -u -m unittest -v tests.test_posix_packaging tests.test_portable_paths tests.test_manuscript_reliability tests.test_recovery_revision tests.test_maps
+      - name: Native bundled executable
+        if: runner.os == 'Linux'
+        run: python -m PyInstaller --noconfirm --clean --onedir --noupx --paths . --name NovelForge --add-data "brand/icon.png:brand" --add-data "README.md:." --collect-data docx tools/packaging/launch-posix.py
+      - name: Native macOS application bundle
+        if: runner.os == 'macOS'
+        run: python -m PyInstaller --noconfirm --clean --onedir --windowed --noupx --paths . --name NovelForge --osx-bundle-identifier studio.goodbyte.novelforge --icon brand/icon.png --add-data "brand/icon.png:brand" --add-data "README.md:." --collect-data docx tools/packaging/launch-posix.py
+      - name: Linux packaged GUI read-write and recovery smoke
+        if: runner.os == 'Linux'
+        run: xvfb-run -a timeout 120s dist/NovelForge/NovelForge --synthetic-package-smoke
+      - name: macOS packaged GUI read-write and recovery smoke
+        if: runner.os == 'macOS'
+        run: python -c "import subprocess; subprocess.run(['dist/NovelForge.app/Contents/MacOS/NovelForge','--synthetic-package-smoke'], check=True, timeout=120)"
+      - name: Package the exact smoke-tested artifact
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          version="$(python -c 'from novelforge import APP_VERSION; print(APP_VERSION)')"
+          name="NovelForge-$version-$PLATFORM"
+          mkdir -p release-assets stage
+          cp LICENSE stage/LICENSE.txt
+          cp tools/packaging/README-posix.txt stage/README.txt
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            ditto dist/NovelForge.app stage/NovelForge.app
+            ditto -c -k --sequesterRsrc --keepParent stage "release-assets/$name.zip"
+            archive="$name.zip"
+          else
+            cp -a dist/NovelForge stage/NovelForge
+            tar -czf "release-assets/$name.tar.gz" -C stage .
+            archive="$name.tar.gz"
+          fi
+          python - "$archive" "$version" "$PLATFORM" <<'PY'
+          import hashlib,json,os,sys
+          from pathlib import Path
+          name,version,platform=sys.argv[1:]
+          p=Path("release-assets")/name
+          h=hashlib.file_digest(p.open("rb"),"sha256").hexdigest()
+          (p.parent/"SHA256SUMS.txt").write_text(f"{h}  {name}\n")
+          (p.parent/"review-manifest.json").write_text(json.dumps({"commit":os.environ["GITHUB_SHA"], "version":version,"platform":platform,"archive":name,"sha256":h,"notarized":False},indent=2))
+          print(h,name)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: novelforge-${{ matrix.platform }}-review
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 14
