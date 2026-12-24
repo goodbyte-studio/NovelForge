@@ -63,17 +63,21 @@ class MapMaker(unittest.TestCase):
         chosen = []
         for button, icon in ed._rail_buttons:
             self.assertIsNotNone(ed.icons.get(icon, "#ffffff"), f"no icon for {icon}")
+            self.assertFalse(button.instate(("disabled",)), f"disabled rail icon: {icon}")
+            self.assertTrue(bool(int(button.cget("takefocus"))), f"keyboard inaccessible: {icon}")
+            self.assertIs(ed.tool._tk, ed.tk, "Tool state belongs to the wrong Tk interpreter")
             button.invoke()
             self.box.pump(0.05)
             key = str(button.cget("value"))
             chosen.append(key)
-            self.assertEqual(ed.tool.get(), key)
+            self.assertEqual(ed.tool.get(), key, f"rail selection {key}; state={button.state()}")
+            self.assertEqual(str(ed.tk.globalgetvar(str(ed.tool))),key)
+            self.assertTrue(button.instate(("selected",)), f"rail icon {key} did not tint as selected")
             label = next(l for k, l, _h in TOOLS if k == key)
             self.assertEqual(ed.tool_name.cget("text"), label)
             self.assertTrue(ed.tool_hint.cget("text"))
         self.assertEqual(chosen, [k for k, _l, _h in TOOLS])
-        ed.tool.set("select")
-        ed._on_tool_change()
+        ed._choose_tool("select")
 
     def test_both_dropdowns_open_and_every_item_in_them_works(self):
         ed, box = self.editor, self.box
@@ -201,3 +205,24 @@ class MapMaker(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PortableMapRail(unittest.TestCase):
+    """Actual toolkit controls must select the exact mode on every desktop."""
+    def test_map_rail_dispatches_requested_mode(self):
+        from novelforge.ui.mapeditor import MapEditor, TOOLS
+        box = Sandbox(title="Portable Map Rail", name="maprail-portable").start()
+        self.addCleanup(box.stop)
+        editor = MapEditor(box.app, box.app.project)
+        self.addCleanup(lambda: editor.destroy() if editor.winfo_exists() else None)
+        box.pump(.35)
+        for (button, _icon), (key, label, hint) in zip(editor._rail_buttons, TOOLS, strict=True):
+            self.assertIs(editor.tool._tk,editor.tk)
+            self.assertFalse(button.instate(("disabled",)))
+            button.invoke()
+            box.pump(.06)
+            self.assertEqual(editor.tool.get(),key)
+            self.assertTrue(button.instate(("selected",)))
+            self.assertEqual(str(editor.tool_name.cget("text")),label)
+            self.assertEqual(str(editor.tool_hint.cget("text")),hint)
+        self.assertFalse(box.errors)

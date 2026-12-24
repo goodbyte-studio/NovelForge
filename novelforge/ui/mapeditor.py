@@ -86,9 +86,9 @@ class MapEditor(tk.Toplevel):
         self._auto_fit = True
 
         # interaction state
-        self.tool = tk.StringVar(value="select")
-        self.terrain_kind = tk.StringVar(value="land")
-        self.pin_kind = tk.StringVar(value="city")
+        self.tool = tk.StringVar(master=self, value="select")
+        self.terrain_kind = tk.StringVar(master=self, value="land")
+        self.pin_kind = tk.StringVar(master=self, value="city")
         self.draft_points: List[Point] = []
         self.selected_kind = ""       # shape | pin | label
         self.selected_id = ""
@@ -198,7 +198,7 @@ class MapEditor(tk.Toplevel):
         for row, (key, label, _hint) in enumerate(TOOLS):
             button = ttk.Radiobutton(
                 rail.body, value=key, variable=self.tool, style="Rail.Toolbutton",
-                command=self._on_tool_change, takefocus=False)
+                command=lambda k=key: self._choose_tool(k), takefocus=True)
             button.grid(row=row, column=0, pady=1)
             styling.Tooltip(button, label)
             self._rail_buttons.append((button, TOOL_ICONS[key]))
@@ -708,6 +708,16 @@ class MapEditor(tk.Toplevel):
     # Tool handling
     # ==================================================================
 
+    def _choose_tool(self, key: str) -> None:
+        """The rail selection and canvas mode must share this window’s state."""
+        if key not in TOOL_ICONS:
+            return
+        # Bind the requested key explicitly as well as the Tcl radio variable.
+        # This makes pointer/keyboard/programmatic invocation use one command
+        # even when Tk’s default root or focus differs between open windows.
+        self.tool.set(key)
+        self._on_tool_change()
+
     def _on_tool_change(self) -> None:
         tool = self.tool.get()
         label, hint = next(((l, h) for k, l, h in TOOLS if k == tool), ("", ""))
@@ -728,15 +738,13 @@ class MapEditor(tk.Toplevel):
         if selection:
             self.terrain_kind.set(mm.TERRAIN_ORDER[selection[0]])
             if self.tool.get() not in ("terrain", "freehand"):
-                self.tool.set("terrain")
-                self._on_tool_change()
+                self._choose_tool("terrain")
 
     def _on_pin_pick(self, _event=None) -> None:
         index = self.pin_box.current()
         if 0 <= index < len(mm.PIN_KINDS):
             self.pin_kind.set(list(mm.PIN_KINDS)[index])
-            self.tool.set("pin")
-            self._on_tool_change()
+            self._choose_tool("pin")
 
     def _on_click(self, event) -> None:
         if not self.gm:
