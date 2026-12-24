@@ -26,7 +26,7 @@ timeline, a continuity checker that reads your actual prose, a fantasy map
 maker with one-click procedural worlds, and offline prose diagnostics — into
 one tool that opens in about a second and never asks you to sign in.
 
-**To start it: double-click `Write.bat`.**
+**Download the [portable Windows EXE](https://github.com/goodbyte-studio/NovelForge/releases/latest), place it in a writable folder, and open it.** No separate Python installation is required. Source-code users can still double-click `Write.bat`.
 
 Desktop review: the manuscript is given more width; use **Hide/Show Binder**
 and **Hide/Show Inspector** as needed. On a narrow laptop window the two side panels
@@ -38,8 +38,8 @@ new text file without modifying your manuscript. See the
 [design research and intended changes](docs/DESKTOP_WORKBENCH_BENCHMARK.md).
 
 <p align="center">
-  <img src="site/assets/screenshots/main-editor.png" alt="The real NovelForge main window in the Premium theme: chapter binder, the scene editor and the scene inspector" width="860"><br>
-  <em>Earlier app capture (Premium theme): binder, editor, inspector. The desktop review introduces a monochrome default while preserving existing themes.</em>
+  <img src="site/assets/screenshots/main-editor.png" alt="The real NovelForge main window in the monochrome theme: chapter binder and expanded scene editor" width="860"><br>
+  <em>Actual Windows app capture: the monochrome writing canvas with a collapsible inspector. Existing themes remain available.</em>
 </p>
 
 ---
@@ -122,8 +122,7 @@ No AI, no telemetry, no login, no subscription. MIT licensed.
 
 ## The first five minutes
 
-1. Double-click `Write.bat`. (The very first time it installs two small Python
-   libraries for you - `python-docx` and `Pillow` - which needs the internet once.)
+1. Download the portable Windows x64 EXE or ZIP from [Releases](https://github.com/goodbyte-studio/NovelForge/releases/latest). Extract the ZIP if selected, and open the EXE from a writable folder. No separate Python installation is required. Source users can still double-click `Write.bat`; its two libraries install on first run.
 2. **File → New Novel...** Give it a title and a word target. Press OK.
    It creates about thirty Word documents in a few seconds.
 3. In the binder on the left, open **Manuscript → Chapter One → Opening Scene**.
@@ -788,6 +787,8 @@ word count read in.
 ---
 
 ## Requirements
+
+The portable Windows x64 release bundles the runtime and dependencies. The source-code version has the following requirements.
 
 - **Windows 10 or 11.** (The engine is plain Python and could run elsewhere;
   the Tkinter UI has only ever been built and tested on Windows.)

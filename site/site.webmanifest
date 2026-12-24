@@ -4,8 +4,8 @@
   "description": "A free, local-first novel-writing studio for Windows.",
   "start_url": "./",
   "display": "browser",
-  "theme_color": "#070d17",
-  "background_color": "#070d17",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
   "icons": [
     {
       "src": "assets/brand/icon-192.png",

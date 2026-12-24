@@ -37,6 +37,7 @@ from ..atomic import FileBusyError
 from ..config import (
     THEMES,
     app_root,
+    resource_root,
     open_in_default_app,
     projects_root,
     reveal_in_explorer,
@@ -3926,7 +3927,7 @@ class App(WritingIntelligence, tk.Tk):
     # ==================================================================
 
     def cmd_readme(self) -> None:
-        path = app_root() / "README.md"
+        path = resource_root() / "README.md"
         if path.exists():
             try:
                 body = path.read_text(encoding="utf-8")

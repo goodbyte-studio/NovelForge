@@ -28,7 +28,7 @@ from pathlib import Path
 from tkinter import ttk
 from typing import Callable, Dict, List, Optional, Sequence, Tuple, Union
 
-from ..config import app_root, theme
+from ..config import resource_root, theme
 
 UI_FONT = "Segoe UI"        # becomes Segoe UI Variable Text on Windows 11 (resolve_font)
 
@@ -708,7 +708,7 @@ def _brand_source(t: Dict):
     """
     from PIL import Image, ImageDraw, ImageFont
 
-    brand = app_root() / "brand" / "icon.png"
+    brand = resource_root() / "brand" / "icon.png"
     if brand.exists():
         try:
             return Image.open(brand).convert("RGBA")

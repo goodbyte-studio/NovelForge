@@ -2,7 +2,7 @@
 
 > NovelForge is a free, open-source novel-writing studio for Windows. Every scene, character sheet and map it creates is a real Microsoft Word (.docx) file in a folder on your own disk. It has a binder and corkboard, nine outline frameworks, a timeline, a story graph that checks continuity, a procedural fantasy map maker and offline prose diagnostics. There is no account, no cloud, no subscription, no telemetry and no generative AI.
 
-This file is the readable text of every page on https://goodbyte-studio.github.io/NovelForge/, generated from the site itself (version 2.2.0, 2026-09-20).
+This file is the readable text of every page on https://goodbyte-studio.github.io/NovelForge/, generated from the site itself (version 2.3.0, 2026-12-25).
 
 
 ---
@@ -14,9 +14,9 @@ MIT licensed
 No account, ever
 100% offline
 
-# Free novel writing software that keeps your book in real Word files
+# Write your novel. Own every word.
 
-NovelForge is a free, open-source novel-writing studio for Windows. Every scene,
+Free novel writing software for Windows. Every scene,
 character sheet and map is a real Microsoft Word document in a folder on your own
 disk: no subscription, no cloud, no account. Nine outline frameworks, a story graph
 that reads your actual prose, and a fantasy map maker that builds a whole world in one click.
@@ -24,11 +24,13 @@ that reads your actual prose, and a fantasy map maker that builds a whole world 
 [⬇ Download for Windows](https://goodbyte-studio.github.io/NovelForge/download/)
 [See every feature](https://goodbyte-studio.github.io/NovelForge/features/)
 
-No telemetry. No internet connection required. Works on a laptop with the Wi-Fi off.
+Windows 10/11 · 64-bit · Portable · No telemetry · Works offline after download.
 
 The Ashfall Crown — NovelForge
 
-[Image: NovelForge's main writing window: a binder of chapters and scenes on the left, the scene editor in the middle, and a scene inspector with goal, conflict and disaster fields on the right.]
+[Image: NovelForge’s refreshed monochrome writing window with the chapter binder visible and the inspector tucked away for a wider writing canvas.]
+
+Actual NovelForge desktop app · Monochrome workspace · [Explore the editor](https://goodbyte-studio.github.io/NovelForge/features/#writing)
 
 9outline frameworks
 
@@ -79,7 +81,7 @@ Scene goal, conflict and disaster fields, nine story structures, a timeline that
 
 ### Fast, and keyboard-first
 
-It opens in about a second. Press Ctrl+Shift+P and type what you want (“story graph”, “backup”, “theme”) and it runs.
+Use the command palette. Press Ctrl+Shift+P and type what you want (“story graph”, “backup”, “theme”) and it runs.
 
 ⛨
 
@@ -189,33 +191,27 @@ Prices and features are as we understand them in September 2026; please check ea
 
 Getting started
 
-## Four steps, no technical background needed
+## Download, open, write
 
-NovelForge runs on Windows 10 and 11. There is no installer: you unzip a folder and double-click one file.
+NovelForge runs on 64-bit Windows 10 and 11. The portable build includes its own runtime, so no Python installation is needed.
 
 1
 
-### Install Python
+### Download
 
-Free, from [python.org](https://www.python.org/downloads/). Version 3.13 or newer; tick “Add python.exe to PATH”.
+Choose the Windows EXE or portable ZIP on the download page.
 
 2
 
-### Download NovelForge
+### Open the app
 
-Get the latest release’s Source code (zip) from GitHub and unzip it anywhere.
+Place it in a writable folder, such as Documents, and open the executable. Extract the ZIP first if you choose it.
 
 3
 
-### Double-click Write.bat
-
-It finds Python and, the first time only, installs the two small libraries NovelForge needs. That needs the internet once.
-
-4
-
 ### Start writing
 
-Choose File → New Novel, give it a title and a word target, and type. It saves itself.
+Create or open a novel. Your manuscript stays on your computer.
 
 [⬇ Full download instructions](https://goodbyte-studio.github.io/NovelForge/download/)
 [Latest release on GitHub](https://github.com/goodbyte-studio/NovelForge/releases/latest)
@@ -232,7 +228,7 @@ Yes. It is free and open source under the MIT licence. There is no trial period,
 
 Does NovelForge work offline?
 
-Completely. It never connects to the internet: no telemetry, no update check, no cloud. The only time you need a connection is to download it and, on first run, to fetch two small Python libraries once.
+Completely. It never connects to the internet: no telemetry, no update check, no cloud. The portable Windows build needs a connection only to download. The optional source-code version needs Python and its libraries.
 
 Where are my files stored?
 
@@ -313,7 +309,9 @@ The editor is deliberately quiet. Every scene is its own real .docx file, which 
 
 The Ashfall Crown — NovelForge
 
-[Image: The main window: chapter and scene binder, the manuscript editor with a centred page, and the scene inspector.]
+[Image: The refreshed writing window: chapter and scene binder, manuscript editor with a centred page, and the Show Inspector control.]
+
+Writing workspace with the binder open; the inspector can be revealed when needed.
 
 ## Planning and structure
 
@@ -423,11 +421,23 @@ Dashboard — The Ashfall Crown
 
 ## Fast, and driven by the keyboard
 
-NovelForge opens in about a second, never asks you to sign in, and never does work on a timer behind your back. Press Ctrl+Shift+P to open the command palette, type what you want (“story graph”, “backup”, “theme”) and press Enter. It searches every command in every menu, so it can never fall out of date. There are four themes, including a dark navy “Premium” one, and the interface adapts to scaled high-DPI displays (tested at 125%).
+NovelForge opens in about a second, never asks you to sign in, and never does work on a timer behind your back. Press Ctrl+Shift+P to open the command palette, type what you want (“story graph”, “backup”, “theme”) and press Enter. It searches every command in every menu, so it can never fall out of date. Choose the clean monochrome workspace or retain your preferred warm, light, dark or Premium theme. Show or hide the binder and scene inspector to make room for your manuscript. The layout adapts to smaller displays.
 
 Command palette
 
 [Image: The command palette open over the main window, filtering every menu command as you type.]
+
+A flexible desk
+
+## Room to write, details when you need them
+
+[Image: Scene inspector shown beside the editable monochrome manuscript.]
+
+Inspector open: edit scene details and links without crowding the manuscript.
+
+[Image: NovelForge compact Windows view at 900 pixels wide with chapter binder and editor.]
+
+Compact workspace: the editor remains the centre of the layout.
 
 ## Try it. It costs nothing.
 
@@ -640,93 +650,78 @@ It is free and there is no account to create. You can walk away with your files 
 <!-- Source: https://goodbyte-studio.github.io/NovelForge/download/ -->
 
 [Home](https://goodbyte-studio.github.io/NovelForge/)/Download
-Download
+Version 2.3.0 · Windows x64
 
 # Download NovelForge, free for Windows 10 and 11
 
-Version 2.2.0. There is no installer and no account: you install Python once, unzip a folder, and double-click one file. It takes about five minutes.
+Portable, open-source novel writing software. No account, subscription, or separate Python installation for the Windows build.
 
-[⬇ Get the latest release](https://github.com/goodbyte-studio/NovelForge/releases/latest)
-[View the source](https://github.com/goodbyte-studio/NovelForge)
+[Download Windows EXE ↓](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.0/NovelForge-2.3.0-Windows-x64.exe)
+[Portable ZIP](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.0/NovelForge-2.3.0-Windows-x64.zip)
+[Release notes](https://github.com/goodbyte-studio/NovelForge/releases/tag/v2.3.0)
 
-Getting it running
+[SHA-256 checksums](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.0/SHA256SUMS.txt) · MIT licence · 64-bit Windows 10/11
 
-## Install in four steps
+Getting started
+
+## From download to your first sentence
 
 1
 
-### Install Python
+### Download
 
-Free, from [python.org](https://www.python.org/downloads/). Choose 3.13 or newer and tick “Add python.exe to PATH” in the installer. Or, in a terminal: winget install Python.Python.3.13
+Choose the EXE or the ZIP containing the executable and accompanying files.
 
 2
 
-### Download the zip
+### Open
 
-Open the [latest release](https://github.com/goodbyte-studio/NovelForge/releases/latest), scroll to Assets and download Source code (zip). Unzip it anywhere: Desktop or Documents is fine.
+Keep NovelForge in its own writable folder, such as Documents. Extract the ZIP before opening the EXE.
 
 3
 
-### Double-click Write.bat
+### Write
 
-The first time, it installs two small libraries (python-docx and Pillow). That needs the internet once, and takes under a minute.
-
-4
-
-### Start a novel
-
-In the app choose File → New Novel, give it a title and a word target, and press OK. Then open the first scene and type.
-
-Want a shortcut on your Desktop with the NovelForge icon? Double-click Make Desktop Shortcut.bat in the folder.
+Choose Start a new novel or Open an existing novel. Your scenes are real Microsoft Word documents.
 
 ## What you need
 
-- Windows 10 or 11. On Windows 11 the title bar also takes on the theme's colour. macOS and Linux are not supported yet; the engine is plain Python, but the interface has only been built and tested on Windows.
-
-- Python 3.13 or newer.
-
-- Two Python libraries, python-docx (writes the Word files) and Pillow (draws the map images). Write.bat installs them for you; to do it yourself, run python -m pip install -r requirements.txt in the folder.
-
-- The download itself is about 6 MB. A screen of 1366 × 768 or larger works well. No graphics card is needed, and no internet connection after the first run.
+- 64-bit Windows 10 or 11. macOS and Linux builds are not available.
+- No graphics card or separate Python installation for the Windows executable. Internet access is only required to download it.
+- A writable local folder for the application and your projects.
 
 ## Where your work lives
 
-Your novels are stored in the Projects folder next to Write.bat, one sub-folder per book, and your preferences in novelforge-settings.json. Everything inside a project is an ordinary file: scenes and reference sheets are Word documents, maps are images and small JSON files. Nothing is hidden in a database. Back the folder up any way you like, or use the built-in verified backup (Ctrl+B).
+Keep the portable application and its data folder together. Novels are ordinary project folders with real .docx scenes and reference sheets, maps and project metadata. Back up your projects before moving or replacing the application. The built-in verified backup (Ctrl+B) is also available.
 
-## Upgrading to a new version
+## Upgrading safely
 
-Download the new release, unzip it to a new folder, then copy your Projects folder and novelforge-settings.json from the old folder into the new one before you start it. Your novels and Word documents are never changed by an upgrade. Keep the old folder until you have checked that everything is there.
+Back up the entire old project folder first. Keep the previous version separately while opening and checking a copy of your project in the new version. Do not delete the old folder until you have verified your manuscripts and backup.
+
+## Checking the download
+
+The portable application is unsigned, so Windows may show a SmartScreen or trust warning. Download only from the official GitHub release and compare the SHA-256 hash with [the published checksums](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.0/SHA256SUMS.txt). In PowerShell, run:
+Get-FileHash .\NovelForge-2.3.0-Windows-x64.exe -Algorithm SHA256
+
+A matching hash verifies file integrity, not publisher identity. If you are unsure about the warning or the hash differs, do not run the file.
+
+## Prefer the source code?
+
+Get the [release source ZIP](https://github.com/goodbyte-studio/NovelForge/releases/tag/v2.3.0), extract it, install Python 3.13 or newer from [python.org](https://www.python.org/downloads/), and double-click Write.bat. The script installs python-docx and Pillow on first run. The source remains available under the MIT licence.
 
 ## Troubleshooting
 
-### “Python was not found”
-
-Install Python from python.org and, on the first screen of the installer, tick Add python.exe to PATH. Then double-click Write.bat again. If you already installed it without that box ticked, run the installer again and choose Modify.
-
-### Windows asks whether I trust the file
-
-Windows marks files from the internet, and may show “Windows protected your PC” or an “Open File” warning for Write.bat. It is a short plain-text script; you can open it in Notepad and read it. If you are happy with it, choose More info → Run anyway (or Open). The whole program is Python source you can read on GitHub.
-
-### The libraries could not be installed
-
-The first run needs an internet connection. Connect, then double-click Write.bat again. If a work network blocks it, download the libraries elsewhere or ask your IT department to allow pip.
-
-### Nothing appears when I double-click
-
-Open a Command Prompt in the folder and run python -m novelforge. Any error is printed there. If it shows a message you cannot solve, please [open an issue](https://github.com/goodbyte-studio/NovelForge/issues) with the text.
+If the program cannot start or save, check that you extracted the ZIP and placed the executable in a folder you can write to. Report errors at [GitHub Issues](https://github.com/goodbyte-studio/NovelForge/issues); do not attach private manuscript files or credentials.
 
 ## Uninstalling
 
-There is nothing to uninstall: delete the folder. Copy your Projects folder out first if you want to keep your novels, because they live inside it.
+There is no installer to remove. Back up and move your project and settings files before deleting the portable folder.
 
-Is it safe? NovelForge is open source under the MIT licence, makes no network connections while you write, has no telemetry and asks for no account. You can read every line of it on [GitHub](https://github.com/goodbyte-studio/NovelForge), and the test suite that opens every window and clicks every button ships in the same folder.
+## Your book. Your files.
 
-## Five minutes from now, you could be writing.
+Free, offline, and built for writing.
 
-Free, offline, and your book stays in Word files you own.
-
-[⬇ Get the latest release](https://github.com/goodbyte-studio/NovelForge/releases/latest)
-[Read the FAQ](https://goodbyte-studio.github.io/NovelForge/faq/)
+[Download Windows EXE ↓](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.0/NovelForge-2.3.0-Windows-x64.exe)[Read the FAQ](https://goodbyte-studio.github.io/NovelForge/faq/)
 
 ---
 
@@ -753,11 +748,11 @@ That depends on what you value, so we would rather show than claim. If you want 
 
 Does NovelForge work offline?
 
-Completely. It never connects to the internet while you write: no telemetry, no update check, no cloud. You need a connection only to download it and, the first time you run it, to fetch two small Python libraries.
+Completely. It never connects to the internet while you write: no telemetry, no update check, no cloud. The portable Windows build needs a connection only to download. The source version needs Python libraries installed once.
 
 Where are my files stored?
 
-In a normal folder on your computer, Projects\Your Novel\, next to Write.bat. Every scene, character sheet and location sheet is its own Word (.docx) file. A small project.json remembers ordering, links and word counts, and never holds your prose. You can open the folder in Explorer at any time (File → Open Project Folder).
+In a normal folder on your computer, Projects\Your Novel\, beside the portable executable or source launcher. Every scene, character sheet and location sheet is its own Word (.docx) file. A small project.json remembers ordering, links and word counts, and never holds your prose. You can open the folder in Explorer at any time (File → Open Project Folder).
 
 What happens to my novel if NovelForge disappears?
 
@@ -777,7 +772,7 @@ Not yet. The engine is plain Python, but the interface has only been built and t
 
 Do I need to know how to code or use a terminal?
 
-No. The steps are: install Python from python.org, unzip the download, and double-click Write.bat. The first run installs two small libraries by itself. The [download page](https://goodbyte-studio.github.io/NovelForge/download/) covers the common problems.
+No. Download the portable Windows EXE or unzip the portable ZIP, then open the executable. No Python installation is needed for these builds. The [download page](https://goodbyte-studio.github.io/NovelForge/download/) covers the common problems.
 
 Can I import a manuscript I have already written?
 
@@ -830,6 +825,16 @@ Changelog
 # What is new in NovelForge
 
 Every release, newest first. Your novels and Word documents are never changed by an upgrade; releases change the program, not your files. The full history, with downloads, is on [GitHub Releases](https://github.com/goodbyte-studio/NovelForge/releases).
+
+## Version 2.3.0
+
+Released 2026-12-25
+
+A writing-first desktop refresh with a monochrome workspace, responsive side panes, and portable Windows downloads.
+
+- More room for prose, with visible Binder and Inspector controls and adaptive panel widths.
+- Improved desktop navigation and manuscript reliability.
+- Portable Windows x64 EXE and ZIP with no separate Python installation.
 
 ## Version 2.2.0
 

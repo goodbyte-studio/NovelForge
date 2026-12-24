@@ -1,0 +1,101 @@
+name: NovelForge Windows executable
+on:
+  push:
+    branches: [review/windows-exe, main]
+    paths:
+      - ".github/workflows/windows-exe.yml"
+      - "novelforge/**"
+      - "tools/packaging/**"
+      - "tests/test_packaged_launch.py"
+      - "requirements.txt"
+permissions:
+  contents: read
+jobs:
+  build-review:
+    if: github.ref == 'refs/heads/review/windows-exe'
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          architecture: x64
+      - name: Install app and build dependencies
+        run: python -m pip install -r requirements.txt pyinstaller==6.16.0
+      - name: Native source suite
+        run: |
+          python -c "import tkinter; r=tkinter.Tk(); r.update(); print('Tk display:', r.winfo_screenwidth(), r.winfo_screenheight()); r.destroy()"
+          python -u -m unittest discover -v -s tests -t .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/build_site.py --check
+      - name: Build native one-file executable
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --noupx --paths . --name NovelForge --icon brand/icon.ico --add-data "brand/icon.png;brand" --add-data "README.md;." --collect-data docx tools/packaging/launch.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-Item dist/NovelForge.exe | Select-Object Name, Length
+          Get-AuthenticodeSignature dist/NovelForge.exe | Select-Object Status
+      - name: Test the real executable on isolated synthetic manuscripts
+        run: |
+          $env:NOVELFORGE_TEST_EXE = (Resolve-Path dist/NovelForge.exe).Path
+          python -u -m unittest -v tests.test_packaged_launch
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare exact tested release binaries
+        run: |
+          $version = python -c "from novelforge import APP_VERSION; print(APP_VERSION)"
+          if ($version -ne '2.3.0') { throw "Expected review version 2.3.0, got $version" }
+          $name = "NovelForge-$version-Windows-x64"
+          New-Item -ItemType Directory -Force release-assets, portable | Out-Null
+          Copy-Item dist/NovelForge.exe "release-assets/$name.exe"
+          Copy-Item dist/NovelForge.exe portable/NovelForge.exe
+          Copy-Item LICENSE portable/LICENSE.txt
+          Copy-Item tools/packaging/README-portable.txt portable/README.txt
+          Compress-Archive -Path portable/* -DestinationPath "release-assets/$name.zip"
+          $hashes = Get-ChildItem release-assets/$name.* | Sort-Object Name | ForEach-Object {
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
+          }
+          $hashes | Set-Content -Encoding utf8 release-assets/SHA256SUMS.txt
+          @{ commit = $env:GITHUB_SHA; version = $version; executable = "$name.exe"; portable_zip = "$name.zip" } | ConvertTo-Json | Set-Content -Encoding utf8 release-assets/release-manifest.json
+          Copy-Item tools/packaging/release-notes.md release-assets/release-notes.md
+          Get-Content release-assets/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: novelforge-windows-release
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 14
+  publish-tested-review:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download only the successful review build of this exact commit
+        run: |
+          $runs = gh run list --repo $env:GITHUB_REPOSITORY --workflow windows-exe.yml --branch review/windows-exe --commit $env:GITHUB_SHA --status success --json databaseId,headSha,conclusion --limit 1 | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or !$runs -or $runs[0].headSha -ne $env:GITHUB_SHA -or $runs[0].conclusion -ne "success") {
+            throw "No successful executable review for this exact main commit"
+          }
+          gh run download $runs[0].databaseId --repo $env:GITHUB_REPOSITORY --name novelforge-windows-release --dir release-assets
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $manifest = Get-Content release-assets/release-manifest.json -Raw | ConvertFrom-Json
+          if ($manifest.commit -ne $env:GITHUB_SHA -or $manifest.version -ne "2.3.0") { throw "Release manifest mismatch" }
+          foreach ($line in (Get-Content release-assets/SHA256SUMS.txt)) {
+            if ($line -notmatch '^([0-9a-f]{64})  (NovelForge-2\.3\.0-Windows-x64\.(exe|zip))$') { throw "Invalid checksum record" }
+            $expected = $Matches[1]
+            $file = Join-Path release-assets $Matches[2]
+            if ((Get-FileHash $file -Algorithm SHA256).Hash.ToLower() -ne $expected) { throw "Artifact checksum mismatch: $file" }
+          }
+          if ((Get-Content release-assets/SHA256SUMS.txt).Count -ne 2) { throw "Missing checksums" }
+      - name: Publish the exact validated portable release (no rebuild)
+        run: |
+          $manifest = Get-Content release-assets/release-manifest.json -Raw | ConvertFrom-Json
+          $tag = "v$($manifest.version)"
+          gh release view $tag --repo $env:GITHUB_REPOSITORY --json tagName 2>$null
+          if ($LASTEXITCODE -eq 0) { throw "Release already exists; refusing to overwrite" }
+          gh release create $tag --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "NovelForge $($manifest.version)" --notes-file release-assets/release-notes.md "release-assets/$($manifest.executable)" "release-assets/$($manifest.portable_zip)" release-assets/SHA256SUMS.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

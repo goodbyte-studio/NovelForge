@@ -35,8 +35,8 @@ HOST_ROOT = ROOT / "tools" / "site-root"
 
 SITE = "https://goodbyte-studio.github.io/NovelForge/"
 REPO = "https://github.com/goodbyte-studio/NovelForge"
-VERSION = "2.2.0"
-RELEASED = "2026-09-20"
+VERSION = "2.3.0"
+RELEASED = "2026-12-25"
 NAME = "NovelForge"
 AUTHOR = "Om Abhyankar"
 VERIFICATION = "QoWigTsy_QxyrPABYvUnfKJEMl4INe3RrdUJNUFvf2E"   # Google Search Console
@@ -50,7 +50,7 @@ PAGES: List[Dict] = [
          description="Free, open-source novel writing software for Windows. Real Word .docx "
                      "scenes, nine outline frameworks, a story graph and a fantasy map "
                      "maker. No account, no cloud.",
-         image="assets/brand/og-image.jpg"),
+         image="assets/screenshots/main-editor.png"),
     dict(slug="features", path="features/", nav="Features", priority="0.9", freq="monthly",
          title="Features: outlining, corkboard, story graph, maps | NovelForge",
          description="Everything in NovelForge: a binder and corkboard, nine outline "
@@ -71,9 +71,7 @@ PAGES: List[Dict] = [
          image="assets/brand/og-image.jpg"),
     dict(slug="download", path="download/", nav="Download", priority="0.9", freq="monthly",
          title="Download NovelForge: free for Windows 10 and 11",
-         description="Download NovelForge free: install Python, unzip the release and "
-                     "double-click Write.bat, which adds its two small libraries itself. "
-                     "Windows 10 or 11.",
+         description="Download free NovelForge for Windows 10 and 11: portable 64-bit Windows EXE or ZIP. No account, no subscription, no Python installation required.",
          image="assets/brand/og-image.jpg"),
     dict(slug="faq", path="faq/", nav="FAQ", priority="0.8", freq="monthly",
          title="FAQ: is NovelForge free, offline, and private?",
@@ -155,7 +153,7 @@ def size_images(fragment: str) -> str:
 
 def software_graph() -> Dict:
     shots = [SITE + f"assets/screenshots/{n}.png"
-             for n in ("main-editor", "corkboard", "story-graph", "map-maker")]
+             for n in ("main-editor", "editor-inspector", "editor-compact", "corkboard", "story-graph", "map-maker")]
     return {
         "@type": "SoftwareApplication",
         "@id": SITE + "#software",
@@ -171,7 +169,7 @@ def software_graph() -> Dict:
         "applicationCategory": "WritingApplication",
         "applicationSubCategory": "Novel writing software",
         "operatingSystem": "Windows 10, Windows 11",
-        "softwareRequirements": "Python 3.13 or newer; python-docx and Pillow libraries",
+        "softwareRequirements": "64-bit Windows 10 or 11; no separate Python installation for portable EXE",
         "softwareVersion": VERSION,
         "datePublished": "2026-09-18",
         "dateModified": RELEASED,
@@ -372,7 +370,7 @@ def head(page: Dict, jsonld: Dict) -> str:
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <link rel="canonical" href="{url}">
 <meta name="author" content="{AUTHOR}">
-<meta name="theme-color" content="#070d17">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:site_name" content="{NAME}">
 <meta property="og:type" content="{'website' if page['slug'] == 'home' else 'article'}">
 <meta property="og:title" content="{title}">
@@ -453,7 +451,7 @@ def not_found() -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{page['title']}</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#070d17">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="{SITE}favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="{SITE}assets/brand/favicon-32.png">
 <link rel="apple-touch-icon" href="{SITE}assets/brand/apple-touch-icon.png">
@@ -519,7 +517,7 @@ SUMMARY = ("NovelForge is a free, open-source novel-writing studio for Windows. 
 FACTS = [
     f"Name: {NAME}; author: {AUTHOR}; licence: MIT; price: free forever.",
     f"Current version: {VERSION} (released {RELEASED}).",
-    "Platform: Windows 10 and 11. Needs Python 3.13 or newer and the libraries python-docx and Pillow. macOS and Linux are not supported yet.",
+    "Platform: 64-bit Windows 10 and 11. Portable EXE and ZIP include Python runtime. Source version requires Python 3.13 or newer. macOS and Linux are not supported yet.",
     "Storage: real .docx files, one per scene, in a project folder. A small project.json holds only ordering, links and word counts, never prose.",
     "Works fully offline. No account, no telemetry, nothing is uploaded.",
     "Planning: nine outline frameworks (Three-Act, Save the Cat, Snowflake, Seven-Point, Story Circle, Hero's Journey, Romancing the Beat, Mystery/Crime, Freytag).",

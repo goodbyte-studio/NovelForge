@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any, Dict
 
@@ -21,8 +22,17 @@ from . import APP_NAME, APP_VERSION
 
 
 def app_root() -> Path:
-    """The folder containing the novelforge package (your 'Writing Bot' dir)."""
+    """Persistent portable folder; never a one-file executable's temp extraction."""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
     return Path(__file__).resolve().parent.parent
+
+
+def resource_root() -> Path:
+    """Read-only bundled assets (or the source checkout in Python mode)."""
+    if getattr(sys, "frozen", False):
+        return Path(sys._MEIPASS)
+    return app_root()
 
 
 def projects_root() -> Path:
