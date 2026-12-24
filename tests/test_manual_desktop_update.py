@@ -45,7 +45,11 @@ class ManualDesktopUpdateTests(unittest.TestCase):
             self.release.asset("../../untrusted.zip")
 
     def test_verified_download_no_install(self):
-        self.assertEqual(self.download(), self.target)
+        downloaded = self.download()
+        # Windows short-path and macOS /var aliases resolve to the same
+        # actual folder; assert destination identity rather than spelling.
+        self.assertEqual(downloaded.parent, self.root.resolve(strict=True))
+        self.assertTrue(downloaded.samefile(self.target))
         self.assertEqual(self.target.read_bytes(), self.payload)
         self.assertEqual(set(p.name for p in self.root.iterdir()),{self.filename,self.manuscript.name})
 
