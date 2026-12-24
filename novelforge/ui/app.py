@@ -510,6 +510,7 @@ class App(WritingIntelligence, tk.Tk):
                               accelerator="Ctrl+Shift+P",
                               command=self.cmd_palette)
         help_menu.add_command(label="Keyboard Shortcuts", command=self.cmd_shortcuts)
+        help_menu.add_command(label="Startup Guide", command=self.cmd_startup_guide)
         help_menu.add_command(label="User Guide", command=self.cmd_readme)
         help_menu.add_separator()
         help_menu.add_command(label="Dialogue Rules Reference",
@@ -969,6 +970,15 @@ class App(WritingIntelligence, tk.Tk):
             return
         self.status.say("No novel yet. File > New Novel to begin.", 0)
         self._show_welcome()
+        # Existing books and unresolved remembered projects are not interrupted.
+        from .startup_guide import needs_guide
+        if not last and needs_guide():
+            self.after_idle(self.cmd_startup_guide)
+
+    def cmd_startup_guide(self) -> None:
+        from .startup_guide import open_guide
+
+        open_guide(self)
 
     def _after_open(self) -> None:
         """
