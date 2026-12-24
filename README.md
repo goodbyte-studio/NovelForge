@@ -28,9 +28,17 @@ one tool that opens in about a second and never asks you to sign in.
 
 **To start it: double-click `Write.bat`.**
 
+Desktop review: the manuscript is given more width; use **Hide/Show Binder**
+and **Hide/Show Inspector** as needed. F12 enters distraction-free mode and
+restores the prior pane arrangement. If Word or another process changes a
+scene on disk, NovelForge refuses to overwrite it. An unsaved scene stays
+in its editor, and **File > Save Unsaved Prose Copy** can save a separate,
+new text file without modifying your manuscript. See the
+[design research and intended changes](docs/DESKTOP_WORKBENCH_BENCHMARK.md).
+
 <p align="center">
   <img src="site/assets/screenshots/main-editor.png" alt="The real NovelForge main window in the Premium theme: chapter binder, the scene editor and the scene inspector" width="860"><br>
-  <em>The app itself (Premium theme): binder, editor, inspector.</em>
+  <em>Earlier app capture (Premium theme): binder, editor, inspector. The desktop review introduces a monochrome default while preserving existing themes.</em>
 </p>
 
 ---

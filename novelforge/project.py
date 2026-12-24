@@ -50,6 +50,21 @@ class ProjectError(Exception):
     pass
 
 
+class ExternalSceneChangeError(OSError):
+    """The selected scene no longer matches the editor’s loaded revision."""
+
+
+_UNCHECKED_REVISION = object()
+
+
+def _disk_revision(path: Path) -> Optional[Tuple[int, int, int]]:
+    try:
+        stat = path.stat()
+    except FileNotFoundError:
+        return None
+    return (stat.st_mtime_ns, stat.st_size, stat.st_ino)
+
+
 # ==========================================================================
 # Project
 # ==========================================================================
@@ -425,8 +440,14 @@ class Project:
             return ""
         return docxio.read_prose(self.abs(scene.docx))
 
+    def scene_disk_revision(self, scene_id: str) -> Optional[Tuple[int, int, int]]:
+        """Capture the on-disk revision BEFORE reading a scene into the editor."""
+        scene = self.data.scene(scene_id)
+        return _disk_revision(self.abs(scene.docx)) if scene and scene.docx else None
+
     def save_scene_text(self, scene_id: str, body: str,
-                        snapshot: bool = True) -> int:
+                        snapshot: bool = True,
+                        expected_revision: Any = _UNCHECKED_REVISION) -> int:
         """
         Write prose back to the scene document. Returns the new word count.
 
@@ -444,6 +465,15 @@ class Project:
             path = folder / f"{safe_filename(scene.title, 'Scene')}.docx"
             scene.docx = self.rel(path)
 
+        def check_revision() -> None:
+            if (expected_revision is not _UNCHECKED_REVISION
+                    and _disk_revision(path) != expected_revision):
+                raise ExternalSceneChangeError(
+                    "This scene changed on disk after you opened it. "
+                    "Your editor text is unsaved; preserve it before reloading."
+                )
+
+        check_revision()
         if snapshot and settings["snapshot_on_save"] and path.exists():
             from .backup import snapshot_document
 
@@ -457,6 +487,7 @@ class Project:
             margin=settings["manuscript_margin"],
             first_line_indent=settings["manuscript_first_line_indent"],
             synopsis=scene.synopsis,
+            before_swap=check_revision,
         )
         scene.word_count = docxio.word_count(body)
         scene.docx_mtime = docxio.docx_mtime(path)

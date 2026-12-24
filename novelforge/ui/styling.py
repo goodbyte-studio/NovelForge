@@ -128,6 +128,7 @@ def tokens(palette: Dict[str, str]) -> Dict[str, Union[str, bool]]:
     panel, fg, accent = palette["panel"], palette["panel_fg"], palette["accent"]
 
     t["dark"] = dark
+    t["monochrome"] = all(v[1:3] == v[3:5] == v[5:7] for v in palette.values())
     t["field"] = palette["bg"]                       # inset: editor colour
     t["raised"] = mix(panel, white, 0.07 if dark else 0.55)
     t["raised_hover"] = mix(t["raised"], accent, 0.20 if dark else 0.16)

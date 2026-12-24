@@ -20,7 +20,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, List, Optional, Tuple
 
-from .atomic import safe_filename
+from .atomic import safe_filename, save_via_atomic, unique_path, verify_written
 from .config import FOLDERS, MANIFEST_NAME, settings
 
 if TYPE_CHECKING:
@@ -128,15 +128,34 @@ def restore_snapshot(snapshot: Path, target: Path,
     first, so restoring is never destructive.
     """
     snapshot, target = Path(snapshot), Path(target)
-    if not snapshot.exists():
+    if not snapshot.exists() or snapshot.resolve() == target.resolve():
         return False
     try:
-        if keep_current and target.exists():
-            sidecar = target.with_name(
+        if verify_written(snapshot, as_kind=target.suffix):
+            return False
+        if target.suffix.lower() == ".docx":
+            from .docxio import prose_readable
+            if not prose_readable(snapshot):
+                return False
+        def revision():
+            try:
+                st = target.stat()
+                return (st.st_mtime_ns, st.st_size, st.st_ino)
+            except FileNotFoundError:
+                return None
+
+        original = revision()
+        def check_target():
+            if revision() != original:
+                raise OSError("Document changed during restoration; not overwritten.")
+
+        if keep_current and original is not None:
+            sidecar = unique_path(target.with_name(
                 f"{target.stem} (replaced {_stamp()}){target.suffix}"
-            )
-            shutil.copy2(target, sidecar)
-        shutil.copy2(snapshot, target)
+            ))
+            # Preserve the displaced bytes even when the old document is damaged.
+            save_via_atomic(sidecar, lambda tmp: shutil.copy2(target, tmp), verify=False)
+        save_via_atomic(target, lambda tmp: shutil.copy2(snapshot, tmp), before_swap=check_target)
         return True
     except OSError:
         return False
@@ -162,7 +181,7 @@ def create_backup(project: "Project", reason: str = "manual") -> Tuple[Optional[
     root = project.root
     backups = project.folder("backups")
     stem = safe_filename(project.data.title, "Project")
-    target = backups / f"{stem} {_stamp()} ({reason}).zip"
+    target = unique_path(backups / f"{stem} {_stamp()} ({reason}).zip")
 
     files: List[Path] = [
         p for p in root.rglob("*")

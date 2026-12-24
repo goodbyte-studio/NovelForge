@@ -30,10 +30,12 @@ class FileBusyError(OSError):
     """Raised when a file stayed locked by another process for too long."""
 
 
-def _swap(tmp: Path, target: Path) -> None:
+def _swap(tmp: Path, target: Path, before_swap: Optional[Callable[[], None]] = None) -> None:
     """os.replace with retries for transient Windows locks."""
     last: Optional[BaseException] = None
     for attempt in range(_RETRIES):
+        if before_swap is not None:
+            before_swap()
         try:
             os.replace(tmp, target)
             return
@@ -139,7 +141,8 @@ def verify_written(path: Path, as_kind: Optional[str] = None) -> Optional[str]:
 
 
 def save_via_atomic(path: Path | str, saver: Callable[[Path], None],
-                    verify: bool = True) -> Path:
+                    verify: bool = True,
+                    before_swap: Optional[Callable[[], None]] = None) -> Path:
     """
     Atomically produce a file using a callback that writes to a given path.
 
@@ -151,7 +154,7 @@ def save_via_atomic(path: Path | str, saver: Callable[[Path], None],
     """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp~")
+    tmp = unique_path(path.with_name(path.name + ".tmp~"))
     try:
         saver(tmp)
     except BaseException:
@@ -173,7 +176,7 @@ def save_via_atomic(path: Path | str, saver: Callable[[Path], None],
                 f"Your previous version has been left exactly as it was."
             )
 
-    _swap(tmp, path)
+    _swap(tmp, path, before_swap=before_swap)
     return path
 
 

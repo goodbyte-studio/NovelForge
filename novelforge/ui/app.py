@@ -121,6 +121,10 @@ class App(WritingIntelligence, tk.Tk):
         self._form: Optional[Form] = None
         self._ghost_mode = False
         self._distraction_free = False
+        self._binder_visible = True
+        self._inspector_visible = True
+        self._normal_panes = (True, True)
+        self._loaded_scene_revision = None
 
         self.title(APP_NAME)
 
@@ -148,6 +152,7 @@ class App(WritingIntelligence, tk.Tk):
         # fonts come to: measured, not guessed.
         self.update_idletasks()
         self._toolbar_full_width = self.toolbar.winfo_reqwidth()
+        self.after_idle(self._initial_workspace_widths)
         self.toolbar.bind("<Configure>", self._fit_toolbar)
         # With the icon font the toolbar can shrink to icons, so 900 is enough;
         # without it the labels must stay, and the window must be wide enough.
@@ -283,6 +288,8 @@ class App(WritingIntelligence, tk.Tk):
         file_menu.add_separator()
         file_menu.add_command(label="Save", accelerator="Ctrl+S",
                               command=lambda: self.cmd_save(explicit=True))
+        file_menu.add_command(label="Save Unsaved Prose Copy...",
+                              command=self.cmd_save_unsaved_copy)
         file_menu.add_command(label="Reload from Word", accelerator="F2",
                               command=self.cmd_sync_from_disk)
         file_menu.add_command(label="Re-read Every Document (slow)",
@@ -474,6 +481,8 @@ class App(WritingIntelligence, tk.Tk):
         view_menu.add_command(label="Distraction Free (hide side panes)",
                               accelerator="F12",
                               command=self.cmd_toggle_distraction_free)
+        view_menu.add_command(label="Toggle Binder", command=self.cmd_toggle_binder)
+        view_menu.add_command(label="Toggle Inspector", command=self.cmd_toggle_inspector)
         view_menu.add_separator()
         view_menu.add_command(label="Bigger Text", accelerator="Ctrl+=",
                               command=lambda: self.cmd_font_size(1))
@@ -617,8 +626,8 @@ class App(WritingIntelligence, tk.Tk):
 
         self.tree = ttk.Treeview(self.binder_frame, columns=("meta",), height=28,
                                  show="tree")
-        self.tree.column("#0", width=250, anchor="w", stretch=True)
-        self.tree.column("meta", width=78, anchor="e", stretch=False)
+        self.tree.column("#0", width=190, anchor="w", stretch=True)
+        self.tree.column("meta", width=58, anchor="e", stretch=False)
         self.tree.grid(row=2, column=0, sticky="nsew")
         tree_scroll = AutoScrollbar(self.binder_frame, orient="vertical",
                                     command=self.tree.yview)
@@ -647,6 +656,16 @@ class App(WritingIntelligence, tk.Tk):
         self.centre_title.grid(row=1, column=0, sticky="w")
         self.centre_meta = ttk.Label(head, text="", style="Status.TLabel")
         self.centre_meta.grid(row=2, column=0, sticky="w", pady=(2, 0))
+        layout_tools = ttk.Frame(head)
+        layout_tools.grid(row=0, column=1, sticky="ne", padx=(8, 0))
+        self.binder_toggle = ttk.Button(layout_tools, text="Hide Binder",
+                                        command=self.cmd_toggle_binder)
+        self.binder_toggle.pack(side="left", padx=(0, 4))
+        self.inspector_toggle = ttk.Button(layout_tools, text="Hide Inspector",
+                                           command=self.cmd_toggle_inspector)
+        self.inspector_toggle.pack(side="left")
+        self.centre_title.grid_configure(columnspan=2)
+        self.centre_meta.grid_configure(columnspan=2)
         head.bind("<Configure>", lambda e: self.centre_title.configure(
             wraplength=max(200, e.width - 16)))
 
@@ -690,7 +709,7 @@ class App(WritingIntelligence, tk.Tk):
 
         self.detail_buttons = ttk.Frame(self.centre, padding=(2, 8, 2, 0))
 
-        self.panes.add(self.centre_card, weight=3)
+        self.panes.add(self.centre_card, weight=5)
 
         # -- inspector ---------------------------------------------------
         self.inspector_card = Card(self.panes)
@@ -702,11 +721,24 @@ class App(WritingIntelligence, tk.Tk):
                                                pady=(0, 4), padx=2)
         self.inspector = ScrollFrame(self.inspector_frame)
         self.inspector.grid(row=1, column=0, sticky="nsew")
-        self.panes.add(self.inspector_card, weight=1)
+        self.panes.add(self.inspector_card, weight=0)
 
         self.status = StatusBar(self)
         self.status.grid(row=3, column=0, sticky="ew")
         self._build_menu_strip()
+
+    def _initial_workspace_widths(self) -> None:
+        """Give prose first claim on space; sashes remain user-draggable."""
+        width = self.panes.winfo_width()
+        if width < 500 or len(self.panes.panes()) != 3:
+            return
+        binder = min(int(270 * self.ui_scale), max(180, width // 4))
+        inspector = min(int(310 * self.ui_scale), max(220, width // 3))
+        try:
+            self.panes.sashpos(0, binder)
+            self.panes.sashpos(1, width - inspector)
+        except tk.TclError:
+            pass
 
     def _center_editor(self, _event=None) -> None:
         """
@@ -924,7 +956,8 @@ class App(WritingIntelligence, tk.Tk):
     # ==================================================================
 
     def load_project(self, root: Path) -> None:
-        self.commit_all()
+        if not self.commit_all():
+            return
         try:
             project = Project.open(root)
         except (ProjectError, OSError) as exc:
@@ -1190,7 +1223,13 @@ class App(WritingIntelligence, tk.Tk):
         kind, ident = self._selected_key()
         if kind == self.selection_kind and ident == self.selection_id:
             return
-        self.commit_all()
+        if not self.commit_all():
+            previous = f"{self.selection_kind}:{self.selection_id}"
+            if self.tree.exists(previous):
+                self.tree.selection_set(previous)
+                self.tree.focus(previous)
+                self.tree.see(previous)
+            return
         self.selection_kind, self.selection_id = kind, ident
         self.render_selection()
 
@@ -1315,6 +1354,7 @@ class App(WritingIntelligence, tk.Tk):
     def _render_scene(self, scene) -> None:
         self.current_scene_id = scene.id
         self._show_editor()
+        self._loaded_scene_revision = self.project.scene_disk_revision(scene.id)
         text = self.project.scene_text(scene.id)
 
         # A document that exists but cannot be read comes back as "". Loading
@@ -1839,8 +1879,8 @@ class App(WritingIntelligence, tk.Tk):
     def _autosave(self) -> None:
         self._autosave_job = None
         if self._editor_dirty and self.current_scene_id:
-            self.save_editor(snapshot=False)
-            self.status.say("Autosaved.", 3)
+            if self.save_editor(snapshot=False):
+                self.status.say("Autosaved.", 3)
 
     # ------------------------------------------------------------------
     # Crash recovery journal
@@ -1873,7 +1913,7 @@ class App(WritingIntelligence, tk.Tk):
             mtime = 0.0
             if scene and scene.docx:
                 try:
-                    mtime = self.project.abs(scene.docx).stat().st_mtime
+                    mtime = (self._loaded_scene_revision[0] / 1e9 if self._editor_dirty and self._loaded_scene_revision else self.project.abs(scene.docx).stat().st_mtime)
                 except OSError:
                     mtime = 0.0
             try:
@@ -2053,7 +2093,9 @@ class App(WritingIntelligence, tk.Tk):
             return False
         body = self.editor.get_value()
         try:
-            words = self.project.save_scene_text(scene.id, body, snapshot=snapshot)
+            words = self.project.save_scene_text(scene.id, body, snapshot=snapshot,
+                                                 expected_revision=self._loaded_scene_revision)
+            self._loaded_scene_revision = self.project.scene_disk_revision(scene.id)
         except FileBusyError as exc:
             self.status.say(str(exc), 15)
             return False
@@ -2079,10 +2121,14 @@ class App(WritingIntelligence, tk.Tk):
         self.refresh_counters()
         return True
 
-    def commit_all(self) -> None:
-        """Flush editor text and inspector fields. Call before any switch."""
-        self.save_editor(snapshot=False)
+    def commit_all(self) -> bool:
+        """Never leave a dirty scene whose save failed."""
+        if self._editor_dirty and not self.save_editor(snapshot=False):
+            self.status.set_state("dirty")
+            self.status.say("Scene not saved. Retry Save or File > Save Unsaved Prose Copy before switching.", 15)
+            return False
         self.commit_inspector(refresh=False)
+        return True
 
     def commit_inspector(self, refresh: bool = True) -> bool:
         if not self._form:
@@ -2176,7 +2222,8 @@ class App(WritingIntelligence, tk.Tk):
         options = dialogs.NewProjectDialog(self).show()
         if not options:
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         if self.project:
             self.project.save()
         packs = options.pop("packs", [])
@@ -2196,12 +2243,16 @@ class App(WritingIntelligence, tk.Tk):
         self.load_project(project.root)
         count = len(list(project.root.rglob("*.docx")))
         self.status.say(f"Created '{project.data.title}' with {count} documents.", 12)
-        if messagebox.askyesno(
-            "Novel created",
-            f"'{project.data.title}' is ready, with {count} Word documents.\n\n"
-            f"Open the folder in Explorer?", parent=self,
-        ):
-            reveal_in_explorer(project.root)
+        if self.project and self.project.root == project.root:
+            scene = next(iter(self.project.data.scenes), None)
+            if scene:
+                item = f"scene:{scene.id}"
+                if self.tree.exists(item):
+                    self.tree.selection_set(item)
+                    self.tree.focus(item)
+                    self.tree.see(item)
+                    self.on_tree_select()
+            self.status.say(f"Novel ready. Saved locally in {project.root}. File > Open Project Folder to view files.", 15)
 
     def cmd_open_project(self) -> None:
         chosen = filedialog.askdirectory(
@@ -2214,7 +2265,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_save(self, explicit: bool = False) -> None:
         if not self.project:
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         try:
             self.project.save(force=explicit)
         except FileBusyError as exc:
@@ -2225,6 +2277,24 @@ class App(WritingIntelligence, tk.Tk):
             return
         if explicit:
             self.status.say("Saved.", 4)
+
+    def cmd_save_unsaved_copy(self) -> None:
+        """Export the live buffer without marking it saved or replacing a scene."""
+        if not self.current_scene_id or not self._editor_dirty:
+            self.status.say("No unsaved scene text to copy.", 5)
+            return
+        destination = filedialog.asksaveasfilename(
+            parent=self, title="Save unsaved prose as a new text file",
+            defaultextension=".txt", filetypes=[("Text", "*.txt")])
+        if not destination:
+            return
+        try:
+            with Path(destination).open("x", encoding="utf-8") as output:
+                output.write(self.editor.get_value())
+        except OSError as exc:
+            messagebox.showerror("Could not save copy", f"{exc}\nChoose a new file name. Your editor text remains unchanged.", parent=self)
+            return
+        self.status.say("Prose copy saved. The original scene is still unsaved.", 12)
 
     def cmd_sync_from_disk(self, force: bool = False) -> None:
         """
@@ -2237,7 +2307,8 @@ class App(WritingIntelligence, tk.Tk):
         """
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         message = ("Re-reading every document..." if force
                    else "Checking for changes...")
         with self._busy(message):
@@ -2258,6 +2329,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_backup(self) -> None:
         if not self.require_project():
             return
+        if not self.commit_all():
+            return
         self.cmd_save()
         with self._busy("Backing up and verifying the archive..."):
             path, message = backup.create_backup(self.project, reason="manual")
@@ -2268,6 +2341,8 @@ class App(WritingIntelligence, tk.Tk):
 
     def cmd_backups(self) -> None:
         if not self.require_project():
+            return
+        if not self.commit_all():
             return
         self.cmd_save()
         dialogs.BackupsWindow(self, self.project)
@@ -2280,7 +2355,8 @@ class App(WritingIntelligence, tk.Tk):
             messagebox.showinfo("Pick a document",
                                 "Select a scene or document first.", parent=self)
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         dialog = dialogs.SnapshotsDialog(self, self.project, path, path.stem)
         if dialog.show():
             self.project.sync_from_disk(force=True)
@@ -2294,7 +2370,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_project_settings(self) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         if dialogs.ProjectSettingsDialog(self, self.project).show():
             self.title(f"{self.project.data.title} - {APP_NAME}")
             self.project_label.configure(text=self.project.data.title)
@@ -2331,7 +2408,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_add_chapter(self) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         title = dialogs.TextPrompt(
             self, "New Chapter", "Chapter title",
             f"Chapter {len(self.project.data.chapters) + 1}",
@@ -2348,7 +2426,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_add_scene(self) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         data = self.project.data
         if not data.chapters:
             self.cmd_add_chapter()
@@ -2383,7 +2462,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_add_entity(self, entity_type: str) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         label = ENTITY_PLURAL[entity_type].rstrip("s") \
             if entity_type != "thread" else "Plot thread"
         name = dialogs.TextPrompt(
@@ -2408,7 +2488,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_add_note(self, kind: str) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         title = dialogs.TextPrompt(
             self, f"New {kind.title()}", "Title", "",
         ).show()
@@ -2422,7 +2503,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_add_event(self) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         self.cmd_timeline_window()
 
     # ==================================================================
@@ -2466,7 +2548,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_open_in_word(self) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         self.project.save()
         path = self._selected_path()
         if not path or not path.exists():
@@ -2499,7 +2582,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_rename(self) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         kind, ident = self.selection_kind, self.selection_id
         data = self.project.data
         current = ""
@@ -2545,7 +2629,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_move(self, delta: int) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         kind, ident = self.selection_kind, self.selection_id
         if kind not in ("scene", "chapter"):
             return
@@ -2561,7 +2646,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_move_to_chapter(self) -> None:
         if not self.require_project() or self.selection_kind != "scene":
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         options = [(c.id, c.title) for c in self.project.data.ordered_chapters()]
         if len(options) < 2:
             messagebox.showinfo("Only one chapter",
@@ -2579,7 +2665,7 @@ class App(WritingIntelligence, tk.Tk):
         self._sync_history_menu()
 
     def cmd_delete(self) -> None:
-        if not self.require_project():
+        if not self.require_project() or not self.commit_all():
             return
         kind, ident = self.selection_kind, self.selection_id
         data = self.project.data
@@ -2683,7 +2769,8 @@ class App(WritingIntelligence, tk.Tk):
                 parent=self,
             )
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         entity = self.project.data.entity(self.selection_id)
         if not entity:
             return
@@ -2710,7 +2797,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_mentions(self) -> None:
         if not self.require_project() or self.selection_kind != "entity":
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         entity = self.project.data.entity(self.selection_id)
         if not entity:
             return
@@ -2746,7 +2834,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_compile(self, quick: bool = False) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         self.project.save()
         data = self.project.data
         if not data.compile_scenes():
@@ -2826,7 +2915,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_export_text(self) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         path, words = compiler.export_plain_text(self.project)
         self.status.say(f"Plain text written: {words:,} words -> {path.name}", 10)
         if messagebox.askyesno("Exported",
@@ -2837,7 +2927,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_export_treatment(self) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         path = compiler.compile_outline_only(self.project)
         if messagebox.askyesno("Treatment written",
                                f"{path.name}\n\nOpen it in Word?", parent=self):
@@ -2846,7 +2937,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_write_outline(self) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         path = self.project.write_outline_doc()
         if messagebox.askyesno("Outline written",
                                f"{path.name}\n\nOpen it in Word?", parent=self):
@@ -2855,7 +2947,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_reverse_outline(self) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         path = self.project.write_reverse_outline()
         if messagebox.askyesno(
             "Reverse outline written",
@@ -2868,7 +2961,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_fix_later(self) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         with self._busy("Sweeping every scene for [bracket tags]..."):
             path, count = self.project.write_fix_later_doc()
         self.status.say(f"{count} open tags collected into {path.name}", 10)
@@ -2885,7 +2979,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_import_loose(self) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         added = self.project.import_loose_documents()
         self.project.save()
         self.refresh_tree()
@@ -2908,7 +3003,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_search(self) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
 
         def open_result(kind: str, name: str) -> None:
             data = self.project.data
@@ -2935,7 +3031,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_diagnostics(self, scope: str) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         from .. import docxio
 
         data = self.project.data
@@ -2988,7 +3085,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_craft_check(self) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         if not self.current_scene_id:
             messagebox.showinfo("Select a scene",
                                 "Choose a scene in the binder first.",
@@ -3122,7 +3220,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_word_frequency(self) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         from collections import Counter
 
         from .. import docxio
@@ -3245,7 +3344,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_outline_window(self) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
 
         def on_change() -> None:
             self.project.save()
@@ -3257,7 +3357,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_timeline_window(self) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
 
         def on_change() -> None:
             self.project.save()
@@ -3268,7 +3369,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_corkboard(self) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         from .corkboard import Corkboard
 
         def on_change() -> None:
@@ -3288,7 +3390,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_relationships(self) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         from .corkboard import RelationshipWeb
 
         RelationshipWeb(self, self.project)
@@ -3300,7 +3403,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_story_graph(self, tab: str = "") -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         from .storyviews import StoryGraphWindow
 
         self.status.say("Reading the manuscript...")
@@ -3353,7 +3457,8 @@ class App(WritingIntelligence, tk.Tk):
         # be re-rendered from disk immediately afterwards - so anything typed
         # since the last autosave was simply dropped, up to thirty seconds of
         # writing, with no way to get it back.
-        self.commit_all()
+        if not self.commit_all():
+            return
         self.save_editor(snapshot=False)
         label = self.project.undo()
         if label is None:
@@ -3367,7 +3472,8 @@ class App(WritingIntelligence, tk.Tk):
             return None
         if not self.project:
             return None
-        self.commit_all()
+        if not self.commit_all():
+            return
         self.save_editor(snapshot=False)
         label = self.project.redo()
         if label is None:
@@ -3429,7 +3535,8 @@ class App(WritingIntelligence, tk.Tk):
         """One button: what is here, what is broken, and a score out of 100."""
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         from .. import storygraph
         from .storyviews import build_graph_with_progress
 
@@ -3445,7 +3552,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_story_bible(self) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         from .. import storygraph
 
         from .storyviews import build_graph_with_progress
@@ -3480,7 +3588,8 @@ class App(WritingIntelligence, tk.Tk):
                 parent=self,
             )
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         from .. import storygraph
         from .storyviews import build_graph_with_progress
 
@@ -3511,7 +3620,8 @@ class App(WritingIntelligence, tk.Tk):
             return
         # The editor must be flushed first: switching drafts rewrites the very
         # file the editor is holding unsaved text for.
-        self.commit_all()
+        if not self.commit_all():
+            return
         self.save_editor(snapshot=False)
         from .storyviews import DraftsDialog
 
@@ -3545,7 +3655,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_map_editor(self, map_path: Optional[Path] = None) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         from .mapeditor import MapEditor
 
         def on_change() -> None:
@@ -3598,7 +3709,8 @@ class App(WritingIntelligence, tk.Tk):
             return
         # The editor holds unsaved text that the sweep would not see, and
         # would then overwrite when the scene is next saved.
-        self.commit_all()
+        if not self.commit_all():
+            return
         self.save_editor(snapshot=False)
         from .storyviews import ReplaceWindow
 
@@ -3614,7 +3726,8 @@ class App(WritingIntelligence, tk.Tk):
         """The map as it stands at any chapter of the book."""
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         from .storyviews import ChapterMapWindow, build_graph_with_progress
 
         graph = build_graph_with_progress(self, self.project)
@@ -3651,7 +3764,8 @@ class App(WritingIntelligence, tk.Tk):
     def cmd_set_structure(self, key: str) -> None:
         if not self.require_project():
             return
-        self.commit_all()
+        if not self.commit_all():
+            return
         framework = structures.framework(key)
         current = self.project.data.structure
         if current == key:
@@ -3707,22 +3821,41 @@ class App(WritingIntelligence, tk.Tk):
         else:
             self.status.say("Ghost mode off.", 4)
 
+    def _set_side_panes(self, binder: bool, inspector: bool) -> None:
+        """Reconfigure the visible workbench without rebuilding editor widgets."""
+        panes = set(map(str, self.panes.panes()))
+        for card, visible in ((self.binder_card, binder), (self.inspector_card, inspector)):
+            present = str(card) in panes
+            if present and not visible:
+                self.panes.forget(card)
+            elif visible and not present:
+                if card is self.binder_card:
+                    self.panes.insert(0, card, weight=0)
+                else:
+                    self.panes.add(card, weight=0)
+        self._binder_visible, self._inspector_visible = binder, inspector
+        self.binder_toggle.configure(text="Hide Binder" if binder else "Show Binder")
+        self.inspector_toggle.configure(text="Hide Inspector" if inspector else "Show Inspector")
+
+    def cmd_toggle_binder(self) -> None:
+        if self._distraction_free:
+            self.cmd_toggle_distraction_free()
+        self._set_side_panes(not self._binder_visible, self._inspector_visible)
+
+    def cmd_toggle_inspector(self) -> None:
+        if self._distraction_free:
+            self.cmd_toggle_distraction_free()
+        self._set_side_panes(self._binder_visible, not self._inspector_visible)
+
     def cmd_toggle_distraction_free(self) -> None:
         self._distraction_free = not self._distraction_free
         if self._distraction_free:
-            try:
-                self.panes.forget(self.binder_card)
-                self.panes.forget(self.inspector_card)
-            except tk.TclError:
-                pass
+            self._normal_panes = (self._binder_visible, self._inspector_visible)
+            self._set_side_panes(False, False)
             self.toolbar.grid_remove()
-            self.status.say("Distraction free. F12 to bring the panes back.", 8)
+            self.status.say("Distraction free. F12 to restore your workspace.", 8)
         else:
-            try:
-                self.panes.insert(0, self.binder_card, weight=0)
-                self.panes.add(self.inspector_card, weight=1)
-            except tk.TclError:
-                pass
+            self._set_side_panes(*self._normal_panes)
             self.toolbar.grid(row=1, column=0, sticky="ew")
         if self.current_scene_id:
             self.editor.text.focus_set()
@@ -3950,7 +4083,8 @@ Python {".".join(str(v) for v in __import__("sys").version_info[:3])}
 
     def on_close(self) -> None:
         try:
-            self.commit_all()
+            if not self.commit_all():
+                raise OSError("The current scene could not be saved. Your text remains in the editor.")
         except Exception as exc:
             # commit_all() moves whatever is on screen - the editor text, an
             # inspector field you just tabbed out of - into project.json and

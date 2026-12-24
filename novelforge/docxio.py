@@ -18,7 +18,7 @@ lock can never leave a truncated document behind.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from docx import Document
 from docx.enum.section import WD_SECTION
@@ -435,7 +435,8 @@ def write_prose(path: Path | str, title: str, body: str,
                 font: str = "Times New Roman", size: int = 12,
                 line_spacing: float = 2.0, margin: float = 1.0,
                 first_line_indent: float = 0.5,
-                synopsis: str = "", show_title: bool = True) -> Path:
+                synopsis: str = "", show_title: bool = True,
+                before_swap: Optional[Callable[[], None]] = None) -> Path:
     """Write a scene or chapter as a standard-manuscript-format document."""
     doc = manuscript_document(font, size, line_spacing, margin, first_line_indent)
     _ensure_generated_styles(doc, font, size)
@@ -475,7 +476,7 @@ def write_prose(path: Path | str, title: str, body: str,
         else:
             para.add_run(block)
 
-    return save_via_atomic(path, doc.save)
+    return save_via_atomic(path, doc.save, before_swap=before_swap)
 
 
 def _is_generated(para, index: int) -> bool:

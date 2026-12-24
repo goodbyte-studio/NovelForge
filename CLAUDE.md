@@ -786,3 +786,15 @@ Deploys automatically on every push to `main` that touches `site/**`
 (`.github/workflows/deploy-pages.yml`) to
 https://goodbyte-studio.github.io/NovelForge/ - no manual deploy step. `Write.bat`
 installs `python-docx` and `Pillow` on first run if they are missing.
+
+## Desktop workbench and safety pass
+
+See [docs/DESKTOP_WORKBENCH_BENCHMARK.md](docs/DESKTOP_WORKBENCH_BENCHMARK.md)
+for the 30-tool design research and editorial direction. First installs use
+monochrome, preserving existing theme settings. Binder and Inspector toggles
+do not recreate the editor. F12 restores their previous layout. Before any
+operation that changes the active manuscript or renders over editor text,
+check the result of `commit_all()`; when it returns false, retain the dirty
+buffer and cancel the operation. The scene revision is captured before
+loading and verified prior to the DOCX atomic swap. File > Save Unsaved Prose
+Copy writes a separate new text file without marking the scene saved.

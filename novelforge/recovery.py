@@ -35,9 +35,10 @@ Deliberate design points:
 from __future__ import annotations
 
 import os
+import shutil
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 
 from .atomic import read_json, write_json_atomic
 from .config import settings_file
@@ -142,6 +143,8 @@ class Recovery:
     scene_title: str
     on_disk: str
     recovered: str
+    disk_revision: Tuple[int, int, int]
+    scene_docx: str
 
     @property
     def extra_words(self) -> int:
@@ -180,7 +183,7 @@ def pending(project) -> Optional[Recovery]:
         return None
 
     scene = project.data.scene(session.scene_id)
-    if scene is None or not scene.docx:
+    if scene is None or not scene.docx or (session.scene_docx and session.scene_docx != scene.docx):
         return None
 
     path = project.abs(scene.docx)
@@ -191,7 +194,8 @@ def pending(project) -> Optional[Recovery]:
     # (Word, a sync client, another copy of this program) has had it since.
     # The journal is stale and must not be offered.
     try:
-        if path.stat().st_mtime > session.docx_mtime + 2.0:
+        disk_revision = project.scene_disk_revision(scene.id)
+        if disk_revision is None or path.stat().st_mtime > session.docx_mtime + 2.0:
             return None
     except OSError:
         return None
@@ -200,6 +204,8 @@ def pending(project) -> Optional[Recovery]:
 
     try:
         on_disk = docxio.read_prose(path)
+        if project.scene_disk_revision(scene.id) != disk_revision:
+            return None
     except Exception:
         return None
 
@@ -207,7 +213,8 @@ def pending(project) -> Optional[Recovery]:
         return None         # nothing was actually lost
 
     return Recovery(session=session, scene_title=scene.title,
-                    on_disk=on_disk, recovered=session.text)
+                    on_disk=on_disk, recovered=session.text,
+                    disk_revision=disk_revision, scene_docx=scene.docx)
 
 
 def restore(project, recovery: Recovery) -> Path:
@@ -218,26 +225,28 @@ def restore(project, recovery: Recovery) -> Path:
     away, because the writer is choosing between two things they cannot see
     side by side and may well choose wrong.
     """
-    from . import docxio
-    from .atomic import unique_path
-    from .config import settings
+    from .atomic import unique_path, save_via_atomic
+    from .project import ExternalSceneChangeError
 
     scene = project.data.scene(recovery.session.scene_id)
-    if scene is None:
-        raise ValueError("That scene is no longer in the project.")
+    if (scene is None or scene.docx != recovery.scene_docx
+            or Path(recovery.session.project_root).resolve() != project.root.resolve()):
+        raise ExternalSceneChangeError("The recovery scene is no longer the same document.")
 
     path = project.abs(scene.docx)
-    if recovery.on_disk.strip():
-        keep = unique_path(path.with_name(f"{path.stem} (before recovery).docx"))
-        docxio.write_prose(
-            keep, f"{scene.title} - version replaced by recovery",
-            recovery.on_disk,
-            font=settings["manuscript_font"],
-            size=settings["manuscript_font_size"],
-            line_spacing=settings["manuscript_line_spacing"],
-            margin=settings["manuscript_margin"],
-            first_line_indent=settings["manuscript_first_line_indent"],
-        )
+    def check_revision():
+        if project.scene_disk_revision(scene.id) != recovery.disk_revision:
+            raise ExternalSceneChangeError(
+                "This document changed after recovery was offered. "
+                "Neither version was overwritten; the recovery journal is still available."
+            )
 
-    project.save_scene_text(scene.id, recovery.recovered)
+    check_revision()
+    keep = unique_path(path.with_name(f"{path.stem} (before recovery).docx"))
+    # Copy the actual Word document bytes, including formatting, images and
+    # empty text, rather than reconstructing its plain prose.
+    save_via_atomic(keep, lambda tmp: shutil.copy2(path, tmp),
+                    verify=False, before_swap=check_revision)
+    project.save_scene_text(scene.id, recovery.recovered, snapshot=False,
+                            expected_revision=recovery.disk_revision)
     return path

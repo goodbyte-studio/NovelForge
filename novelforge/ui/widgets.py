@@ -119,7 +119,7 @@ class Card(tk.Canvas):
 
         t = styling.current_tokens()
         scale = display_scale(self)
-        self._r = max(4, int(round(self._radius_base * scale)))
+        self._r = max(4, int(round((4 if t["monochrome"] else self._radius_base) * scale)))
         self._pad = int(round(self._padding_base * scale))
         if self.tone == "panel":
             self._fill, self._edge = t["panel"], t["card_border"]

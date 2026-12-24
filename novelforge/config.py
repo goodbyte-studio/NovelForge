@@ -113,7 +113,7 @@ DEFAULT_SETTINGS: Dict[str, Any] = {
     # that do nothing. An old settings file that still contains them keeps
     # them harmlessly - Settings.load preserves unknown keys so a downgrade
     # loses nothing.
-    "theme": "warm",  # light | dark | warm
+    "theme": "monochrome",  # professional grayscale default; previous themes retained
     "focus_mode": False,
     "typewriter_scroll": False,
     "autosave_seconds": 30,
@@ -203,6 +203,17 @@ settings = Settings()
 # --------------------------------------------------------------------------
 
 THEMES: Dict[str, Dict[str, str]] = {
+    "monochrome": {
+        "bg": "#ffffff",
+        "fg": "#171717",
+        "panel": "#fafafa",
+        "panel_fg": "#202020",
+        "accent": "#252525",
+        "dim": "#696969",
+        "select": "#dddddd",
+        "caret": "#171717",
+        "gutter": "#eeeeee",
+    },
     "light": {
         "bg": "#ffffff",
         "fg": "#1a1a1a",
@@ -263,7 +274,7 @@ def theme() -> Dict[str, str]:
     back - which would take the whole window down on start-up.
     """
     name = settings["theme"]
-    return THEMES.get(str(name) if name is not None else "", THEMES["warm"])
+    return THEMES.get(str(name) if name is not None else "", THEMES["monochrome"])
 
 
 # --------------------------------------------------------------------------
