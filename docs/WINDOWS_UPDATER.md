@@ -1,4 +1,4 @@
-# Windows portable updater (review)
+# Desktop update safety
 Open **Help → Check for Updates**. This is a manual check, not background telemetry.
 It asks GitHub for the latest stable release of this exact official repository,
 without an API token or account. No manuscript, path, preferences or identifiers
@@ -24,8 +24,13 @@ that folder while updating. This is not a full health check for later UI errors.
 Your existing `Projects` folder, `novelforge-settings.json`, project DOCX,
 backups and external file locations are not migrated or replaced. Normal
 save/optional backup runs before closing. If another process has locked the
-executable, the helper times out rather than deleting it. Source checkouts and
-non-Windows installs only provide the official release page/manual instructions.
+executable, the helper times out rather than deleting it. Source checkouts and unsupported platforms provide the official release page/manual instructions.
+Packaged macOS and Linux builds select the matching official archive, ask before
+download and destination selection, verify its published SHA-256, and save it
+without overwriting any existing file. They do not unpack, replace or restart
+the app. Close the old app before manually extracting/opening the new one;
+retain it until the new app is checked. Existing project/settings locations
+remain unchanged. Mac packages are not Developer-signed/notarized.
 
 SHA-256 verifies integrity against the official release over HTTPS; it is not
 an independent digital signature or proof that the binary is Authenticode-signed.

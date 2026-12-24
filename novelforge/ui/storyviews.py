@@ -23,7 +23,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 from .. import storygraph
 from ..config import THEMES, open_in_default_app, settings
 from ..model import ENTITY_LABELS
-from .dialogs import Dialog
+from .dialogs import ChoiceDialog, Dialog
 from .widgets import shell, AutoScrollbar, ScrolledText, center_window
 
 
@@ -824,6 +824,9 @@ class IdeaInboxWindow(tk.Toplevel):
         ttk.Button(right, text="File it here",
                    command=self.cmd_file_here).grid(row=2, column=0,
                                                     sticky="ew", pady=(6, 0))
+        ttk.Button(right, text="Choose any target...",
+                   command=self.cmd_choose_target).grid(row=3, column=0,
+                                                         sticky="ew", pady=(4, 0))
         panes.add(right, weight=2)
 
         bar = ttk.Frame(container)
@@ -907,6 +910,38 @@ class IdeaInboxWindow(tk.Toplevel):
         self.project.set_idea_status(idea_id, "placed", target_id)
         self.project.save()
         self.refresh()
+        self.on_change()
+
+    def cmd_choose_target(self) -> None:
+        """Let writers file an idea even when keyword matching found nothing."""
+        idea_id = self._selected()
+        if not idea_id:
+            messagebox.showinfo("Choose an idea", "Select an idea first.",
+                                parent=self)
+            return
+        data = self.project.data
+        options = []
+        for chapter_index, chapter in enumerate(data.ordered_chapters(), 1):
+            options.append((chapter.id, f"Chapter {chapter_index} - {chapter.display}"))
+            for scene_index, scene in enumerate(data.scenes_in(chapter.id), 1):
+                options.append((scene.id,
+                                f"Scene {chapter_index}.{scene_index} - {scene.display}"))
+        for kind in ("character", "location", "item", "faction", "thread"):
+            for index, entity in enumerate(data.entities_of(kind), 1):
+                options.append((entity.id,
+                                f"{ENTITY_LABELS.get(kind, kind)} {index} - {entity.display}"))
+        if not options:
+            messagebox.showinfo("No targets", "Create a chapter, scene or reference first.",
+                                parent=self)
+            return
+        target_id = ChoiceDialog(self, "File idea", "Choose where this idea belongs.",
+                                 options).show()
+        if target_id not in {value for value, _label in options}:
+            return
+        self.project.set_idea_status(idea_id, "placed", target_id)
+        self.project.save()
+        self.refresh()
+        self.tree.selection_set(idea_id)
         self.on_change()
 
     def cmd_keep(self) -> None:
@@ -1113,6 +1148,8 @@ class NoteLinksDialog(Dialog):
         self.targets: List[str] = []
         data = self.project.data
         for chapter in data.ordered_chapters():
+            self.targets.append(chapter.id)
+            self.listbox.insert("end", f"Chapter    {chapter.display}")
             for scene in data.scenes_in(chapter.id):
                 self.targets.append(scene.id)
                 self.listbox.insert(

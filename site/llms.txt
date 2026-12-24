@@ -5,7 +5,7 @@
 ## Key facts
 
 - Name: NovelForge; author: Om Abhyankar; licence: MIT; price: free forever.
-- Current version: 2.3.1 (released 2026-12-24).
+- Current version: 2.4.0 (released 2026-12-24).
 - Platforms: Windows 10/11 x64, macOS 15 arm64 and x64 (not notarized), Linux x64 built on Ubuntu 22.04. Packaged builds include Python runtime. Source version requires Python 3.13 or newer.
 - Storage: real .docx files, one per scene, in a project folder. A small project.json holds only ordering, links and word counts, never prose.
 - Works fully offline. No account, no telemetry, nothing is uploaded.
@@ -15,7 +15,7 @@
 
 ## Pages
 
-- [NovelForge: Free Novel Writing Software for Windows](https://goodbyte-studio.github.io/NovelForge/): Free, open-source novel writing software for Windows. Real Word .docx scenes, nine outline frameworks, a story graph and a fantasy map maker. No account, no cloud.
+- [NovelForge: Free Offline Novel Writing Software](https://goodbyte-studio.github.io/NovelForge/): Free, open-source novel writing software for Windows, macOS and Linux. Real DOCX files, outline frameworks, story continuity and fantasy maps. No account.
 - [Features: outlining, corkboard, story graph, maps | NovelForge](https://goodbyte-studio.github.io/NovelForge/features/): Everything in NovelForge: a binder and corkboard, nine outline frameworks, a timeline, a story graph, a map maker, compile and diagnostics. All offline.
 - [Free Fantasy Map Maker for Authors | NovelForge](https://goodbyte-studio.github.io/NovelForge/map-maker/): Build a whole fantasy world in one click: coastlines, mountain ranges, rivers, forests, roads and named towns. Edit it by hand, export PNG, SVG or Word.
 - [NovelForge vs Scrivener, Atticus, Obsidian and Word](https://goodbyte-studio.github.io/NovelForge/compare/): An honest comparison of NovelForge with Scrivener, Atticus, Obsidian and Microsoft Word: price, file format, planning tools, and when you should pick something else.

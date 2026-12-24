@@ -2,12 +2,12 @@ name: NovelForge Mac and Linux package review
 on:
   workflow_dispatch:
   push:
-    branches: [review/v231-integrated]
+    branches: [review/desktop-release]
 permissions:
   contents: read
 jobs:
   build:
-    if: github.ref == 'refs/heads/review/v231-integrated'
+    if: github.ref == 'refs/heads/review/desktop-release'
     strategy:
       fail-fast: false
       matrix:
@@ -30,8 +30,12 @@ jobs:
       - name: Provide Linux display for native GUI smoke
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y xvfb xauth libx11-6 libxext6 libxrender1 libxss1 libxft2
-      - name: Core source and migrated DOCX tests
-        run: python -u -m unittest -v tests.test_posix_packaging tests.test_portable_paths tests.test_manuscript_reliability tests.test_recovery_revision tests.test_maps
+      - name: Complete source suite on Linux display
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python -u -m unittest discover -v -s tests -t .
+      - name: Complete source suite on macOS
+        if: runner.os == 'macOS'
+        run: python -u -m unittest discover -v -s tests -t .
       - name: Native bundled executable
         if: runner.os == 'Linux'
         run: python -m PyInstaller --noconfirm --clean --onedir --noupx --paths . --name NovelForge --add-data "brand/icon.png:brand" --add-data "README.md:." --collect-data docx --hidden-import PIL._tkinter_finder --hidden-import PIL._imagingtk tools/packaging/launch-posix.py

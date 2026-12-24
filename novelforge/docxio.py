@@ -436,9 +436,22 @@ def write_prose(path: Path | str, title: str, body: str,
                 line_spacing: float = 2.0, margin: float = 1.0,
                 first_line_indent: float = 0.5,
                 synopsis: str = "", show_title: bool = True,
-                before_swap: Optional[Callable[[], None]] = None) -> Path:
-    """Write a scene or chapter as a standard-manuscript-format document."""
-    doc = manuscript_document(font, size, line_spacing, margin, first_line_indent)
+                before_swap: Optional[Callable[[], None]] = None,
+                preserve_document: bool = False) -> Path:
+    """Write a scene or chapter as a standard-manuscript-format document.
+
+    Editing an ordinary existing scene retains its Word package, styles and
+    page setup; creation and explicit exports still use the manuscript defaults.
+    """
+    if preserve_document and Path(path).exists():
+        risk = prose_edit_risk(path)
+        if risk:
+            raise OSError(f"This Word document contains {risk}; edit it in Word instead.")
+        doc = Document(str(path))
+        for paragraph in doc.paragraphs:
+            paragraph._p.getparent().remove(paragraph._p)
+    else:
+        doc = manuscript_document(font, size, line_spacing, margin, first_line_indent)
     _ensure_generated_styles(doc, font, size)
 
     if show_title and title:
@@ -479,7 +492,7 @@ def write_prose(path: Path | str, title: str, body: str,
     return save_via_atomic(path, doc.save, before_swap=before_swap)
 
 
-def _is_generated(para, index: int) -> bool:
+def _is_generated(para, index: int, legacy: bool = True) -> bool:
     """
     True for a paragraph this tool wrote rather than the author.
 
@@ -491,13 +504,15 @@ def _is_generated(para, index: int) -> bool:
     text = para.text.strip()
     if not text:
         return False
-    if text.startswith("[Synopsis:") and text.endswith("]"):
-        return True
     try:
         if para.style is not None and para.style.name in GENERATED_STYLES:
             return True
     except (AttributeError, KeyError):
         pass
+    if not legacy:
+        return False
+    if text.startswith("[Synopsis:") and text.endswith("]"):
+        return True
     if index == 0 and text != "#" and \
             para.alignment == WD_ALIGN_PARAGRAPH.CENTER:
         styled = False
@@ -512,7 +527,11 @@ def _is_generated(para, index: int) -> bool:
     return False
 
 
-def read_prose(path: Path | str) -> str:
+def _legacy_prose(doc: Document) -> bool:
+    return not any(style.name in GENERATED_STYLES for style in doc.styles)
+
+
+def read_prose(path: Path | str, *, strict: bool = False) -> str:
     """
     Read a prose document back as plain text with blank-line paragraph breaks.
 
@@ -521,16 +540,21 @@ def read_prose(path: Path | str) -> str:
     """
     path = Path(path)
     if not path.exists():
+        if strict:
+            raise OSError("source document is missing")
         return ""
     try:
         doc = Document(str(path))
-    except Exception:
+    except Exception as exc:
+        if strict:
+            raise OSError("source document is unreadable") from exc
         return ""
 
     blocks: List[str] = []
+    legacy = _legacy_prose(doc)
     for i, para in enumerate(doc.paragraphs):
         text = para.text.strip()
-        if not text or _is_generated(para, i):
+        if not text or _is_generated(para, i, legacy):
             continue
         blocks.append(text)
     return "\n\n".join(blocks)
@@ -553,7 +577,63 @@ def prose_readable(path: Path | str) -> bool:
         return False
 
 
-def read_paragraphs_with_format(path: Path | str) -> List[dict]:
+
+def prose_edit_risk(path: Path | str) -> str:
+    """Explain why a plain-text editor cannot safely rewrite this Word file.
+
+    NovelForge's editor has no rich-text representation. A regular generated
+    scene can be rewritten in manuscript format, but if Word has added
+    non-text structure or formatting, use Word instead of silently losing it.
+    An empty result is permission only for ordinary manuscript paragraphs.
+    """
+    try:
+        doc = Document(str(path))
+    except Exception:
+        return "the document could not be opened"
+    if doc.tables:
+        return "tables"
+    if len(doc.sections) != 1:
+        return "multiple document sections"
+    if any(r.reltype.rsplit("/", 1)[-1] in
+           {"header", "footer", "comments", "footnotes", "endnotes", "image"}
+           for r in doc.part.rels.values()):
+        return "headers, footers, notes, comments or embedded images"
+    if any(child.tag not in {qn("w:p"), qn("w:sectPr")} for child in doc.element.body):
+        return "non-paragraph Word content"
+    legacy = _legacy_prose(doc)
+    for i, para in enumerate(doc.paragraphs):
+        if _is_generated(para, i, legacy):
+            # A legacy heuristic is not proof a centered bold line or
+            # bracketed synopsis is generated rather than authored.
+            if legacy:
+                return "legacy title or synopsis formatting"
+            continue
+        if para.text != para.text.strip() or not para.text.strip():
+            return "intentional blank paragraphs or edge whitespace"
+        if "\n" in para.text or "\t" in para.text:
+            return "manual line breaks or tabs"
+        if para.style is not None and para.style.name != "Normal":
+            return "custom paragraph styles"
+        # Ordinary NF scenes have no local paragraph properties, except
+        # the scene-break marker's centered alignment and zero indent.
+        pp = para._p.pPr
+        if pp is not None and len(pp):
+            if not (para.text == "#" and set(child.tag for child in pp)
+                    <= {qn("w:jc"), qn("w:ind")}):
+                return "paragraph formatting"
+        for child in para._p:
+            if child.tag == qn("w:pPr"):
+                continue
+            if child.tag != qn("w:r"):
+                return "links, bookmarks or other Word content"
+            if any(part.tag not in {qn("w:rPr"), qn("w:t")} for part in child):
+                return "embedded objects, fields or break formatting"
+            rp = child.find(qn("w:rPr"))
+            if rp is not None and len(rp):
+                return "character formatting such as bold or italics"
+    return ""
+
+def read_paragraphs_with_format(path: Path | str, *, strict: bool = False) -> List[dict]:
     """
     Read prose preserving run-level italic/bold, for the compile step.
 
@@ -561,18 +641,33 @@ def read_paragraphs_with_format(path: Path | str) -> List[dict]:
     """
     path = Path(path)
     if not path.exists():
+        if strict:
+            raise OSError("source document is missing")
         return []
     try:
         doc = Document(str(path))
-    except Exception:
+    except Exception as exc:
+        if strict:
+            raise OSError("source document is unreadable") from exc
         return []
 
     out: List[dict] = []
+    legacy = _legacy_prose(doc)
     for i, para in enumerate(doc.paragraphs):
         text = para.text.strip()
-        if not text or _is_generated(para, i):
+        if not text or _is_generated(para, i, legacy):
             continue
         centred = para.alignment == WD_ALIGN_PARAGRAPH.CENTER
+        # Paragraph.runs omits hyperlink runs, so use the ordered inner
+        # content iterator. Copies only visible text and formatting, never
+        # external URLs/relationships or remote content.
+        from docx.text.hyperlink import Hyperlink
+        from docx.text.run import Run
+        source_runs = [
+            run for item in para.iter_inner_content()
+            for run in ([item] if isinstance(item, Run) else
+                        item.runs if isinstance(item, Hyperlink) else [])
+        ]
         runs = [
             {
                 "text": run.text,
@@ -584,7 +679,7 @@ def read_paragraphs_with_format(path: Path | str) -> List[dict]:
                 "superscript": run.font.superscript,
                 "subscript": run.font.subscript,
             }
-            for run in para.runs
+            for run in source_runs
             if run.text
         ]
         if not runs:
@@ -673,48 +768,64 @@ def split_paragraphs(text: str) -> List[str]:
     return [line.strip() for line in normalised.split("\n") if line.strip()]
 
 
+def _plain_run_groups(paragraph):
+    """Yield adjacent ordinary text runs, never crossing fields or objects."""
+    from docx.text.run import Run
+    group = []
+    for child in paragraph._p:
+        if child.tag == qn("w:r") and all(
+                part.tag in {qn("w:rPr"), qn("w:t")} for part in child):
+            run = Run(child, paragraph)
+            if run.text:
+                group.append(run)
+            continue
+        if group:
+            yield group
+            group = []
+    if group:
+        yield group
+
+
+def _text_matches(pattern, runs):
+    text = "".join(run.text for run in runs)
+    return [match for match in pattern.finditer(text) if match.start() != match.end()]
+
+
 def count_in_document(path: Path | str, pattern) -> int:
-    """How many times a pattern occurs in a document, body and tables."""
+    """Count replaceable matches, including words split across Word runs."""
     try:
         doc = Document(str(path))
     except Exception:
         return 0
-    total = 0
-    for paragraph in _all_paragraphs(doc):
-        for run in paragraph.runs:
-            total += len(pattern.findall(run.text))
-    return total
+    return sum(len(_text_matches(pattern, runs))
+               for paragraph in _all_paragraphs(doc)
+               for runs in _plain_run_groups(paragraph))
 
 
 def _all_paragraphs(doc: Document):
-    """Every paragraph in the body and inside every table cell."""
-    for paragraph in doc.paragraphs:
-        yield paragraph
-    for table in doc.tables:
-        for row in table.rows:
-            for cell in row.cells:
-                for paragraph in cell.paragraphs:
-                    yield paragraph
+    """Every unique paragraph in the body and inside table cells."""
+    # Merged table cells are exposed repeatedly by python-docx.
+    seen = set()
+    def visit(container):
+        for paragraph in container.paragraphs:
+            if paragraph._p not in seen:
+                seen.add(paragraph._p)
+                yield paragraph
+        for table in container.tables:
+            for row in table.rows:
+                for cell in row.cells:
+                    yield from visit(cell)
+    yield from visit(doc)
 
 
 def replace_in_document(path: Path | str, pattern, replacement: str) -> int:
+    """Replace ordinary adjacent text runs without flattening other content.
+
+    The inserted text takes the formatting of the first matched character;
+    unaffected run text and formatting stay intact. Never modify a run
+    containing fields, images, or other non-text elements, or jump across
+    hyperlinks. Preview and replacement use exactly the same eligible spans.
     """
-    Replace inside a Word document without flattening it.
-
-    Done run by run rather than by rewriting the file from plain text, so
-    italics, bold and any styling the writer applied in Word survive. Field
-    sheets are covered too, because their content lives in table cells.
-
-    The one thing this cannot see is a match split across two runs - Word
-    splits runs at every formatting change and sometimes at a spell-check
-    boundary, so "Ada" could in principle be stored as "A" + "da". That is
-    rare in practice and the alternative, rebuilding every paragraph, would
-    lose the formatting this exists to protect.
-
-    Returns how many replacements were made; 0 leaves the file untouched.
-    """
-    from .atomic import save_via_atomic
-
     path = Path(path)
     try:
         doc = Document(str(path))
@@ -723,13 +834,27 @@ def replace_in_document(path: Path | str, pattern, replacement: str) -> int:
 
     total = 0
     for paragraph in _all_paragraphs(doc):
-        for run in paragraph.runs:
-            if not run.text:
+        for runs in _plain_run_groups(paragraph):
+            matches = _text_matches(pattern, runs)
+            if not matches:
                 continue
-            new_text, count = pattern.subn(replacement, run.text)
-            if count:
-                run.text = new_text
-                total += count
+            offsets = []
+            end = 0
+            for run in runs:
+                start = end
+                end += len(run.text)
+                offsets.append((start, end))
+            # Right-to-left so offsets before each match remain unchanged.
+            for match in reversed(matches):
+                first = True
+                for run, (start, end) in zip(runs, offsets):
+                    if start < match.end() and end > match.start():
+                        left = max(0, match.start() - start)
+                        right = min(end, match.end()) - start
+                        inserted = match.expand(replacement) if first else ""
+                        run.text = run.text[:left] + inserted + run.text[right:]
+                        first = False
+                total += 1
     if total:
         save_via_atomic(path, doc.save)
     return total

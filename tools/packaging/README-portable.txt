@@ -1,4 +1,4 @@
-NOVELFORGE 2.3.1 — WINDOWS x64 PORTABLE
+NOVELFORGE 2.4.0 — WINDOWS x64 PORTABLE
 =====================================
 
 1. Extract this ZIP into a folder where you can write files (for example,

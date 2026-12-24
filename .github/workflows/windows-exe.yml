@@ -1,12 +1,12 @@
 name: NovelForge Windows executable and verified desktop release
 on:
   push:
-    branches: [review/v231-integrated, main]
+    branches: [review/desktop-release, main]
 permissions:
   contents: read
 jobs:
   build-review:
-    if: github.ref == 'refs/heads/review/v231-integrated'
+    if: github.ref == 'refs/heads/review/desktop-release'
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
@@ -18,7 +18,7 @@ jobs:
       - name: Install app and build dependencies
         run: python -m pip install -r requirements.txt pyinstaller==6.16.0
       - name: Verify Windows update lock and rollback invariants first
-        run: python -u -m unittest -v tests.test_updater
+        run: python -u -m unittest -v tests.test_updater tests.test_manual_desktop_update
       - name: Native source suite
         run: |
           python -c "import tkinter; r=tkinter.Tk(); r.update(); print('Tk display:', r.winfo_screenwidth(), r.winfo_screenheight()); r.destroy()"
@@ -131,7 +131,7 @@ jobs:
           $version = python -c "from novelforge import APP_VERSION; print(APP_VERSION)"
           if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid stable version" }
           function Find-ReviewRun($workflow) {
-            $runs = gh run list --repo $env:GITHUB_REPOSITORY --workflow $workflow --branch review/v231-integrated --commit $env:GITHUB_SHA --status success --json databaseId,headSha,conclusion --limit 1 | ConvertFrom-Json
+            $runs = gh run list --repo $env:GITHUB_REPOSITORY --workflow $workflow --branch review/desktop-release --commit $env:GITHUB_SHA --status success --json databaseId,headSha,conclusion --limit 1 | ConvertFrom-Json
             if ($LASTEXITCODE -ne 0 -or !$runs -or $runs[0].headSha -ne $env:GITHUB_SHA -or $runs[0].conclusion -ne "success") {
               throw "No successful exact-SHA review for $workflow"
             }

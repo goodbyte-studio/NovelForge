@@ -2,7 +2,7 @@
 
 > NovelForge is a free, open-source novel-writing studio for Windows, macOS and Linux. Every scene, character sheet and map it creates is a real Microsoft Word (.docx) file in a folder on your own disk. It has a binder and corkboard, nine outline frameworks, a timeline, a story graph that checks continuity, a procedural fantasy map maker and offline prose diagnostics. There is no account, no cloud, no subscription, no telemetry and no generative AI.
 
-This file is the readable text of every page on https://goodbyte-studio.github.io/NovelForge/, generated from the site itself (version 2.3.1, 2026-12-24).
+This file is the readable text of every page on https://goodbyte-studio.github.io/NovelForge/, generated from the site itself (version 2.4.0, 2026-12-24).
 
 
 ---
@@ -270,7 +270,7 @@ Features
 
 A binder and corkboard, nine outline frameworks, a story graph that checks continuity, a fantasy map maker, offline prose diagnostics and a compiler that produces a standard manuscript. All of it reads and writes ordinary Word files on your own disk.
 
-[⬇ Download for Windows](https://goodbyte-studio.github.io/NovelForge/download/)
+[⬇ Download for desktop](https://goodbyte-studio.github.io/NovelForge/download/)
 [Compare with Scrivener and others](https://goodbyte-studio.github.io/NovelForge/compare/)
 
 - [Writing](#writing)
@@ -650,17 +650,17 @@ It is free and there is no account to create. You can walk away with your files 
 <!-- Source: https://goodbyte-studio.github.io/NovelForge/download/ -->
 
 [Home](https://goodbyte-studio.github.io/NovelForge/)/Download
-Version 2.3.1 · Desktop
+Version 2.4.0 · Desktop
 
 # Download NovelForge for Windows, macOS and Linux
 
 Portable, open-source novel writing software. No account, no subscription, and no separate Python installation for the packaged desktop builds. Select the release built for your system.
 
-[Download Windows EXE ↓](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.1/NovelForge-2.3.1-Windows-x64.exe)
-[Portable ZIP](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.1/NovelForge-2.3.1-Windows-x64.zip)
-[Release notes](https://github.com/goodbyte-studio/NovelForge/releases/tag/v2.3.1)
+[Download Windows EXE ↓](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.4.0/NovelForge-2.4.0-Windows-x64.exe)
+[Portable ZIP](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.4.0/NovelForge-2.4.0-Windows-x64.zip)
+[Release notes](https://github.com/goodbyte-studio/NovelForge/releases/tag/v2.4.0)
 
-[SHA-256 checksums](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.1/SHA256SUMS.txt) · MIT licence · Review platform notes below
+[SHA-256 checksums](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.4.0/SHA256SUMS.txt) · MIT licence · Review platform notes below
 
 Choose your platform
 
@@ -670,19 +670,19 @@ Choose your platform
 
 64-bit Windows 10 and 11. Portable, unsigned, with no installer.
 
-[Windows EXE](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.1/NovelForge-2.3.1-Windows-x64.exe)[ZIP](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.1/NovelForge-2.3.1-Windows-x64.zip)
+[Windows EXE](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.4.0/NovelForge-2.4.0-Windows-x64.exe)[ZIP](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.4.0/NovelForge-2.4.0-Windows-x64.zip)
 
 ### macOS 15
 
 Choose Apple Silicon or Intel. These .app bundles are not Apple Developer-signed or notarized; macOS may block them. Do not disable security protections.
 
-[Apple Silicon](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.1/NovelForge-2.3.1-macOS15-arm64.zip)[Intel Mac](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.1/NovelForge-2.3.1-macOS15-x64.zip)
+[Apple Silicon](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.4.0/NovelForge-2.4.0-macOS15-arm64.zip)[Intel Mac](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.4.0/NovelForge-2.4.0-macOS15-x64.zip)
 
 ### Linux x64
 
 Built against Ubuntu 22.04 x86_64. A working graphical desktop is required. Older distributions and other architectures are unverified.
 
-[Linux archive](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.1/NovelForge-2.3.1-Linux-x64-Ubuntu22.04.tar.gz)
+[Linux archive](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.4.0/NovelForge-2.4.0-Linux-x64-Ubuntu22.04.tar.gz)
 
 Native packages contain Python and the required libraries. The exact tested targets are listed above; compatibility outside them is not guaranteed.
 
@@ -724,18 +724,18 @@ Back up the entire old project folder first. Keep the previous version separatel
 
 ## Check for updates in NovelForge
 
-Choose Help → Check for Updates to look up the latest stable release. There is no background update check. For the portable Windows executable, NovelForge asks before downloading and verifies the published SHA-256 checksum, then asks separately before replacing the executable and restarting. Save failures cancel the update, and the previous executable is retained for recovery. Source and non-Windows installations open the official release page only when you agree.
+Choose Help → Check for Updates to look up the latest stable release. There is no background update check. For the portable Windows executable, NovelForge asks before downloading and verifies the published SHA-256 checksum, then asks separately before replacing the executable and restarting. Save failures cancel the update, and the previous executable is retained for recovery. Packaged macOS and Linux installations can download their matching archive to a folder you select, verify its SHA-256, and leave installation to you. No archive is unpacked or launched automatically. Source and unsupported-platform installations open the official release page only when you agree.
 
 ## Checking the download
 
-The Windows executable is unsigned, so Windows may show a SmartScreen warning. Mac application bundles are not notarized and may be blocked by macOS. Do not disable operating-system protections. Download only from the official GitHub release and compare the SHA-256 hash with [the published checksums](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.1/SHA256SUMS.txt). In PowerShell, run:
-Get-FileHash .\NovelForge-2.3.1-Windows-x64.exe -Algorithm SHA256
+The Windows executable is unsigned, so Windows may show a SmartScreen warning. Mac application bundles are not notarized and may be blocked by macOS. Do not disable operating-system protections. Download only from the official GitHub release and compare the SHA-256 hash with [the published checksums](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.4.0/SHA256SUMS.txt). In PowerShell, run:
+Get-FileHash .\NovelForge-2.4.0-Windows-x64.exe -Algorithm SHA256
 
 On Mac use shasum -a 256 <archive>; on Linux use sha256sum <archive>. A matching hash verifies file integrity, not publisher identity. If you are unsure about the warning or the hash differs, do not run the file.
 
 ## Prefer the source code?
 
-Get the [release source ZIP](https://github.com/goodbyte-studio/NovelForge/releases/tag/v2.3.1), extract it, install Python 3.13 or newer from [python.org](https://www.python.org/downloads/), and double-click Write.bat on Windows. On Mac/Linux use a working Tkinter installation, install requirements with python -m pip install -r requirements.txt, then run python -m novelforge. The source remains available under the MIT licence.
+Get the [release source ZIP](https://github.com/goodbyte-studio/NovelForge/releases/tag/v2.4.0), extract it, install Python 3.13 or newer from [python.org](https://www.python.org/downloads/), and double-click Write.bat on Windows. On Mac/Linux use a working Tkinter installation, install requirements with python -m pip install -r requirements.txt, then run python -m novelforge. The source remains available under the MIT licence.
 
 ## Troubleshooting
 
@@ -749,7 +749,7 @@ There is no installer to remove. Back up and move your project and settings file
 
 Free, offline, and built for writing.
 
-[Download Windows EXE ↓](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.1/NovelForge-2.3.1-Windows-x64.exe)[Read the FAQ](https://goodbyte-studio.github.io/NovelForge/faq/)
+[Download Windows EXE ↓](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.4.0/NovelForge-2.4.0-Windows-x64.exe)[Read the FAQ](https://goodbyte-studio.github.io/NovelForge/faq/)
 
 ---
 
@@ -852,11 +852,23 @@ Changelog
 
 # What is new in NovelForge
 
-Every release, newest first. Your novels and Word documents are never changed by an upgrade; releases change the program, not your files. Latest release: [v2.3.1](https://github.com/goodbyte-studio/NovelForge/releases/tag/v2.3.1). For its official notes and all downloads, see [GitHub Releases](https://github.com/goodbyte-studio/NovelForge/releases).
+Every release, newest first. Your novels and Word documents are never changed by an upgrade; releases change the program, not your files. Latest release: [v2.4.0](https://github.com/goodbyte-studio/NovelForge/releases/tag/v2.4.0). For its official notes and all downloads, see [GitHub Releases](https://github.com/goodbyte-studio/NovelForge/releases).
+
+## Version 2.4.0
+
+Released 2026-12-24
+
+A manuscript-safety and workflow reliability release, with easier desktop updates.
+
+- Scene moves and structural undo/redo refuse file collisions or locked moves rather than overwriting another document.
+- Preserve ordinary Word page and text formatting; complex Word documents remain available for external editing without destructive plain-text rewrites. Compilation and text export refuse missing or unreadable included scenes, and retain visible hyperlink text.
+- Find in Project opens the exact matching scene or reference, even when names repeat.
+- Keyboard navigation improvements, outline and timeline reliability, and consistent links between research, ideas and manuscript records.
+- File ideas manually to any chapter, scene or reference. Packaged macOS and Linux builds can download the matching verified archive, with installation left under your control.
 
 ## Version 2.3.1
 
-Released 2026-12-25
+Released 2026-12-24
 
 Refined menus, clearer working areas and updated application branding.
 

@@ -1,4 +1,5 @@
-"""Manually requested updater for the official Windows portable executable.
+"""Manually requested official desktop updates. Windows portable activation is guarded;
+macOS/Linux packages are verified downloads for manual installation.
 
 TLS + a checksum from the same official GitHub release verify transport and
 artifact integrity, not Authenticode or independent publisher signatures.
@@ -12,6 +13,7 @@ from contextlib import contextmanager
 import hashlib
 import json
 import os
+import platform
 from pathlib import Path
 import re
 import secrets
@@ -32,6 +34,10 @@ REPO = "https://github.com/goodbyte-studio/NovelForge"
 RELEASES = REPO + "/releases"
 STAGING_PREFIX = ".novelforge-update-"
 MAX_EXE = 200 * 1024 * 1024
+MAX_ARCHIVE = 300 * 1024 * 1024
+MANUAL_SUFFIXES = {("darwin", "arm64"): "macOS15-arm64.zip",
+                   ("darwin", "x86_64"): "macOS15-x64.zip",
+                   ("linux", "x86_64"): "Linux-x64-Ubuntu22.04.tar.gz"}
 MAX_CHECKSUMS = 32 * 1024
 VERSION = re.compile(r"^v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 HASH = re.compile(r"^[0-9a-f]{64}$")
@@ -59,7 +65,8 @@ class Release:
         return f"{RELEASES}/tag/{self.tag}"
 
     def asset(self, name):
-        if name not in (self.filename, "SHA256SUMS.txt"):
+        manual = {f"NovelForge-{self.version}-{suffix}" for suffix in MANUAL_SUFFIXES.values()}
+        if name not in ({self.filename, "SHA256SUMS.txt"} | manual):
             raise UpdateError("Unsupported release asset")
         return f"{RELEASES}/download/{self.tag}/{name}"
 
@@ -140,7 +147,7 @@ def parse_checksum(raw, filename):
         if match and match.group(2) == filename:
             found.append(match.group(1).lower())
     if len(found) != 1:
-        raise UpdateError("Missing or ambiguous checksum for exact Windows executable")
+        raise UpdateError("Missing or ambiguous checksum for exact release asset")
     return found[0]
 
 
@@ -198,12 +205,79 @@ class Staged:
             shutil.rmtree(self.folder)
 
 
-def release_checksum(release):
+def manual_package_filename(release, *, system=None, machine=None, frozen=None):
+    """Select only a supported packaged OS/CPU, never a guessed fallback."""
+    if frozen is None:
+        frozen = getattr(sys, "frozen", False)
+    if not frozen:
+        return None
+    system = sys.platform if system is None else system
+    machine = (platform.machine() if machine is None else machine).lower()
+    suffix = MANUAL_SUFFIXES.get((system, machine))
+    return f"NovelForge-{release.version}-{suffix}" if suffix else None
+
+
+def release_checksum(release, filename=None):
     with _request(release.asset("SHA256SUMS.txt"), asset=True) as response:
         raw = response.read(MAX_CHECKSUMS + 1)
     if len(raw) > MAX_CHECKSUMS:
         raise UpdateError("Checksum file too large")
-    return parse_checksum(raw, release.filename)
+    return parse_checksum(raw, filename or release.filename)
+
+
+def download_manual_package(release, directory, *, filename=None):
+    """Save an exact hash-verified package to an explicitly chosen folder.
+
+    Never replace existing files, unpack archives, touch project data, or run
+    downloaded code. Same-directory temporary staging plus exclusive hard-link
+    publication guarantees a concurrent file creation cannot be overwritten.
+    If the destination filesystem lacks hard-link support, fail safely.
+    """
+    if version_tuple(release.version) <= version_tuple(APP_VERSION):
+        raise UpdateError("Refusing an older or same-version package")
+    expected_name = manual_package_filename(release)
+    if filename is None:
+        filename = expected_name
+    if not expected_name or filename != expected_name:
+        raise UpdateError("Unsupported desktop package for this installation")
+    folder = Path(directory).resolve(strict=True)
+    if not folder.is_dir():
+        raise UpdateError("Choose an existing destination folder")
+    target = folder / filename
+    if os.path.lexists(target):
+        raise UpdateError("A file with that release name already exists; choose another folder")
+    expected = release_checksum(release, filename)
+    with tempfile.TemporaryDirectory(prefix=STAGING_PREFIX, dir=folder) as private:
+        partial = Path(private) / "package.part"
+        digest = hashlib.sha256()
+        size = 0
+        with _request(release.asset(filename), asset=True) as response, partial.open("xb") as out:
+            while True:
+                chunk = response.read(1024 * 1024)
+                if not chunk:
+                    break
+                size += len(chunk)
+                if size > MAX_ARCHIVE:
+                    raise UpdateError("Package exceeds size limit")
+                digest.update(chunk)
+                out.write(chunk)
+            out.flush()
+            os.fsync(out.fileno())
+        if digest.hexdigest() != expected or not size:
+            raise UpdateError("Release SHA-256 mismatch; no package was saved")
+        with partial.open("rb") as source:
+            signature = source.read(4)
+        if filename.endswith(".zip") and signature != b"PK\x03\x04":
+            raise UpdateError("Expected a ZIP release package")
+        if filename.endswith(".tar.gz") and not signature.startswith(b"\x1f\x8b"):
+            raise UpdateError("Expected a gzipped release package")
+        try:
+            os.link(partial, target)
+        except FileExistsError as exc:
+            raise UpdateError("Destination file appeared during download; nothing was overwritten") from exc
+        except OSError as exc:
+            raise UpdateError("Could not save without overwrite; choose a local writable folder") from exc
+    return target
 
 
 def download_release(release, target):

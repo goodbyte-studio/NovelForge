@@ -833,7 +833,9 @@ class App(WritingIntelligence, tk.Tk):
                 background=t["window"], foreground=t["panel_fg"],
                 activebackground=t["hover"], activeforeground=t["panel_fg"],
                 relief="flat", borderwidth=0, padx=11, pady=5,
-                font=(styling.UI_FONT, styling.BASE), takefocus=0,
+                font=(styling.UI_FONT, styling.BASE), takefocus=1,
+                highlightthickness=1, highlightbackground=t["window"],
+                highlightcolor=t["accent"],
             )
             clone = f"{button}.menu"
             self.tk.call(str(source), "clone", clone, "normal")
@@ -1425,7 +1427,13 @@ class App(WritingIntelligence, tk.Tk):
         self._editor_dirty = False
         self.status.set_state("saved")
 
-        self.centre_title.configure(text=scene.title)
+        risk = docxio.prose_edit_risk(path) if path is not None and path.exists() else ""
+        if risk:
+            self.editor.set_readonly(True)
+            self.status.say(f"Word formatting protected: {risk}. Use Open in Word to edit.", 20)
+            self.centre_title.configure(text=f"{scene.title}  (Word editing)")
+        else:
+            self.centre_title.configure(text=scene.title)
         chapter = self.project.data.chapter(scene.chapter_id)
         self.centre_kicker.configure(text=chapter.title.upper() if chapter else "")
         self._update_centre_meta(scene)
@@ -1564,6 +1572,9 @@ class App(WritingIntelligence, tk.Tk):
         form.check("Include when compiling", chapter, "include_in_compile")
         form.check("Number this chapter", chapter, "number_in_compile")
         form.multiline("Notes", chapter, "notes", height=5)
+        research = self.project.notes_for(chapter.id)
+        if research:
+            form.readonly("Research", ", ".join(n.title for n in research))
         form.button_row([("Apply", self.cmd_apply_inspector)])
 
     # -- entity ---------------------------------------------------------
@@ -2695,8 +2706,12 @@ class App(WritingIntelligence, tk.Tk):
         ).show()
         if not chosen:
             return
-        with self.project.action("move scene to another chapter"):
-            self.project.reassign_scene(self.selection_id, chosen)
+        try:
+            with self.project.action("move scene to another chapter"):
+                self.project.reassign_scene(self.selection_id, chosen)
+        except ProjectError as exc:
+            messagebox.showwarning("Scene not moved", str(exc), parent=self)
+            return
         self.project.save()
         self.refresh_tree()
         self._sync_history_menu()
@@ -2954,7 +2969,11 @@ class App(WritingIntelligence, tk.Tk):
             return
         if not self.commit_all():
             return
-        path, words = compiler.export_plain_text(self.project)
+        try:
+            path, words = compiler.export_plain_text(self.project)
+        except OSError as exc:
+            messagebox.showerror("Export failed", str(exc), parent=self)
+            return
         self.status.say(f"Plain text written: {words:,} words -> {path.name}", 10)
         if messagebox.askyesno("Exported",
                                f"{path.name}\n{words:,} words\n\nOpen it?",
@@ -3043,27 +3062,29 @@ class App(WritingIntelligence, tk.Tk):
         if not self.commit_all():
             return
 
-        def open_result(kind: str, name: str) -> None:
-            data = self.project.data
-            if kind == "Scene":
-                scene = next((s for s in data.scenes if s.title == name), None)
-                if scene:
-                    self.tree.selection_set(f"scene:{scene.id}")
-                    self.tree.see(f"scene:{scene.id}")
-                    return
-            if kind == "Note":
-                note = next((n for n in data.notes if n.title == name), None)
-                if note:
-                    self.tree.selection_set(f"note:{note.id}")
-                    return
-            entity = next((e for e in data.entities if e.name == name), None)
-            if entity:
-                item = f"entity:{entity.id}"
-                if self.tree.exists(item):
-                    self.tree.selection_set(item)
-                    self.tree.see(item)
+        search_project = self.project
 
-        dialogs.SearchWindow(self, self.project, open_result)
+        def open_result(binder_id: str) -> bool:
+            # The modeless search dialog can outlive the novel or result.
+            # Never navigate to another project by accidentally matching names.
+            if self.project is not search_project or not self.tree.exists(binder_id):
+                return False
+            if not self.commit_all():
+                return False
+            self.tree.selection_set(binder_id)
+            self.tree.focus(binder_id)
+            self.tree.see(binder_id)
+            self.on_tree_select()
+            if f"{self.selection_kind}:{self.selection_id}" != binder_id:
+                return False
+            self.lift()
+            if self.selection_kind == "scene":
+                self.editor.text.focus_set()
+            else:
+                self.tree.focus_set()
+            return True
+
+        dialogs.SearchWindow(self, search_project, open_result)
 
     def cmd_diagnostics(self, scope: str) -> None:
         if not self.require_project():
@@ -3497,7 +3518,11 @@ class App(WritingIntelligence, tk.Tk):
         if not self.commit_all():
             return
         self.save_editor(snapshot=False)
-        label = self.project.undo()
+        try:
+            label = self.project.undo()
+        except ProjectError as exc:
+            messagebox.showwarning("Undo stopped", str(exc), parent=self)
+            return "break"
         if label is None:
             self.status.say("Nothing left to undo.", 4)
             return "break"
@@ -3512,7 +3537,11 @@ class App(WritingIntelligence, tk.Tk):
         if not self.commit_all():
             return
         self.save_editor(snapshot=False)
-        label = self.project.redo()
+        try:
+            label = self.project.redo()
+        except ProjectError as exc:
+            messagebox.showwarning("Redo stopped", str(exc), parent=self)
+            return "break"
         if label is None:
             self.status.say("Nothing to redo.", 4)
             return "break"
@@ -4118,10 +4147,32 @@ HOW THE PIECES FIT
             target = updater.portable_target()
             if target is None:
                 self.status.say(f"NovelForge {release.version} available")
+                filename = updater.manual_package_filename(release)
+                if filename:
+                    if not messagebox.askyesno("Download NovelForge update",
+                        f"Version {release.version} is available. Download {filename} and verify its SHA-256? "
+                        "You will choose where to save it. No application or project files will be replaced.",
+                        parent=self):
+                        self.status.say("Update cancelled")
+                        return
+                    folder = filedialog.askdirectory(title="Choose a folder for the verified update", parent=self)
+                    if not folder:
+                        self.status.say("Update cancelled")
+                        return
+                    self.status.say("Downloading and verifying the desktop package…", 0)
+                    def downloaded(path):
+                        self.status.say("Verified update package saved; manual installation required")
+                        instructions = ("Close NovelForge before opening the newly extracted app. "
+                            "Keep the old app until you have opened and checked the new one. "
+                            "Projects and settings remain in your user data folder. "
+                            "Follow the included README and do not disable OS security protections.")
+                        messagebox.showinfo("Verified package saved",
+                            f"Saved and verified: {path}\n\n{instructions}", parent=self)
+                    self._update_worker(lambda: updater.download_manual_package(release, folder, filename=filename), downloaded)
+                    return
                 if messagebox.askyesno("NovelForge update",
-                    f"Version {release.version} is available. This is a source or non-Windows installation; "
-                    "the portable Windows updater cannot replace it. Open the official release page for manual instructions?",
-                    parent=self):
+                    f"Version {release.version} is available. This source or unsupported platform installation "
+                    "requires a manual update. Open the official release page?", parent=self):
                     webbrowser.open(release.page)
                 return
             if not messagebox.askyesno("Download NovelForge update",

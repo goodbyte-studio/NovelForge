@@ -1,4 +1,4 @@
-NovelForge platform review builds (not a general release)
+NovelForge native macOS and Linux desktop packages
 
 Linux: extract the .tar.gz into a writable folder and run NovelForge/NovelForge.
 Built against Ubuntu 22.04 x86_64 and system libraries; older distributions and
@@ -22,5 +22,10 @@ pointing to an unavailable Windows drive will not work and must be relinked.
 Existing source checkout and Windows portable paths are unchanged. Explicit
 NOVELFORGE_PROJECTS and NOVELFORGE_SETTINGS overrides remain supported.
 
-The app is offline by design. This review package does not include account,
+Help > Check for Updates can download the matching verified release archive to
+a folder you select. It does not unpack, install or restart the application.
+Close the app, extract the new package, and test the new app before deleting
+the previous one. Preserve the same user data folder and OS security settings.
+
+The app is offline by design. This package does not include account,
 cloud storage, signing credentials or any personal project.

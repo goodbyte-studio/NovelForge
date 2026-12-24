@@ -141,6 +141,34 @@ class CompileResult:
 # --------------------------------------------------------------------------
 
 
+
+def _read_included_scenes(project, scenes, reader):
+    """Read all included scenes strictly before replacing the previous export."""
+    contents = {}
+    problems = []
+    for scene in scenes:
+        try:
+            if not scene.docx:
+                raise OSError("no source document is linked")
+            contents[scene.id] = reader(project.abs(scene.docx), strict=True)
+            if not contents[scene.id] and scene.word_count:
+                raise OSError("no readable prose despite a nonzero saved word count")
+        except OSError as exc:
+            problems.append(f"{scene.title}: {exc}")
+    if problems:
+        preview = "\n".join(problems[:12])
+        if len(problems) > 12:
+            preview += f"\n... and {len(problems) - 12} more"
+        raise OSError(
+            "Export stopped; included scenes could not be read. "
+            "The previous export has not been replaced. "
+            "Restore/relink the source documents, or deliberately exclude them, then retry.\n\n"
+            + preview
+        )
+    return contents
+
+
+
 def compile_manuscript(project, options: Optional[CompileOptions] = None,
                        destination: Optional[Path] = None) -> CompileResult:
     """Assemble the whole book into a single .docx."""
@@ -171,7 +199,10 @@ def compile_manuscript(project, options: Optional[CompileOptions] = None,
         s for s in data.ordered_scenes()
         if s.include_in_compile and s.chapter_id in included_ids
     ]
-    total_words = sum(s.word_count for s in scenes)
+    contents = _read_included_scenes(project, scenes, docxio.read_paragraphs_with_format)
+    total_words = sum(docxio.word_count("\n".join(
+        "".join(run["text"] for run in block["runs"]) for block in contents[s.id]
+    )) for s in scenes)
 
     skipped = [
         s.title for s in data.ordered_scenes()
@@ -226,8 +257,7 @@ def compile_manuscript(project, options: Optional[CompileOptions] = None,
                 _write_working_note(
                     doc, f"[{scene.title} - {scene.status}]", opts
                 )
-            if not _write_scene(doc, project, scene, opts):
-                missing.append(scene.title)
+            _write_scene(doc, contents[scene.id], opts)
             scene_count += 1
 
     # -- the end -------------------------------------------------------
@@ -447,22 +477,8 @@ def _write_working_note(doc, text: str, opts: CompileOptions) -> None:
     run.font.color.rgb = docxio.MUTED
 
 
-def _write_scene(doc, project, scene: Scene, opts: CompileOptions) -> bool:
-    """
-    Copy a scene's prose in, preserving italics and bold.
-
-    Returns False if the document is missing or unreadable, so the caller can
-    warn instead of quietly producing a manuscript with a hole in it.
-    """
-    if not scene.docx:
-        return not scene.word_count
-    path = project.abs(scene.docx)
-    if not path.exists():
-        return False
-    blocks = docxio.read_paragraphs_with_format(path)
-    if not blocks and scene.word_count:
-        # The manifest says there are words but nothing came back.
-        return False
+def _write_scene(doc, blocks, opts: CompileOptions) -> None:
+    """Copy preflighted prose into the manuscript, preserving run formatting."""
     for block in blocks:
         para = doc.add_paragraph()
         if block.get("centred") or (
@@ -474,7 +490,6 @@ def _write_scene(doc, project, scene: Scene, opts: CompileOptions) -> bool:
         for run in para.runs:
             run.font.name = opts.font
             run.font.size = Pt(opts.font_size)
-    return True
 
 
 # --------------------------------------------------------------------------
@@ -499,6 +514,10 @@ def export_plain_text(project, destination: Optional[Path] = None) -> Tuple[Path
         for c in data.ordered_chapters() if c.include_in_compile
     ]
     populated = [(c, s) for c, s in populated if s]
+    contents = _read_included_scenes(
+        project, [s for _, chapter_scenes in populated for s in chapter_scenes],
+        docxio.read_prose,
+    )
     for index, (chapter, chapter_scenes) in enumerate(populated, start=1):
         lines += ["", f"CHAPTER {number_word(index).upper()}", ""]
         if chapter.title and not chapter.title.lower().startswith("chapter"):
@@ -506,7 +525,7 @@ def export_plain_text(project, destination: Optional[Path] = None) -> Tuple[Path
         for i, scene in enumerate(chapter_scenes):
             if i:
                 lines += ["", "#", ""]
-            text = docxio.read_prose(project.abs(scene.docx))
+            text = contents[scene.id]
             words += docxio.word_count(text)
             lines.append(text)
     lines += ["", "THE END", ""]

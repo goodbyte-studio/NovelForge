@@ -51,10 +51,8 @@ VERIFICATION = "QoWigTsy_QxyrPABYvUnfKJEMl4INe3RrdUJNUFvf2E"   # Google Search C
 # characters and descriptions under about 160 so search results do not cut them.
 PAGES: List[Dict] = [
     dict(slug="home", path="", nav="", priority="1.0", freq="weekly",
-         title="NovelForge: Free Novel Writing Software for Windows",
-         description="Free, open-source novel writing software for Windows. Real Word .docx "
-                     "scenes, nine outline frameworks, a story graph and a fantasy map "
-                     "maker. No account, no cloud.",
+         title="NovelForge: Free Offline Novel Writing Software",
+         description="Free, open-source novel writing software for Windows, macOS and Linux. Real DOCX files, outline frameworks, story continuity and fantasy maps. No account.",
          image="assets/screenshots/main-editor.png"),
     dict(slug="features", path="features/", nav="Features", priority="0.9", freq="monthly",
          title="Features: outlining, corkboard, story graph, maps | NovelForge",
@@ -211,7 +209,7 @@ def base_graph() -> List[Dict]:
         {"@type": "Person", "@id": SITE + "#author", "name": AUTHOR,
          "url": "https://github.com/goodbyte-studio"},
         {"@type": "WebSite", "@id": SITE + "#website", "url": SITE, "name": NAME,
-         "description": "Free, open-source novel writing software for Windows.",
+         "description": "Free, open-source novel writing software for Windows, macOS and Linux.",
          "inLanguage": "en", "publisher": {"@id": SITE + "#author"}},
     ]
 
@@ -578,8 +576,8 @@ def root_files() -> Dict[Path, str]:
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NovelForge: free novel writing software for Windows</title>
-<meta name="description" content="Free, open-source novel writing software for Windows. This address forwards to the NovelForge website.">
+<title>NovelForge: free offline novel writing software</title>
+<meta name="description" content="Free, open-source novel writing software for Windows, macOS and Linux. This address forwards to the NovelForge website.">
 <link rel="canonical" href="{SITE}">
 <meta http-equiv="refresh" content="0; url={SITE}">
 <link rel="alternate" type="text/plain" href="llms.txt" title="Plain-text summary for language models">

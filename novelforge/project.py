@@ -18,7 +18,7 @@ import os
 import re
 import shutil
 from pathlib import Path, PureWindowsPath
-from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterable, List, NamedTuple, Optional, Sequence, Tuple
 
 from . import SCHEMA_VERSION
 from .atomic import (
@@ -48,6 +48,16 @@ from .undo import Action, UndoStack
 BRACKET_TAG = re.compile(r"\[([^\]\n]{2,120})\]")
 
 
+class SearchHit(NamedTuple):
+    """A human-readable match with an unambiguous stable binder target."""
+
+    kind: str
+    name: str
+    snippet: str
+    binder_id: str
+    context: str
+
+
 class ProjectError(Exception):
     pass
 
@@ -65,6 +75,31 @@ def _disk_revision(path: Path) -> Optional[Tuple[int, int, int]]:
     except FileNotFoundError:
         return None
     return (stat.st_mtime_ns, stat.st_size, stat.st_ino)
+
+
+def _move_without_replacement(source: Path, target: Path) -> None:
+    """Move a project path without replacing an existing file.
+
+    Windows rename refuses an occupied destination. On POSIX, linking a
+    regular file first provides the same no-replace guarantee even when
+    another process creates the name between our check and the move.
+    Unsupported volumes fail safely rather than copy over a destination.
+    Directory rename cannot replace an occupied nonempty directory.
+    """
+    if os.path.lexists(target):
+        raise ProjectError(f"Cannot move: {target.name} already exists. "
+                           "Move the conflicting file to a safe location and retry.")
+    if os.name == "nt" or source.is_dir():
+        source.rename(target)
+        return
+    os.link(source, target, follow_symlinks=False)
+    try:
+        source.unlink()
+    except OSError:
+        # We own this link; only remove it if it is still the same file.
+        if os.path.samestat(source.lstat(), target.lstat()):
+            target.unlink()
+        raise
 
 
 # ==========================================================================
@@ -116,25 +151,46 @@ class Project:
                      forward: bool) -> None:
         """Replay recorded file moves, or reverse them for an undo."""
         ordered = list(moves) if forward else list(reversed(moves))
-        for origin, destination in ordered:
-            source, target = (origin, destination) if forward \
-                else (destination, origin)
-            try:
-                if not Path(source).exists():
-                    continue
-                Path(target).parent.mkdir(parents=True, exist_ok=True)
-                shutil.move(str(source), str(target))
-            except OSError:
-                # A file that cannot be moved back leaves the manifest
-                # pointing at nothing, which Verify This Project reports.
-                # Better than aborting the whole undo halfway through.
-                continue
+        completed = []
+
+        def move(source: Path, target: Path) -> None:
+            # A recovered file or another program may now occupy the old name.
+            # Never replace it, or nest a directory inside another directory.
+            if not source.exists():
+                raise ProjectError(f"Cannot restore history: {source.name} is missing.")
+            if os.path.lexists(target):
+                raise ProjectError(f"Cannot restore history: {target.name} already exists. "
+                                   "Move the conflicting file to a safe location and retry.")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            _move_without_replacement(source, target)
+
+        try:
+            for origin, destination in ordered:
+                source, target = (origin, destination) if forward \
+                    else (destination, origin)
+                source, target = Path(source), Path(target)
+                move(source, target)
+                completed.append((source, target))
+        except (OSError, ProjectError, shutil.Error) as exc:
+            # Roll back any earlier moves in reverse order. Keep data and the
+            # history cursor unchanged so a collision can be resolved and
+            # the operation retried.
+            for source, target in reversed(completed):
+                try:
+                    move(target, source)
+                except (OSError, ProjectError, shutil.Error) as rollback:
+                    raise ProjectError(
+                        f"History move stopped: {exc}. Rollback also failed: {rollback}. "
+                        "Check the project folder and Trash before retrying."
+                    ) from rollback
+            raise ProjectError(str(exc)) from exc
 
     def restore_snapshot(self, manifest: Dict[str, Any],
                          moves: Sequence[Tuple[str, str]] = ()) -> None:
         """Put the manifest back and reverse any file moves it came with."""
-        self.data = ProjectData.from_json(manifest)
+        restored = ProjectData.from_json(manifest)
         self._apply_moves(moves, forward=False)
+        self.data = restored
         self.mark_dirty()
 
     def undo(self) -> Optional[str]:
@@ -142,8 +198,13 @@ class Project:
         entry = self.history.undo()
         if entry is None:
             return None
-        self.data = ProjectData.from_json(entry.before)
-        self._apply_moves(entry.moves, forward=False)
+        try:
+            restored = ProjectData.from_json(entry.before)
+            self._apply_moves(entry.moves, forward=False)
+        except Exception:
+            self.history.redo()
+            raise
+        self.data = restored
         self.mark_dirty()
         return entry.label
 
@@ -151,8 +212,13 @@ class Project:
         entry = self.history.redo()
         if entry is None:
             return None
-        self.data = ProjectData.from_json(entry.after)
-        self._apply_moves(entry.moves, forward=True)
+        try:
+            restored = ProjectData.from_json(entry.after)
+            self._apply_moves(entry.moves, forward=True)
+        except Exception:
+            self.history.undo()
+            raise
+        self.data = restored
         self.mark_dirty()
         return entry.label
 
@@ -199,6 +265,9 @@ class Project:
         if not (self._dirty or force):
             return
         self.sync_beat_archive()
+        # Inspector edits can update dates without going through the timeline.
+        for event in self.data.events:
+            event.sort_key = _date_sort_key(event.story_date, event.order)
         self.data.schema_version = SCHEMA_VERSION
         self.data.touch()
         keep_rolling_copy(self.manifest_path)
@@ -340,12 +409,17 @@ class Project:
         if not self.data.structure:
             return
         for beat in self.data.beats:
+            key = f"{self.data.structure}:{beat.key}"
             if beat.answer or beat.scene_ids or beat.done:
-                self.data.beat_archive[f"{self.data.structure}:{beat.key}"] = {
+                self.data.beat_archive[key] = {
                     "answer": beat.answer,
                     "scene_ids": list(beat.scene_ids),
                     "done": beat.done,
                 }
+            else:
+                # Clearing a beat is an intentional edit, not an instruction
+                # to resurrect the previously archived plan on return.
+                self.data.beat_archive.pop(key, None)
 
     def sync_beat_archive(self) -> None:
         """
@@ -390,6 +464,7 @@ class Project:
         for scene in list(self.data.scenes_in(chapter_id)):
             self.delete_scene(scene.id, delete_files=delete_files)
         self.data.chapters = [c for c in self.data.chapters if c.id != chapter_id]
+        self._unlink_research_target(chapter_id)
         if delete_files and chapter.folder:
             target = self.abs(chapter.folder)
             if target.is_dir():
@@ -483,6 +558,12 @@ class Project:
                 )
 
         check_revision()
+        if path.exists():
+            risk = docxio.prose_edit_risk(path)
+            if risk:
+                raise OSError(f"This Word document contains {risk}. "
+                              "Open it in Word to preserve its formatting. "
+                              "Use Save Unsaved Prose Copy if you have editor changes.")
         if snapshot and settings["snapshot_on_save"] and path.exists():
             from .backup import snapshot_document
 
@@ -497,6 +578,7 @@ class Project:
             first_line_indent=settings["manuscript_first_line_indent"],
             synopsis=scene.synopsis,
             before_swap=check_revision,
+            preserve_document=True,
         )
         scene.word_count = docxio.word_count(body)
         scene.docx_mtime = docxio.docx_mtime(path)
@@ -518,6 +600,7 @@ class Project:
             return
         chapter_id = scene.chapter_id
         self.data.scenes = [s for s in self.data.scenes if s.id != scene_id]
+        self._unlink_research_target(scene_id)
         for beat in self.data.beats:
             if scene_id in beat.scene_ids:
                 beat.scene_ids.remove(scene_id)
@@ -575,27 +658,26 @@ class Project:
         # Order must be computed before the reparent, or scenes_in already
         # counts this scene and the new order collides with an existing one.
         new_order = self.data.next_order(self.data.scenes_in(chapter_id))
-        scene.chapter_id = chapter_id
-        scene.order = new_order
-
-        if scene.docx and target.folder:
+        if scene.docx:
             source = self.abs(scene.docx)
-            destination = self.abs(target.folder)
-            if source.exists() and destination.is_dir() \
-                    and source.parent.resolve() != destination.resolve():
+            destination = self.abs(target.folder) if target.folder else self.folder("manuscript")
+            if not source.exists():
+                raise ProjectError("Scene document is missing. Relink or recover it before moving the scene.")
+            if source.parent.resolve() != destination.resolve():
+                if not destination.is_dir():
+                    raise ProjectError("Target chapter folder is missing. Recover it before moving the scene.")
                 moved = unique_path(destination / source.name)
                 try:
-                    shutil.move(str(source), str(moved))
-                    # Recorded so undo puts the file back where the restored
-                    # manifest expects it. Without this, undoing a move left
-                    # the manifest pointing at the old folder and the document
-                    # sitting in the new one - a scene that opens empty.
-                    self._file_moves.append((str(source), str(moved)))
-                    scene.docx = self.rel(moved)
-                    scene.docx_mtime = docxio.docx_mtime(moved)
-                except (OSError, shutil.Error):
-                    # Locked by Word: keep pointing at where it actually is.
-                    pass
+                    _move_without_replacement(source, moved)
+                except (OSError, shutil.Error) as exc:
+                    raise ProjectError(f"Could not move the scene document: {exc}") from exc
+                # Change ownership only after its file is safely in the new
+                # chapter, otherwise deleting the old chapter can remove it.
+                self._file_moves.append((str(source), str(moved)))
+                scene.docx = self.rel(moved)
+                scene.docx_mtime = docxio.docx_mtime(moved)
+        scene.chapter_id = chapter_id
+        scene.order = new_order
 
         self._renumber(self.data.scenes_in(old_chapter))
         scene.modified = now_iso()
@@ -680,6 +762,7 @@ class Project:
         if not entity:
             return
         self.data.entities = [e for e in self.data.entities if e.id != entity_id]
+        self._unlink_research_target(entity_id)
         # Unlink from every scene that referenced it.
         for scene in self.data.scenes:
             for attr in ("character_ids", "location_ids", "item_ids",
@@ -831,6 +914,18 @@ class Project:
         note.links = [t for t in dict.fromkeys(target_ids) if t in valid]
         note.modified = now_iso()
         self.mark_dirty()
+
+    def _unlink_research_target(self, target_id: str) -> None:
+        """Keep research prose and return filed ideas to the inbox on deletion."""
+        for note in self.data.notes:
+            if target_id in note.links:
+                note.links = [link for link in note.links if link != target_id]
+                note.modified = now_iso()
+        for idea in self.data.ideas:
+            if idea.target_id == target_id:
+                idea.target_id = ""
+                if idea.status == "placed":
+                    idea.status = "new"
 
     def notes_for(self, target_id: str) -> List[Note]:
         """Every note attached to a scene, character or chapter."""
@@ -1159,7 +1254,10 @@ class Project:
         self.mark_dirty()
 
     def ordered_events(self) -> List[TimelineEvent]:
-        return sorted(self.data.events, key=lambda e: (e.sort_key, e.order))
+        # The date is the source of truth, including edits through the binder.
+        # Derive before sorting rather than relying on a cached value.
+        return sorted(self.data.events,
+                      key=lambda e: (_date_sort_key(e.story_date, e.order), e.order))
 
     # ------------------------------------------------------------------
     # Disk synchronisation
@@ -1517,37 +1615,39 @@ class Project:
         return replaced, documents, problems
 
     def search(self, needle: str, limit: int = 200) -> List[Tuple[str, str, str]]:
-        """
-        Full-text search across scenes, sheets and notes.
+        """Compatibility report API used by the story graph."""
+        return [(hit.kind, hit.name, hit.snippet)
+                for hit in self.search_hits(needle, limit)]
 
-        Returns (kind, name, snippet).
-        """
+    def search_hits(self, needle: str, limit: int = 200) -> List[SearchHit]:
+        """Full-text search with stable IDs, even when titles are duplicated."""
         needle = needle.strip()
-        if len(needle) < 2:
+        if len(needle) < 2 or limit <= 0:
             return []
         pattern = re.compile(re.escape(needle), re.IGNORECASE)
-        results: List[Tuple[str, str, str]] = []
+        results: List[SearchHit] = []
 
         def snippet(text: str) -> str:
             match = pattern.search(text)
             if not match:
                 return ""
             start = max(0, match.start() - 70)
+            end = min(len(text), match.end() + 70)
             return ("..." if start else "") + \
-                text[start:match.end() + 70].replace("\n", " ").strip() + "..."
+                text[start:end].replace("\n", " ").strip() + ("..." if end < len(text) else "")
 
         for scene in self.data.ordered_scenes():
             if len(results) >= limit:
                 return results
+            chapter = self.data.chapter(scene.chapter_id)
+            context = f"{chapter.title} · {scene.order + 1}" if chapter else f"Manuscript · {scene.order + 1}"
             haystack = "\n".join([scene.title, scene.synopsis, scene.notes,
                                   scene.goal, scene.conflict, scene.disaster])
+            if not pattern.search(haystack) and scene.docx:
+                haystack = docxio.read_prose(self.abs(scene.docx))
             if pattern.search(haystack):
-                results.append(("Scene", scene.title, snippet(haystack)))
-                continue
-            if scene.docx:
-                text = docxio.read_prose(self.abs(scene.docx))
-                if pattern.search(text):
-                    results.append(("Scene", scene.title, snippet(text)))
+                results.append(SearchHit("Scene", scene.title, snippet(haystack),
+                                         f"scene:{scene.id}", context))
 
         for entity in self.data.entities:
             if len(results) >= limit:
@@ -1556,16 +1656,19 @@ class Project:
             haystack = "\n".join([entity.name, entity.summary] + list(fields.values()))
             if pattern.search(haystack):
                 label = entity.type.title()
-                results.append((label, entity.name, snippet(haystack)))
+                results.append(SearchHit(label, entity.name, snippet(haystack),
+                                         f"entity:{entity.id}", f"{label} {entity.order + 1}"))
 
         for note in self.data.notes:
             if len(results) >= limit:
                 return results
-            if not note.docx:
-                continue
-            text = docxio.read_prose(self.abs(note.docx))
-            if pattern.search(note.title) or pattern.search(text):
-                results.append(("Note", note.title, snippet(text or note.title)))
+            text = docxio.read_prose(self.abs(note.docx)) if note.docx else ""
+            # Include the note title even when the body is nonempty and only
+            # the title matches; otherwise the visible result had no snippet.
+            haystack = "\n".join([note.title, text])
+            if pattern.search(haystack):
+                results.append(SearchHit("Note", note.title, snippet(haystack),
+                                         f"note:{note.id}", f"{note.kind.title()} {note.order + 1}"))
 
         return results
 

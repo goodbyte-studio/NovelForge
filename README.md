@@ -122,7 +122,7 @@ No AI, no telemetry, no login, no subscription. MIT licensed.
 
 ## Find your way around
 
-The **File** menu groups open/save, backup, restore and project settings; deleted documents are in **File → Open Project Trash**. **Edit** holds Undo, Redo, Find and Replace. **Manuscript** contains draft versions, importing and compiling, and exports. **Tools** groups writing checks, revision, statistics and project health. **Planning** groups outline frameworks, corkboard, story relationships and maps. **View** controls the binder, inspector, focus modes, text size and theme. Use **Help → Keyboard Shortcuts** or the command palette to find commands quickly. About NovelForge credits Goodbyte Studios. **Help → Check for Updates** is optional and manual: it checks the official GitHub release, asks before downloading or installing a verified Windows portable update, and preserves the previous executable. Source and non-Windows installs use the release page for manual updates. Writing remains offline, and manuscript files are not uploaded.
+The **File** menu groups open/save, backup, restore and project settings; deleted documents are in **File → Open Project Trash**. **Edit** holds Undo, Redo, Find and Replace. **Manuscript** contains draft versions, importing and compiling, and exports. **Tools** groups writing checks, revision, statistics and project health. **Planning** groups outline frameworks, corkboard, story relationships and maps. **View** controls the binder, inspector, focus modes, text size and theme. Use **Help → Keyboard Shortcuts** or the command palette to find commands quickly. About NovelForge credits Goodbyte Studios. **Help → Check for Updates** is optional and manual: it checks the official GitHub release, asks before downloading or installing a verified Windows portable update, and preserves the previous executable. Packaged macOS and Linux builds can download their matching verified archive to your chosen folder; installation stays manual. Source and unsupported-platform installs use the official release page. Writing remains offline, and manuscript files are not uploaded.
 
 ## The first five minutes
 
@@ -190,7 +190,7 @@ Word format.
 
 ## Writing
 
-**In the app.** Click a scene and type. Autosave runs 30 seconds after you stop
+**In the app.** Click a scene and type. Complex Word documents containing rich formatting or embedded objects open in read-only preview; edit them in Word to preserve their contents and formatting. Autosave runs 30 seconds after you stop
 typing, and again whenever you click away. `Ctrl+S` forces it.
 
 **In Word.** Select anything and press **Open in Word** (or double-click it in
@@ -489,8 +489,7 @@ standard manuscript format:
 - `#` between scenes, `THE END` at the end
 - Optional table of contents (right-click it in Word and choose Update Field)
 
-Italics and bold survive; everything else is normalised. That is the point of
-compiling.
+Italics, bold and visible hyperlink text survive; other formatting is normalised. That is the point of compiling, not archiving an original styled Word file. If any included scene is missing or unreadable, compilation and plain-text export stop before replacing an existing output.
 
 **Shift+F5** recompiles with the same settings, no dialog.
 
@@ -794,9 +793,9 @@ word count read in.
 
 Native packages contain the runtime and dependencies. Download the exact package for your CPU and OS from the official release:
 
-- Windows x64: `NovelForge-2.3.1-Windows-x64.exe` or ZIP. The portable app stores Projects and preferences beside the EXE.
-- macOS 15: `NovelForge-2.3.1-macOS15-arm64.zip` for Apple Silicon, or `NovelForge-2.3.1-macOS15-x64.zip` for Intel. Extract with Archive Utility. The .app is not Apple Developer-signed or notarized and may be blocked; do not disable macOS security protections. Data lives in `~/Library/Application Support/NovelForge/`.
-- Linux x64: `NovelForge-2.3.1-Linux-x64-Ubuntu22.04.tar.gz`. Extract and run `NovelForge/NovelForge` on a graphical desktop. Built against Ubuntu 22.04; older distributions and other architectures are not verified. Data lives in `$XDG_DATA_HOME/NovelForge/` or `~/.local/share/NovelForge/`.
+- Windows x64: `NovelForge-2.4.0-Windows-x64.exe` or ZIP. The portable app stores Projects and preferences beside the EXE.
+- macOS 15: `NovelForge-2.4.0-macOS15-arm64.zip` for Apple Silicon, or `NovelForge-2.4.0-macOS15-x64.zip` for Intel. Extract with Archive Utility. The .app is not Apple Developer-signed or notarized and may be blocked; do not disable macOS security protections. Data lives in `~/Library/Application Support/NovelForge/`.
+- Linux x64: `NovelForge-2.4.0-Linux-x64-Ubuntu22.04.tar.gz`. Extract and run `NovelForge/NovelForge` on a graphical desktop. Built against Ubuntu 22.04; older distributions and other architectures are not verified. Data lives in `$XDG_DATA_HOME/NovelForge/` or `~/.local/share/NovelForge/`.
 
 Move or copy a complete project folder with backups, then open it with File → Open Novel. Source-code users need Python, Tkinter and the following dependencies.
 
@@ -879,9 +878,11 @@ the closest thing it has to onboarding docs.
 
 Explore the [Goodbyte Studios project portfolio](https://goodbyte-studio.github.io/goodbyte-studio-site/) for the studio's current project listings and updates.
 
-### Portable Windows updates
+### Desktop updates
 
 In the packaged Windows executable, **Help → Check for Updates** detects newer
 stable releases, verifies the exact official SHA-256, and asks before replacing
-only the current EXE. Source installs use the manual release page. See
+only the current EXE. On packaged macOS/Linux, the app verifies and saves the matching
+archive without unpacking, installing or restarting; retain the old app until the new
+one opens. Source installs use the manual release page. See
 [updater safety and validation](docs/WINDOWS_UPDATER.md).

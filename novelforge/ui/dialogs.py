@@ -22,7 +22,7 @@ from ..config import (
     reveal_in_explorer,
     settings,
 )
-from ..model import CHARACTER_ROLES, SCENE_STATUSES
+from ..model import CHARACTER_ROLES, SCENE_STATUSES, TimelineEvent
 from .widgets import (
     AutoScrollbar,
     Form,
@@ -696,7 +696,7 @@ class ReportWindow(tk.Toplevel):
 
 
 class SearchWindow(tk.Toplevel):
-    def __init__(self, parent, project, on_open: Callable[[str, str], None]) -> None:
+    def __init__(self, parent, project, on_open: Callable[[str], bool]) -> None:
         super().__init__(parent)
         self.project = project
         self.on_open = on_open
@@ -724,7 +724,7 @@ class SearchWindow(tk.Toplevel):
 
         columns = ("kind", "name", "snippet")
         self.tree = ttk.Treeview(container, columns=columns, show="headings",
-                                 height=18)
+                                 height=18, selectmode="browse")
         for key, label, width in (("kind", "Where", 100),
                                   ("name", "Item", 200),
                                   ("snippet", "Match", 520)):
@@ -738,9 +738,15 @@ class SearchWindow(tk.Toplevel):
         scrollbar.grid(row=2, column=1, sticky="ns")
         self.tree.bind("<Double-1>", self._open_selected)
         self.tree.bind("<Return>", self._open_selected)
+        self.tree.bind("<<TreeviewSelect>>", self._update_open_button)
 
-        ttk.Button(container, text="Close", command=self.destroy).grid(
-            row=3, column=0, sticky="e", pady=(8, 0))
+        controls = ttk.Frame(container)
+        controls.grid(row=3, column=0, sticky="e", pady=(8, 0))
+        self.open_button = ttk.Button(controls, text="Open selected result",
+                                      style="Accent.TButton", state="disabled",
+                                      command=self._open_selected)
+        self.open_button.grid(row=0, column=0, padx=(0, 8))
+        ttk.Button(controls, text="Close", command=self.destroy).grid(row=0, column=1)
 
         center_window(self, 940, 560, min_width=560, min_height=360)
         self.bind("<Escape>", lambda _e: self.destroy())
@@ -749,25 +755,41 @@ class SearchWindow(tk.Toplevel):
     def run(self) -> None:
         needle = self.query.get().strip()
         self.tree.delete(*self.tree.get_children())
+        self.open_button.configure(state="disabled")
         if len(needle) < 2:
             self.summary.configure(text="Type at least two characters.")
             return
         self.summary.configure(text="Searching...")
         self.update_idletasks()
-        results = self.project.search(needle)
-        for kind, name, snippet in results:
-            self.tree.insert("", "end", values=(kind, name, snippet))
+        results = self.project.search_hits(needle)
+        for hit in results:
+            # Display chapter/type context without making a human title the
+            # identifier. Duplicate labels can still open their exact rows.
+            label = f"{hit.context} / {hit.name}" if hit.context != hit.kind else hit.name
+            self.tree.insert("", "end", iid=hit.binder_id,
+                             values=(hit.kind, label, hit.snippet))
+        if results:
+            self.tree.selection_set(results[0].binder_id)
+            self.tree.focus(results[0].binder_id)
+            self._update_open_button()
         self.summary.configure(
             text=f"{len(results)} matches for '{needle}'. "
-                 f"Double-click to open."
+                 f"Open selected, double-click or press Enter."
         )
+
+    def _update_open_button(self, _event=None) -> None:
+        self.open_button.configure(state="normal" if self.tree.selection() else "disabled")
 
     def _open_selected(self, _event=None) -> None:
         selection = self.tree.selection()
         if not selection:
             return
-        kind, name, _snippet = self.tree.item(selection[0], "values")
-        self.on_open(kind, name)
+        if self.on_open(selection[0]):
+            # Close only on a successful navigation, so the writer actually
+            # sees the destination instead of a modeless window on top of it.
+            self.destroy()
+        else:
+            self.summary.configure(text="This result is no longer available. Reopen Find in the current novel.")
 
 
 # ==========================================================================
@@ -1111,6 +1133,7 @@ class OutlineWindow(tk.Toplevel):
             row=0, column=2, padx=(4, 0))
 
         self._refresh()
+        self._select_first_beat()
         center_window(self, 1080, 660, min_width=700, min_height=440)
         self.protocol("WM_DELETE_WINDOW", self._close)
 
@@ -1157,6 +1180,13 @@ class OutlineWindow(tk.Toplevel):
         for index, scene_id in enumerate(self._scene_ids):
             if scene_id in beat.scene_ids:
                 self.scene_list.selection_set(index)
+
+    def _select_first_beat(self) -> None:
+        children = self.tree.get_children()
+        if children:
+            self.tree.selection_set(children[0])
+            self.tree.see(children[0])
+            self._on_select()
 
     def _on_select(self, _event=None) -> None:
         # Ignore selection events we caused ourselves while rebuilding, or the
@@ -1224,7 +1254,9 @@ class OutlineWindow(tk.Toplevel):
         self.beat_name.configure(text="Select a beat")
         self.beat_prompt.configure(text="")
         self.answer.set_value("")
+        self.done_var.set(False)
         self._refresh()
+        self._select_first_beat()
         self.on_change()
 
     def _write_doc(self) -> None:
@@ -1326,10 +1358,17 @@ class TimelineWindow(tk.Toplevel):
                      if e.id == selection[0]), None)
 
     def _add(self) -> None:
-        event = self.project.add_event("New event", "")
-        self._refresh()
-        self.tree.selection_set(event.id)
-        self._edit()
+        # Work on a detached draft until the dialog is confirmed. Cancel must
+        # not insert a placeholder event into the manuscript timeline.
+        event = TimelineEvent(title="New event",
+                              order=self.project.data.next_order(self.project.data.events))
+        if _EventDialog(self, self.project, event).show():
+            event.sort_key = _sort_key(event.story_date, event.order)
+            self.project.data.events.append(event)
+            self.project.mark_dirty()
+            self._refresh()
+            self.tree.selection_set(event.id)
+            self.on_change()
 
     def _edit(self) -> None:
         event = self._selected()

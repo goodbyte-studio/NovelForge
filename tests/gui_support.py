@@ -176,7 +176,8 @@ class Sandbox:
                 return None
             return stub
 
-        self._patch(os, "startfile", launched("startfile"))
+        if hasattr(os, "startfile"):
+            self._patch(os, "startfile", launched("startfile"))
         self._patch(subprocess, "Popen", launched("Popen"))
         # Menu walkthrough must never perform real network update checks.
         from novelforge import updater
