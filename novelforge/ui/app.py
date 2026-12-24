@@ -540,7 +540,7 @@ class App(WritingIntelligence, tk.Tk):
     # ==================================================================
 
     def _build_layout(self) -> None:
-        toolbar = ttk.Frame(self, padding=(12, 8), style="Chrome.TFrame")
+        toolbar = ttk.Frame(self, padding=(10, 6), style="Chrome.TFrame")
         toolbar.grid(row=1, column=0, sticky="ew")
         self.toolbar = toolbar
         self.icons = styling.IconSet(self, self.ui_scale)
@@ -575,7 +575,7 @@ class App(WritingIntelligence, tk.Tk):
             if group_index:
                 ttk.Separator(toolbar, orient="vertical",
                               style="Chrome.TSeparator").grid(
-                    row=0, column=column, sticky="ns", padx=8, pady=6)
+                    row=0, column=column, sticky="ns", padx=6, pady=5)
                 column += 1
             for label, icon, command, tip in group:
                 self._add_toolbar_button(column, label, icon, command, tip)
@@ -611,7 +611,7 @@ class App(WritingIntelligence, tk.Tk):
         self.binder_frame.columnconfigure(0, weight=1)
 
         brand = ttk.Frame(self.binder_frame)
-        brand.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 12))
+        brand.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 9))
         self._brand_mark = styling.brand_image(self, int(24 * self.ui_scale), self.tokens)
         if self._brand_mark is not None:
             ttk.Label(brand, image=self._brand_mark).grid(row=0, column=0, padx=(2, 8))
@@ -622,7 +622,7 @@ class App(WritingIntelligence, tk.Tk):
         binder_head.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(0, 8))
         binder_head.columnconfigure(0, weight=1)
         self.project_label = ttk.Label(binder_head, text="No novel open",
-                                       style="Project.TLabel")
+                                       style="Project.TLabel", wraplength=220, justify="left")
         self.project_label.grid(row=0, column=0, sticky="w")
         # The pace line ("averaging ... finishing about ...") used to sit in the
         # toolbar and was the first thing to be pushed off the edge on a small
@@ -632,8 +632,9 @@ class App(WritingIntelligence, tk.Tk):
         self.header_label.grid(row=1, column=0, sticky="w", pady=(2, 0))
         binder_head.bind(
             "<Configure>",
-            lambda e: self.header_label.configure(
-                wraplength=max(120, e.width - 6)))
+            lambda e: (self.header_label.configure(
+                wraplength=max(100, e.width - 6)),
+                self.project_label.configure(wraplength=max(100, e.width - 6))))
 
         self.tree = ttk.Treeview(self.binder_frame, columns=("meta",), height=28,
                                  show="tree")
@@ -644,6 +645,7 @@ class App(WritingIntelligence, tk.Tk):
                                     command=self.tree.yview)
         self.tree.configure(yscrollcommand=tree_scroll.set)
         tree_scroll.grid(row=2, column=1, sticky="ns")
+        self.tree.bind("<Configure>", self._fit_binder_columns, add="+")
         self.tree.bind("<<TreeviewSelect>>", self.on_tree_select)
         self.tree.bind("<Double-1>", self.on_tree_double)
         self.tree.bind("<Button-3>", self.on_tree_right_click)
@@ -658,26 +660,30 @@ class App(WritingIntelligence, tk.Tk):
         self.centre.rowconfigure(1, weight=1)
         self.centre.columnconfigure(0, weight=1)
 
-        head = ttk.Frame(self.centre, padding=(6, 0, 6, 10))
+        head = ttk.Frame(self.centre, padding=(6, 0, 6, 8))
         head.grid(row=0, column=0, sticky="ew")
         head.columnconfigure(0, weight=1)
         self.centre_kicker = ttk.Label(head, text="", style="Kicker.TLabel")
-        self.centre_kicker.grid(row=1, column=0, sticky="w")
+        self.centre_kicker.grid(row=0, column=0, sticky="w", pady=(0, 2))
+        self.centre_kicker.configure(wraplength=180, justify="left")
         self.centre_title = ttk.Label(head, text="", style="Display.TLabel",
                                       wraplength=600)
-        self.centre_title.grid(row=2, column=0, sticky="w")
+        self.centre_title.grid(row=1, column=0, columnspan=2, sticky="w")
         self.centre_meta = ttk.Label(head, text="", style="Status.TLabel")
-        self.centre_meta.grid(row=3, column=0, sticky="w", pady=(2, 0))
+        self.centre_meta.grid(row=2, column=0, columnspan=2, sticky="w", pady=(2, 0))
         layout_tools = ttk.Frame(head)
-        layout_tools.grid(row=0, column=0, sticky="w", pady=(0, 8))
-        self.binder_toggle = ttk.Button(layout_tools, text="Hide Binder",
-                                        command=self.cmd_toggle_binder)
+        layout_tools.grid(row=0, column=1, sticky="e", pady=(0, 3))
+        self.binder_toggle = ttk.Button(layout_tools, text="Hide Binder", width=0,
+                                        style="Compact.TButton", command=self.cmd_toggle_binder)
         self.binder_toggle.pack(side="left", padx=(0, 4))
-        self.inspector_toggle = ttk.Button(layout_tools, text="Hide Inspector",
-                                           command=self.cmd_toggle_inspector)
+        self.inspector_toggle = ttk.Button(layout_tools, text="Hide Inspector", width=0,
+                                           style="Compact.TButton", command=self.cmd_toggle_inspector)
         self.inspector_toggle.pack(side="left")
-        head.bind("<Configure>", lambda e: self.centre_title.configure(
-            wraplength=max(200, e.width - 16)))
+        def fit_head(event):
+            self.centre_title.configure(wraplength=max(160, event.width - 16))
+            self.centre_meta.configure(wraplength=max(160, event.width - 16))
+            self.centre_kicker.configure(wraplength=max(70, event.width - layout_tools.winfo_reqwidth() - 24))
+        head.bind("<Configure>", fit_head)
 
         self.sheet = Card(self.centre, radius=10, padding=3, tone="page")
         self.sheet.grid(row=1, column=0, sticky="nsew")
@@ -688,6 +694,22 @@ class App(WritingIntelligence, tk.Tk):
         self.detail_text = ScrolledText(self.sheet.body, height=26, wrap="word",
                                         font=("Consolas", 10), surface="page")
         self.detail_text.set_readonly(True)
+        # A dashboard deserves scan-friendly metrics, not another text-only
+        # report. The full report remains below and in Tools > Statistics.
+        self.dashboard_metrics = ttk.Frame(self.sheet.body, style="Page.TFrame",
+                                           padding=(12, 10, 12, 8))
+        self._dashboard_values = []
+        for index, label in enumerate(("WORDS WRITTEN", "GOAL REACHED", "WRITING STREAK")):
+            metric = ttk.Frame(self.dashboard_metrics, style="Page.TFrame")
+            metric.grid(row=0, column=index, sticky="nsew", padx=(0, 10))
+            self.dashboard_metrics.columnconfigure(index, weight=1, uniform="metric")
+            ttk.Label(metric, text=label, style="MetricHint.TLabel").pack(anchor="w")
+            value = ttk.Label(metric, text="", style="Metric.TLabel")
+            value.pack(anchor="w")
+            self._dashboard_values.append(value)
+        self.dashboard_progress = ttk.Progressbar(self.dashboard_metrics, maximum=100,
+                                                 style="Target.Horizontal.TProgressbar")
+        self.dashboard_progress.grid(row=1, column=0, columnspan=3, sticky="ew", pady=(9, 0))
 
         # _apply_theme styles this pane, but it runs from _build_styles, which
         # happens before this widget exists - so at startup the dashboard and
@@ -718,6 +740,7 @@ class App(WritingIntelligence, tk.Tk):
         self.editor.text.bind("<ButtonRelease-1>", lambda _e: self._schedule_focus())
 
         self.detail_buttons = ttk.Frame(self.centre, padding=(2, 8, 2, 0))
+        self.detail_buttons.bind("<Configure>", self._fit_detail_actions)
 
         self.panes.add(self.centre_card, weight=5)
 
@@ -737,6 +760,29 @@ class App(WritingIntelligence, tk.Tk):
         self.status = StatusBar(self)
         self.status.grid(row=3, column=0, sticky="ew")
         self._build_menu_strip()
+
+    def _fit_binder_columns(self, event=None) -> None:
+        # Count/status metadata is useful at generous widths; in a narrow
+        # binder give titles the space first. The count is still available in
+        # the document header, dashboard, and when the binder is widened.
+        width = event.width if event else self.tree.winfo_width()
+        columns = ("meta",) if width >= int(270 * self.ui_scale) else ()
+        if tuple(self.tree.cget("displaycolumns")) != columns:
+            self.tree.configure(displaycolumns=columns)
+
+    def _fit_detail_actions(self, _event=None) -> None:
+        # Actions remain reachable even if the writer drags both side panes in.
+        room = max(1, self.detail_buttons.winfo_width() - 8)
+        used = 0
+        row = col = 0
+        for child in self.detail_buttons.winfo_children():
+            width = child.winfo_reqwidth() + 4
+            if col and used + width > room:
+                row += 1
+                col = used = 0
+            child.grid(row=row, column=col, sticky="w", padx=(0, 4), pady=(0, 3))
+            col += 1
+            used += width
 
     def _workspace_is_compact(self) -> bool:
         # Leave room for a real prose column when the two side panels would
@@ -894,15 +940,25 @@ class App(WritingIntelligence, tk.Tk):
         self._toolbar_fit_job = None
         if not self._toolbar_full_width or not self.icons.available:
             return
+        from tkinter import font as tkfont
         compact = self.toolbar.winfo_width() < self._toolbar_full_width
-        if compact == self._toolbar_compact:
-            return
         self._toolbar_compact = compact
+        hidden = set()
+        if compact:
+            # Prefer meaningful labels for frequent actions, instead of hiding
+            # them all and making a new writer guess what nine icons mean.
+            deficit = self._toolbar_full_width - self.toolbar.winfo_width() + 12
+            font = tkfont.Font(root=self, font=(styling.UI_FONT, styling.BASE))
+            for label in ("Diagnose", "Stats", "Sprint", "Open in Word", "Compile",
+                          "Commands", "Find", "Save", "New Scene"):
+                hidden.add(label)
+                deficit -= font.measure(label) + 4
+                if deficit <= 0:
+                    break
         for button, _icon, label in self._toolbar_buttons:
-            if compact:
-                button.configure(text="", compound="image")
-            else:
-                button.configure(text=label, compound="left")
+            caption = "" if label in hidden else label
+            if button.cget("text") != caption:
+                button.configure(text=caption, compound="left" if caption else "image")
 
     def _bind_keys(self) -> None:
         bindings = {
@@ -1868,12 +1924,18 @@ class App(WritingIntelligence, tk.Tk):
     # -- view swapping --------------------------------------------------
     def _show_editor(self) -> None:
         self.detail_text.grid_remove()
+        self.dashboard_metrics.grid_remove()
+        self.sheet.body.rowconfigure(0, weight=1)
+        self.sheet.body.rowconfigure(1, weight=0)
         self.detail_buttons.grid_remove()
         self.editor.grid(row=0, column=0, sticky="nsew")
 
     def _show_detail(self, title: str, body: str,
                      actions: List[Tuple[str, Callable[[], None]]]) -> None:
         self.editor.grid_remove()
+        self.dashboard_metrics.grid_remove()
+        self.sheet.body.rowconfigure(0, weight=1)
+        self.sheet.body.rowconfigure(1, weight=0)
         self.detail_text.grid(row=0, column=0, sticky="nsew")
         self.detail_text.set_report(body)
         self.centre_title.configure(text=title)
@@ -1882,9 +1944,10 @@ class App(WritingIntelligence, tk.Tk):
             child.destroy()
         if actions:
             for index, (label, command) in enumerate(actions):
-                ttk.Button(self.detail_buttons, text=label,
+                ttk.Button(self.detail_buttons, text=label, width=0,
                            command=command).grid(row=0, column=index, padx=(0, 4))
-            self.detail_buttons.grid(row=2, column=0, sticky="w")
+            self.detail_buttons.grid(row=2, column=0, sticky="ew")
+            self.after_idle(self._fit_detail_actions)
         else:
             self.detail_buttons.grid_remove()
 
@@ -3254,7 +3317,17 @@ class App(WritingIntelligence, tk.Tk):
                 ("Diagnose book", lambda: self.cmd_diagnostics("book")),
                 ("Back up", self.cmd_backup),
             ])
+            self.centre_kicker.configure(text="PROJECT OVERVIEW")
             self.centre_meta.configure(text=projection.headline())
+            self.sheet.body.rowconfigure(0, weight=0)
+            self.sheet.body.rowconfigure(1, weight=1)
+            self.detail_text.grid(row=1, column=0, sticky="nsew")
+            self.dashboard_metrics.grid(row=0, column=0, sticky="ew")
+            values = (f"{data.word_count:,}", f"{projection.percent:.1f}%" if projection.goal else "No goal",
+                      f"{stats.streak(data)} days")
+            for label, value in zip(self._dashboard_values, values):
+                label.configure(text=value)
+            self.dashboard_progress.configure(value=projection.percent)
             self.inspector.clear()
             form = Form(self.inspector.body, self.lexicon)
             self._form = None

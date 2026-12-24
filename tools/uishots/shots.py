@@ -67,6 +67,10 @@ print(f"safe: theme={config.settings['theme']} scale={app.ui_scale}")
 
 # Fully on a 1366x768 screen: a window hanging off the edge is photographed
 # with black where the screen ends, which looks like a bug and is not.
+try:
+    app.state("normal")
+except tk.TclError:
+    pass
 app.geometry("1340x680+0+0")
 pump(0.5)
 
@@ -107,6 +111,10 @@ def window_shot(name, opener, delay_ms=900):
 
 if EMPTY:
     snap("main-welcome")
+    width, height = app.minsize()
+    app.geometry(f"{width}x{max(height, 600)}+0+0")
+    pump(0.8)
+    snap("main-welcome-compact")
 else:
     first = next(s for s in app.project.data.scenes if s.word_count)
     app.tree.selection_set(f"scene:{first.id}")

@@ -157,8 +157,17 @@ class MainWindow(unittest.TestCase):
         # otherwise the real toolbar must stay compact and unclipped.
         enough_room = self.app.toolbar.winfo_width() >= self.app._toolbar_full_width
         self.assertEqual(self.app._toolbar_compact, not enough_room)
+        captions = [button.cget("text") for button, _icon, _label in self.app._toolbar_buttons]
         for button, _icon, label in self.app._toolbar_buttons:
-            self.assertEqual(button.cget("text"), label if enough_room else "")
+            if enough_room:
+                self.assertEqual(button.cget("text"), label)
+            else:
+                self.assertIn(button.cget("text"), ("", label))
+        if not enough_room:
+            self.assertIn("", captions)
+            # Low-priority labels collapse before the two main writing actions.
+            if captions[0] or captions[1]:
+                self.assertEqual(captions[3], "")
         toolbar_problems = [p for p in clipped_content(self.app)
                             if "Tool" in p or "Gauge" in p or "toolbar" in p]
         self.assertEqual(toolbar_problems, [])
@@ -205,6 +214,39 @@ class MainWindow(unittest.TestCase):
             app._set_side_panes(True, True)
             app._apply_workspace_fit()
             self.pump(0.3)
+
+    def test_dashboard_metrics_and_binder_adapt_without_losing_commands(self):
+        from novelforge import stats
+        app = self.app
+        original = app.tree.selection()
+        app.cmd_dashboard(in_pane=True)
+        self.pump(.25)
+        self.assertTrue(app.dashboard_metrics.winfo_ismapped())
+        self.assertEqual(app._dashboard_values[0].cget("text"),
+                         f"{app.project.data.word_count:,}")
+        self.assertEqual(float(app.dashboard_progress.cget("value")),
+                         stats.Projection(app.project.data).percent)
+        self.assertTrue(app.detail_text.winfo_ismapped())
+        scene = next(s for s in app.project.data.scenes if s.word_count)
+        app.tree.selection_set(f"scene:{scene.id}")
+        app.on_tree_select()
+        self.pump(.25)
+        # If this was already the selected row, render_selection still
+        # restores the corresponding editor from the explicit dashboard.
+        app.render_selection()
+        self.pump(.25)
+        self.assertTrue(app.editor.winfo_ismapped())
+        self.assertFalse(app.dashboard_metrics.winfo_ismapped())
+        from types import SimpleNamespace
+        app._fit_binder_columns(SimpleNamespace(width=int(220 * app.ui_scale)))
+        self.assertEqual(tuple(app.tree.cget("displaycolumns")), ())
+        app._fit_binder_columns(SimpleNamespace(width=int(340 * app.ui_scale)))
+        self.assertEqual(tuple(app.tree.cget("displaycolumns")), ("meta",))
+        app._fit_binder_columns()
+        if original:
+            app.tree.selection_set(original)
+        self.pump(.25)
+        self.assertEqual(self.box.errors, [])
 
     def test_save_state_follows_the_editor(self):
         app = self.app

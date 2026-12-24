@@ -829,7 +829,7 @@ class StatusBar(ttk.Frame):
         self.state_label.configure(
             text=f"●  {words}" if words else "",
             background=t["window"],
-            foreground=styling.ensure_contrast(colour, t["window"], 3.2),
+            foreground=styling.ensure_contrast(colour, t["window"], 4.5),
         )
 
     def refresh_theme(self) -> None:

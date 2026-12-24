@@ -226,9 +226,13 @@ def apply(root: tk.Misc, style: ttk.Style, palette: Dict[str, str],
     # The editor's header: a small letter-spaced kicker over a large serif title.
     style.configure("Kicker.TLabel", font=(UI_FONT, SMALL, "bold"),
                     foreground=t["accent"])
-    style.configure("Display.TLabel", font=("Georgia", DISPLAY))
-    style.configure("Brand.TLabel", font=("Georgia", TITLE, "bold"))
+    style.configure("Display.TLabel", font=(UI_FONT, 18, "bold"))
+    style.configure("Brand.TLabel", font=(UI_FONT, 13, "bold"))
     style.configure("Project.TLabel", font=(UI_FONT, LEAD, "bold"))
+    style.configure("Metric.TLabel", background=t["bg"], foreground=t["fg"],
+                    font=(UI_FONT, 18, "bold"))
+    style.configure("MetricHint.TLabel", background=t["bg"], foreground=t["text_dim"],
+                    font=(UI_FONT, SMALL, "bold"))
 
     # -- buttons --------------------------------------------------------
     def button(name: str, base: str, hover: str, press: str, text: str,
@@ -274,7 +278,7 @@ def apply(root: tk.Misc, style: ttk.Style, palette: Dict[str, str],
                     foreground=fg)
     # The toolbar's quiet buttons: no outline until you point at them.
     button("Tool.TButton", panel, t["hover"], t["raised_press"], fg, panel,
-           pad=(10, 7))
+           pad=(8, 6))
     # clam gives every button an 11-character minimum width, which made the
     # toolbar buttons roomy enough to push the toolbar off a small screen.
     style.configure("Tool.TButton", width=0)
