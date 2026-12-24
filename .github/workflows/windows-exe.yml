@@ -6,7 +6,7 @@ on:
       - ".github/workflows/windows-exe.yml"
       - "novelforge/**"
       - "tools/packaging/**"
-      - "tests/test_packaged_launch.py"
+      - "tests/**"
       - "requirements.txt"
 permissions:
   contents: read
