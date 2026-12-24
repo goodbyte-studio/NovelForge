@@ -45,7 +45,7 @@ class SearchIdentityTests(unittest.TestCase):
 class NativeSearchNavigationTests(unittest.TestCase):
     def setUp(self):
         from tests.gui_support import Sandbox
-        self.box = Sandbox(with_novel=True, name="navigation-search").start()
+        self.box = Sandbox(with_novel=True, name="nav-" + self._testMethodName.split("_")[1]).start()
         self.addCleanup(self.box.stop)
         self.app = self.box.app
 
