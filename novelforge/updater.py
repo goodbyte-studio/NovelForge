@@ -320,7 +320,12 @@ def _target_lock(target):
     try:
         os.write(fd, payload)
         os.fsync(fd)
-        owned = os.fstat(fd)
+        # Windows CRT fstat and Win32 path stat can report different file
+        # identifiers for the same handle. Capture and compare identity using
+        # the same path-stat API while the exclusive creator is still open.
+        owned = lock.lstat()
+        if not _regular(lock) or lock.read_bytes() != payload:
+            raise UpdateError("Update lock changed during acquisition")
         yield
     finally:
         os.close(fd)

@@ -257,3 +257,17 @@ class UpdateRaceTests(unittest.TestCase):
         self.assertEqual(self.target.read_bytes(),later)
         self.assertEqual((staged.folder/"previous.exe").read_bytes(),self.old)
         self.assertFalse(updater._lock_path(self.target).exists())
+
+    def test_lock_cleanup_uses_consistent_path_identity(self):
+        lock = updater._lock_path(self.target)
+        # CRT handle file identifiers differ from path stat on Windows.
+        with patch.object(updater.os, "fstat", side_effect=AssertionError("mixed identity API")):
+            with updater._target_lock(self.target):
+                self.assertTrue(lock.exists())
+            self.assertFalse(lock.exists())
+
+    def test_lock_cleanup_preserves_foreign_payload(self):
+        lock = updater._lock_path(self.target)
+        with updater._target_lock(self.target):
+            lock.write_text("foreign lock")
+        self.assertEqual(lock.read_text(), "foreign lock")
