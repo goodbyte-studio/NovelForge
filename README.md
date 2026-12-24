@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="brand/banner.jpg" alt="NovelForge: a modern, dark novel-writing studio with a binder, a centred page and a generated fantasy map" width="880">
+  <img src="brand/banner.jpg" alt="NovelForge writing studio" width="440">
 </p>
 
 # NovelForge
@@ -8,7 +8,7 @@
 database you hope to export from someday.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Platform: Windows](https://img.shields.io/badge/Platform-Windows-0078D6.svg)](#requirements)
+[![Platform: Desktop](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-555555.svg)](#requirements)
 [![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-3776AB.svg)](#requirements)
 [![No account, no cloud, no telemetry](https://img.shields.io/badge/Cloud-None-success.svg)](#where-your-work-lives)
 [![Support this project](https://img.shields.io/badge/Support-Donate-ff69b4.svg)](#support-novelforge)
@@ -26,7 +26,7 @@ timeline, a continuity checker that reads your actual prose, a fantasy map
 maker with one-click procedural worlds, and offline prose diagnostics — into
 one tool that opens in about a second and never asks you to sign in.
 
-**Download the [portable Windows EXE](https://github.com/goodbyte-studio/NovelForge/releases/latest), place it in a writable folder, and open it.** No separate Python installation is required. Source-code users can still double-click `Write.bat`.
+**Download a [native desktop package](https://github.com/goodbyte-studio/NovelForge/releases/latest) for Windows, macOS or Linux.** No separate Python installation is required. See the [platform instructions](#requirements).
 
 Desktop review: the manuscript is given more width; use **Hide/Show Binder**
 and **Hide/Show Inspector** as needed. On a narrow laptop window the two side panels
@@ -120,9 +120,13 @@ No AI, no telemetry, no login, no subscription. MIT licensed.
 
 ---
 
+## Find your way around
+
+The **File** menu groups open/save, backup, restore and project settings; deleted documents are in **File → Open Project Trash**. **Edit** holds Undo, Redo, Find and Replace. **Manuscript** contains draft versions, importing and compiling, and exports. **Tools** groups writing checks, revision, statistics and project health. **Planning** groups outline frameworks, corkboard, story relationships and maps. **View** controls the binder, inspector, focus modes, text size and theme. Use **Help → Keyboard Shortcuts** or the command palette to find commands quickly. About NovelForge credits Goodbyte Studios. **Help → Check for Updates** is optional and manual: it checks the official GitHub release, asks before downloading or installing a verified Windows portable update, and preserves the previous executable. Source and non-Windows installs use the release page for manual updates. Writing remains offline, and manuscript files are not uploaded.
+
 ## The first five minutes
 
-1. Download the portable Windows x64 EXE or ZIP from [Releases](https://github.com/goodbyte-studio/NovelForge/releases/latest). Extract the ZIP if selected, and open the EXE from a writable folder. No separate Python installation is required. Source users can still double-click `Write.bat`; its two libraries install on first run.
+1. Download the appropriate native package from [Releases](https://github.com/goodbyte-studio/NovelForge/releases/latest). Follow the platform-specific instructions in [Requirements](#requirements). No separate Python installation is needed for packaged builds. Windows source users can still double-click `Write.bat`.
 2. **File → New Novel...** Give it a title and a word target. Press OK.
    It creates about thirty Word documents in a few seconds.
 3. In the binder on the left, open **Manuscript → Chapter One → Opening Scene**.
@@ -532,7 +536,7 @@ edit available.
 Type `[check the tide timing]` and keep going. Never stop to research
 mid-sentence.
 
-**Manuscript → Sweep [Fix Later] Tags** collects every bracket tag in the book
+**Tools → Sweep [Fix Later] Tags** collects every bracket tag in the book
 into one document with its surrounding context. Do them in a batch when you are
 in editing mode.
 
@@ -788,10 +792,15 @@ word count read in.
 
 ## Requirements
 
-The portable Windows x64 release bundles the runtime and dependencies. The source-code version has the following requirements.
+Native packages contain the runtime and dependencies. Download the exact package for your CPU and OS from the official release:
 
-- **Windows 10 or 11.** (The engine is plain Python and could run elsewhere;
-  the Tkinter UI has only ever been built and tested on Windows.)
+- Windows x64: `NovelForge-2.3.1-Windows-x64.exe` or ZIP. The portable app stores Projects and preferences beside the EXE.
+- macOS 15: `NovelForge-2.3.1-macOS15-arm64.zip` for Apple Silicon, or `NovelForge-2.3.1-macOS15-x64.zip` for Intel. Extract with Archive Utility. The .app is not Apple Developer-signed or notarized and may be blocked; do not disable macOS security protections. Data lives in `~/Library/Application Support/NovelForge/`.
+- Linux x64: `NovelForge-2.3.1-Linux-x64-Ubuntu22.04.tar.gz`. Extract and run `NovelForge/NovelForge` on a graphical desktop. Built against Ubuntu 22.04; older distributions and other architectures are not verified. Data lives in `$XDG_DATA_HOME/NovelForge/` or `~/.local/share/NovelForge/`.
+
+Move or copy a complete project folder with backups, then open it with File → Open Novel. Source-code users need Python, Tkinter and the following dependencies.
+
+- A supported desktop operating system and working Tkinter installation.
 - **Python 3.13 or newer.** Get it from [python.org](https://www.python.org/downloads/)
   (tick "Add python.exe to PATH" during install) or `winget install Python.Python.3.13`.
 - Two packages, `python-docx` and `Pillow`. `Write.bat` installs them on the first
@@ -801,11 +810,11 @@ The portable Windows x64 release bundles the runtime and dependencies. The sourc
   standard library. Nothing else to install, no build step, no internet
   access needed once those two are on disk.
 
-**To run it:** clone or download this repository, then double-click
+**To run source code on Windows:** clone or download this repository, then double-click
 `Write.bat`. It looks for Python at the usual install locations first and
 falls back to whatever `python`/`pythonw` is on your `PATH`, so it works
 however you installed Python. If it still can't find one, it says so instead
-of failing silently.
+of failing silently. On macOS or Linux, install dependencies with `python -m pip install -r requirements.txt` and run `python -m novelforge`.
 
 **Changing the code?** See `CLAUDE.md` for the module map, the load-bearing
 rules, and what's already built versus genuinely missing — this project is
@@ -866,6 +875,13 @@ If you want to submit code, see [`CONTRIBUTING.md`](CONTRIBUTING.md) for the two
 first — this whole project was built through AI pairing, so that file is
 the closest thing it has to onboarding docs.
 
-## Goodbyte Studio
+## Goodbyte Studios
 
-Explore the [Goodbyte Studio project portfolio](https://goodbyte-studio.github.io/goodbyte-studio-site/) for the studio's current project listings and updates.
+Explore the [Goodbyte Studios project portfolio](https://goodbyte-studio.github.io/goodbyte-studio-site/) for the studio's current project listings and updates.
+
+### Portable Windows updates
+
+In the packaged Windows executable, **Help → Check for Updates** detects newer
+stable releases, verifies the exact official SHA-256, and asks before replacing
+only the current EXE. Source installs use the manual release page. See
+[updater safety and validation](docs/WINDOWS_UPDATER.md).

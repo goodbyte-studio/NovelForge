@@ -1,0 +1,129 @@
+"""Windows process DPI awareness and startup display metrics.
+
+No native window is created here. The manifest is authoritative for the
+frozen executable; the fallback also supports the Python source launcher.
+Only initial display metrics are applied; live cross-monitor relayout is
+deliberately not attempted by this module.
+"""
+from __future__ import annotations
+
+import ctypes
+import sys
+from ctypes import wintypes
+
+
+def _signature(fn, args, result):
+    fn.argtypes = args
+    fn.restype = result
+    return fn
+
+
+def _awareness(user32):
+    try:
+        get = _signature(user32.GetThreadDpiAwarenessContext, [], ctypes.c_void_p)
+        value = get()
+        awareness = _signature(user32.GetAwarenessFromDpiAwarenessContext,
+                               [ctypes.c_void_p], ctypes.c_int)(value)
+        return awareness if awareness in (0, 1, 2) else None
+    except (AttributeError, OSError):
+        return None
+
+
+def enable_windows_dpi(user32=None, shcore=None, *, platform=None):
+    """Return a verified mode (never interpret a failed BOOL as success)."""
+    if (platform or sys.platform) != "win32":
+        return "native"
+    if user32 is None:
+        try:
+            user32 = ctypes.windll.user32
+        except (AttributeError, OSError):
+            return "unavailable"
+    # If a manifest or host has already set the mode, Windows disallows
+    # setting it again. Preserve it instead of attempting to lower it.
+    current = _awareness(user32)
+    if current in (1, 2):
+        return "per-monitor" if current == 2 else "system"
+    try:
+        set_context = _signature(user32.SetProcessDpiAwarenessContext,
+                                 [ctypes.c_void_p], wintypes.BOOL)
+        if set_context(ctypes.c_void_p(-4)):
+            return "per-monitor-v2"
+        if set_context(ctypes.c_void_p(-3)):
+            return "per-monitor"
+    except (AttributeError, OSError):
+        pass
+    if shcore is None:
+        try:
+            shcore = ctypes.windll.shcore
+        except (AttributeError, OSError):
+            pass
+    if shcore is not None:
+        try:
+            set_process = _signature(shcore.SetProcessDpiAwareness,
+                                     [ctypes.c_int], ctypes.c_long)
+            # S_OK == 0; prefer per-monitor v1, then system awareness.
+            for mode, label in ((2, "per-monitor"), (1, "system")):
+                if set_process(mode) == 0:
+                    return label
+        except (AttributeError, OSError):
+            pass
+    try:
+        if _signature(user32.SetProcessDPIAware, [], wintypes.BOOL)():
+            return "system"
+    except (AttributeError, OSError):
+        pass
+    current = _awareness(user32)
+    return {1: "system", 2: "per-monitor"}.get(current, "unavailable")
+
+
+def initial_window_dpi(root, *, user32=None, platform=None):
+    """Physical DPI of the actual Windows HWND; native Tk metrics elsewhere."""
+    if (platform or sys.platform) == "win32":
+        try:
+            if user32 is None:
+                user32 = ctypes.windll.user32
+            get = _signature(user32.GetDpiForWindow, [wintypes.HWND], wintypes.UINT)
+            dpi = int(get(root.winfo_id()))
+            if 48 <= dpi <= 768:
+                return float(dpi)
+        except (AttributeError, OSError, ValueError, TypeError):
+            pass
+    try:
+        dpi = float(root.winfo_fpixels("1i"))
+        if 48 <= dpi <= 768:
+            return dpi
+    except Exception:
+        pass
+    return 96.0
+
+
+def should_maximize(geometry, state):
+    """Fresh installation opens maximized; explicit older geometry wins."""
+    return state == "zoomed" or (not geometry and state not in ("normal", "zoomed"))
+
+
+def maximize_window(root):
+    """Native maximization, never fullscreen or a taskbar-overlapping guess."""
+    try:
+        root.state("zoomed")
+        return True
+    except Exception:
+        try:
+            root.attributes("-zoomed", True)
+            return True
+        except Exception:
+            return False
+
+
+def current_window_state(root):
+    try:
+        if root.state() == "zoomed":
+            return "zoomed"
+    except Exception:
+        pass
+    try:
+        if bool(int(root.attributes("-zoomed"))):
+            return "zoomed"
+    except Exception:
+        pass
+    return "normal"

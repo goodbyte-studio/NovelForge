@@ -24,6 +24,12 @@ from . import APP_NAME, APP_VERSION
 def app_root() -> Path:
     """Persistent portable folder; never a one-file executable's temp extraction."""
     if getattr(sys, "frozen", False):
+        if sys.platform == "darwin":
+            return Path.home() / "Library" / "Application Support" / "NovelForge"
+        if sys.platform.startswith("linux"):
+            xdg = Path(os.environ.get("XDG_DATA_HOME", "")).expanduser()
+            base = xdg if xdg.is_absolute() else Path.home() / ".local" / "share"
+            return base / "NovelForge"
         return Path(sys.executable).resolve().parent
     return Path(__file__).resolve().parent.parent
 
@@ -68,7 +74,11 @@ def settings_file() -> Path:
         path = Path(override)
         path.parent.mkdir(parents=True, exist_ok=True)
         return path
-    return app_root() / "novelforge-settings.json"
+    target = app_root() / "novelforge-settings.json"
+    # On macOS and Linux packaged data lives in the user's writable data area.
+    if getattr(sys, "frozen", False) and sys.platform != "win32":
+        target.parent.mkdir(parents=True, exist_ok=True)
+    return target
 
 
 # --------------------------------------------------------------------------
@@ -116,7 +126,7 @@ DEFAULT_SETTINGS: Dict[str, Any] = {
     "manuscript_margin": 1.0,
     "scene_separator": "#",
     # -- editor ----------------------------------------------------------
-    "editor_font": "Georgia",
+    "editor_font": "Segoe UI",
     "editor_font_size": 13,
     # editor_wrap_width and composition_block_pause_seconds used to live here
     # and nothing ever read either of them. Removed rather than left as knobs
@@ -145,7 +155,8 @@ DEFAULT_SETTINGS: Dict[str, Any] = {
     "live_writing_check": True,
     # -- session ---------------------------------------------------------
     "last_project": "",
-    "window_geometry": "1400x880",
+    "window_geometry": "",
+    "window_state": "",
 }
 
 
@@ -296,7 +307,12 @@ def reveal_in_explorer(path: Path) -> None:
     """Open a folder, or select a file inside its folder, in Explorer."""
     path = Path(path)
     try:
-        if path.is_dir():
+        if sys.platform == "darwin":
+            subprocess.Popen(["open", "-R", str(path.resolve())] if path.is_file()
+                             else ["open", str(path.resolve())])
+        elif sys.platform.startswith("linux"):
+            subprocess.Popen(["xdg-open", str((path if path.is_dir() else path.parent).resolve())])
+        elif path.is_dir():
             os.startfile(str(path))  # noqa: S606 - intentional shell open
         else:
             # A list of args, not a shell string: Windows filenames can
@@ -306,14 +322,19 @@ def reveal_in_explorer(path: Path) -> None:
             # actually runs. subprocess with a list bypasses the shell
             # entirely, so the path is passed through literally either way.
             subprocess.Popen(["explorer", f"/select,{path}"])
-    except OSError:
+    except (OSError, AttributeError):
         pass
 
 
 def open_in_default_app(path: Path) -> bool:
     """Hand a file to Word (or whatever owns .docx). True if it launched."""
     try:
-        os.startfile(str(Path(path)))  # noqa: S606
+        if sys.platform == "darwin":
+            subprocess.Popen(["open", str(Path(path).resolve())])
+        elif sys.platform.startswith("linux"):
+            subprocess.Popen(["xdg-open", str(Path(path).resolve())])
+        else:
+            os.startfile(str(Path(path)))  # noqa: S606
         return True
     except (OSError, AttributeError):
         return False

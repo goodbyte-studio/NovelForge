@@ -30,7 +30,7 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple, Union
 
 from ..config import resource_root, theme
 
-UI_FONT = "Segoe UI"        # becomes Segoe UI Variable Text on Windows 11 (resolve_font)
+UI_FONT = "Segoe UI"        # conventional system sans on Windows
 
 # Type scale, in points. One place, so "a bit bigger" is a one-line change.
 BASE, SMALL, LEAD, TITLE, DISPLAY, HERO = 10, 9, 12, 15, 21, 28
@@ -43,10 +43,12 @@ def resolve_font(root: tk.Misc) -> str:
         import tkinter.font as tkfont
 
         families = {name.lower() for name in tkfont.families(root)}
-        for name in ("Segoe UI Variable Text", "Segoe UI"):
+        for name in ("Segoe UI", "Helvetica Neue", "DejaVu Sans", "Noto Sans"):
             if name.lower() in families:
                 UI_FONT = name
                 break
+        else:
+            UI_FONT = tkfont.nametofont("TkDefaultFont", root=root).actual("family")
     except Exception:
         pass
     return UI_FONT

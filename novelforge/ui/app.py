@@ -173,6 +173,9 @@ class App(WritingIntelligence, tk.Tk):
             except tk.TclError:
                 pass
 
+        from .dpi import should_maximize, maximize_window
+        if should_maximize(settings["window_geometry"], settings["window_state"]):
+            self.after_idle(lambda: maximize_window(self))
         self.protocol("WM_DELETE_WINDOW", self.on_close)
         self.after(120, self._startup)
 
@@ -291,6 +294,8 @@ class App(WritingIntelligence, tk.Tk):
                               command=self.cmd_open_project)
         self.recent_menu = tk.Menu(file_menu, tearoff=0)
         file_menu.add_cascade(label="Open Recent", menu=self.recent_menu)
+        file_menu.add_command(label="Open Project Folder",
+                              command=self.cmd_open_folder)
         file_menu.add_separator()
         file_menu.add_command(label="Save", accelerator="Ctrl+S",
                               command=lambda: self.cmd_save(explicit=True))
@@ -307,14 +312,14 @@ class App(WritingIntelligence, tk.Tk):
                               command=self.cmd_backups)
         file_menu.add_command(label="Versions of this document...",
                               command=self.cmd_snapshots)
+        file_menu.add_command(label="Open Project Trash",
+                              command=self.cmd_open_trash)
         file_menu.add_separator()
         file_menu.add_command(label="Project Settings...",
                               command=self.cmd_project_settings)
         file_menu.add_command(label="Preferences...",
                               command=self.cmd_preferences)
         file_menu.add_separator()
-        file_menu.add_command(label="Open Project Folder",
-                              command=self.cmd_open_folder)
         file_menu.add_command(label="Exit", command=self.on_close)
         menubar.add_cascade(label="File", menu=file_menu)
 
@@ -352,12 +357,14 @@ class App(WritingIntelligence, tk.Tk):
                                    accelerator="Ctrl+F", command=self.cmd_search)
         self.edit_menu.add_command(label="Find and Replace...",
                                    accelerator="Ctrl+H", command=self.cmd_replace)
-        self.edit_menu.add_separator()
-        self.edit_menu.add_command(label="Open the Trash Folder",
-                                   command=self.cmd_open_trash)
         menubar.add_cascade(label="Edit", menu=self.edit_menu)
 
         ms_menu = tk.Menu(menubar, tearoff=0)
+        ms_menu.add_command(label="Drafts of This Scene...",
+                            command=self.cmd_drafts)
+        ms_menu.add_command(label="Import Loose .docx Files",
+                            command=self.cmd_import_loose)
+        ms_menu.add_separator()
         ms_menu.add_command(label="Compile Manuscript...", accelerator="F5",
                             command=self.cmd_compile)
         ms_menu.add_command(label="Quick Compile (last settings)",
@@ -380,33 +387,9 @@ class App(WritingIntelligence, tk.Tk):
         # than in Plan, which is now everything that's read on screen.
         ms_menu.add_command(label="Write Story Bible",
                             command=self.cmd_story_bible)
-        ms_menu.add_command(label="Sweep [Fix Later] Tags",
-                            command=self.cmd_fix_later)
-        ms_menu.add_separator()
-        ms_menu.add_command(label="Import Loose .docx Files",
-                            command=self.cmd_import_loose)
         menubar.add_cascade(label="Manuscript", menu=ms_menu)
 
         tools_menu = tk.Menu(menubar, tearoff=0)
-        tools_menu.add_command(label="Diagnose This Scene", accelerator="F7",
-                               command=lambda: self.cmd_diagnostics("scene"))
-        tools_menu.add_command(label="Diagnose This Chapter",
-                               command=lambda: self.cmd_diagnostics("chapter"))
-        tools_menu.add_command(label="Diagnose Whole Book",
-                               command=lambda: self.cmd_diagnostics("book"))
-        tools_menu.add_command(label="Scene Craft Check", accelerator="F8",
-                               command=self.cmd_craft_check)
-        tools_menu.add_separator()
-        tools_menu.add_command(label="Statistics Dashboard", accelerator="F9",
-                               command=self.cmd_dashboard)
-        tools_menu.add_command(label="Word Frequency",
-                               command=self.cmd_word_frequency)
-        tools_menu.add_separator()
-        tools_menu.add_command(label="Start Sprint", accelerator="F6",
-                               command=self.cmd_sprint)
-        tools_menu.add_command(label="Writer's Block Diagnostic",
-                               command=self.cmd_block_diagnostic)
-        tools_menu.add_separator()
         tools_menu.add_command(label="Spelling and Grammar",
                                accelerator="Shift+F7",
                                command=self.cmd_writing_check)
@@ -418,49 +401,43 @@ class App(WritingIntelligence, tk.Tk):
         tools_menu.add_command(label="What the Editor Knows...",
                                command=self.cmd_lexicon_report)
         tools_menu.add_separator()
-        tools_menu.add_command(label="Verify This Project", accelerator="F4",
-                               command=self.cmd_verify_project)
+        tools_menu.add_command(label="Diagnose This Scene", accelerator="F7",
+                               command=lambda: self.cmd_diagnostics("scene"))
+        tools_menu.add_command(label="Diagnose This Chapter",
+                               command=lambda: self.cmd_diagnostics("chapter"))
+        tools_menu.add_command(label="Diagnose Whole Book",
+                               command=lambda: self.cmd_diagnostics("book"))
+        tools_menu.add_command(label="Scene Craft Check", accelerator="F8",
+                               command=self.cmd_craft_check)
+        tools_menu.add_command(label="Sweep [Fix Later] Tags",
+                               command=self.cmd_fix_later)
+        tools_menu.add_separator()
         tools_menu.add_command(label="Continuity Check", accelerator="F10",
                                command=self.cmd_continuity)
         tools_menu.add_command(label="What Depends on This Scene?",
                                command=self.cmd_dependencies)
         tools_menu.add_separator()
-        tools_menu.add_command(label="Rebuild This Sheet from Template",
-                               command=self.cmd_rebuild_sheet)
+        tools_menu.add_command(label="Statistics Dashboard", accelerator="F9",
+                               command=self.cmd_dashboard)
+        tools_menu.add_command(label="Word Frequency",
+                               command=self.cmd_word_frequency)
+        tools_menu.add_separator()
+        tools_menu.add_command(label="Start Sprint", accelerator="F6",
+                               command=self.cmd_sprint)
+        tools_menu.add_command(label="Writer's Block Diagnostic",
+                               command=self.cmd_block_diagnostic)
+        tools_menu.add_separator()
+        tools_menu.add_command(label="Verify This Project", accelerator="F4",
+                               command=self.cmd_verify_project)
         tools_menu.add_command(label="Check for Missing Files",
                                command=self.cmd_check_files)
+        tools_menu.add_command(label="Rebuild This Sheet from Template",
+                               command=self.cmd_rebuild_sheet)
         menubar.add_cascade(label="Tools", menu=tools_menu)
 
         plan_menu = tk.Menu(menubar, tearoff=0)
-        plan_menu.add_command(label="Story Graph...", accelerator="Ctrl+G",
-                              command=self.cmd_story_graph)
-        plan_menu.add_command(label="Ask Your Story...",
-                              command=lambda: self.cmd_story_graph("ask"))
-        plan_menu.add_command(label="Relationship Timeline...",
-                              command=lambda:
-                              self.cmd_story_graph("relationships"))
-        plan_menu.add_separator()
-        plan_menu.add_command(label="Idea Inbox...", accelerator="Ctrl+I",
-                              command=self.cmd_idea_inbox)
-        plan_menu.add_command(label="Drafts of This Scene...",
-                              command=self.cmd_drafts)
-        plan_menu.add_separator()
-        plan_menu.add_command(label="Corkboard...", accelerator="Ctrl+K",
-                              command=self.cmd_corkboard)
-        plan_menu.add_command(label="Character Relationships...",
-                              command=self.cmd_relationships)
-        plan_menu.add_separator()
         plan_menu.add_command(label="Outline & Beats...", accelerator="Ctrl+L",
                               command=self.cmd_outline_window)
-        plan_menu.add_command(label="Timeline...", accelerator="Ctrl+T",
-                              command=self.cmd_timeline_window)
-        plan_menu.add_command(label="Map Maker...", accelerator="Ctrl+M",
-                              command=self.cmd_map_editor)
-        plan_menu.add_command(label="Chapter Map...", accelerator="Ctrl+Shift+M",
-                              command=self.cmd_chapter_map)
-        plan_menu.add_command(label="Place Name Generator",
-                              command=self.cmd_names)
-        plan_menu.add_separator()
         self.structure_menu = tk.Menu(plan_menu, tearoff=0)
         for key in structures.FRAMEWORK_ORDER:
             framework = structures.framework(key)
@@ -469,9 +446,39 @@ class App(WritingIntelligence, tk.Tk):
                 command=lambda k=key: self.cmd_set_structure(k),
             )
         plan_menu.add_cascade(label="Story Structure", menu=self.structure_menu)
-        menubar.add_cascade(label="Plan", menu=plan_menu)
+        plan_menu.add_command(label="Corkboard...", accelerator="Ctrl+K",
+                              command=self.cmd_corkboard)
+        plan_menu.add_command(label="Idea Inbox...", accelerator="Ctrl+I",
+                              command=self.cmd_idea_inbox)
+        plan_menu.add_separator()
+        plan_menu.add_command(label="Timeline...", accelerator="Ctrl+T",
+                              command=self.cmd_timeline_window)
+        plan_menu.add_command(label="Character Relationships...",
+                              command=self.cmd_relationships)
+        plan_menu.add_command(label="Relationship Timeline...",
+                              command=lambda:
+                              self.cmd_story_graph("relationships"))
+        plan_menu.add_separator()
+        plan_menu.add_command(label="Story Graph...", accelerator="Ctrl+G",
+                              command=self.cmd_story_graph)
+        plan_menu.add_command(label="Ask Your Story...",
+                              command=lambda: self.cmd_story_graph("ask"))
+        plan_menu.add_separator()
+        plan_menu.add_command(label="Map Maker...", accelerator="Ctrl+M",
+                              command=self.cmd_map_editor)
+        plan_menu.add_command(label="Chapter Map...", accelerator="Ctrl+Shift+M",
+                              command=self.cmd_chapter_map)
+        plan_menu.add_command(label="Place Name Generator",
+                              command=self.cmd_names)
+        menubar.add_cascade(label="Planning", menu=plan_menu)
 
         view_menu = tk.Menu(menubar, tearoff=0)
+        view_menu.add_command(label="Toggle Binder", command=self.cmd_toggle_binder)
+        view_menu.add_command(label="Toggle Inspector", command=self.cmd_toggle_inspector)
+        view_menu.add_command(label="Distraction Free (hide side panes)",
+                              accelerator="F12",
+                              command=self.cmd_toggle_distraction_free)
+        view_menu.add_separator()
         self.focus_var = tk.BooleanVar(value=bool(settings["focus_mode"]))
         view_menu.add_checkbutton(label="Focus Mode (dim other paragraphs)",
                                   accelerator="F11", variable=self.focus_var,
@@ -484,11 +491,6 @@ class App(WritingIntelligence, tk.Tk):
         view_menu.add_checkbutton(label="Ghost Mode (hide what you type)",
                                   variable=self.ghost_var,
                                   command=self.cmd_toggle_ghost)
-        view_menu.add_command(label="Distraction Free (hide side panes)",
-                              accelerator="F12",
-                              command=self.cmd_toggle_distraction_free)
-        view_menu.add_command(label="Toggle Binder", command=self.cmd_toggle_binder)
-        view_menu.add_command(label="Toggle Inspector", command=self.cmd_toggle_inspector)
         view_menu.add_separator()
         view_menu.add_command(label="Bigger Text", accelerator="Ctrl+=",
                               command=lambda: self.cmd_font_size(1))
@@ -507,13 +509,15 @@ class App(WritingIntelligence, tk.Tk):
         help_menu.add_command(label="Command Palette...",
                               accelerator="Ctrl+Shift+P",
                               command=self.cmd_palette)
-        help_menu.add_command(label="How to Use This", command=self.cmd_readme)
         help_menu.add_command(label="Keyboard Shortcuts", command=self.cmd_shortcuts)
+        help_menu.add_command(label="User Guide", command=self.cmd_readme)
+        help_menu.add_separator()
         help_menu.add_command(label="Dialogue Rules Reference",
                               command=self.cmd_dialogue_rules)
         help_menu.add_command(label="Revision Checklist",
                               command=self.cmd_revision_checklist)
         help_menu.add_separator()
+        help_menu.add_command(label="Check for Updates...", command=self.cmd_check_updates)
         help_menu.add_command(label=f"About {APP_NAME}", command=self.cmd_about)
         menubar.add_cascade(label="Help", menu=help_menu)
 
@@ -4073,6 +4077,104 @@ HOW THE PIECES FIT
         dialogs.ReportWindow(self, "Revision checklist", "\n".join(lines),
                              width=760, height=700)
 
+    def _update_worker(self, operation, completed) -> None:
+        """Run HTTPS/download work off Tk's event thread; deliver result on it."""
+        import queue
+        import threading
+        if getattr(self, "_update_in_progress", False):
+            messagebox.showinfo("NovelForge update", "An update check is already running.", parent=self)
+            return
+        self._update_in_progress = True
+        results = queue.Queue()
+        def worker():
+            try:
+                results.put((True, operation()))
+            except Exception as exc:
+                results.put((False, str(exc)))
+        def poll():
+            try:
+                ok, value = results.get_nowait()
+            except queue.Empty:
+                self.after(100, poll)
+                return
+            self._update_in_progress = False
+            if ok:
+                completed(value)
+            else:
+                self.status.say("Update check or download failed")
+                messagebox.showerror("NovelForge update", "Nothing was installed.\n\n" + value, parent=self)
+        threading.Thread(target=worker, daemon=True).start()
+        self.after(100, poll)
+
+    def cmd_check_updates(self) -> None:
+        from .. import updater
+        import webbrowser
+        self.status.say("Checking the official NovelForge release…", 0)
+        def checked(release):
+            if release is None:
+                self.status.say(f"NovelForge {APP_VERSION} is up to date")
+                messagebox.showinfo("NovelForge update", f"You have the latest stable version ({APP_VERSION}).", parent=self)
+                return
+            target = updater.portable_target()
+            if target is None:
+                self.status.say(f"NovelForge {release.version} available")
+                if messagebox.askyesno("NovelForge update",
+                    f"Version {release.version} is available. This is a source or non-Windows installation; "
+                    "the portable Windows updater cannot replace it. Open the official release page for manual instructions?",
+                    parent=self):
+                    webbrowser.open(release.page)
+                return
+            if not messagebox.askyesno("Download NovelForge update",
+                f"Version {release.version} is available. Download the official Windows x64 executable and verify its SHA-256? "
+                "Nothing is installed until you confirm restart.", parent=self):
+                self.status.say("Update cancelled")
+                return
+            self.status.say("Downloading and checking the release…", 0)
+            self._update_worker(lambda: updater.download_release(release, target), self._confirm_install_update)
+        self._update_worker(updater.check_latest, checked)
+
+    def _confirm_install_update(self, staged) -> None:
+        from .. import updater
+        if not messagebox.askyesno("Install verified update",
+            f"NovelForge {staged.release.version} is downloaded and matches the official release checksum. "
+            "Save your current work, replace only the application executable, and restart? "
+            "Projects and settings stay where they are. The previous executable is retained for recovery.",
+            parent=self):
+            staged.discard()
+            self.status.say("Update cancelled")
+            return
+        try:
+            # Unlike ordinary shutdown, updating never permits a close-anyway path.
+            if not self.commit_all() or self._editor_dirty:
+                raise OSError("Current changes could not be saved. Finish saving and try again.")
+            # Preserve window preferences even on the welcome screen.
+            from .dpi import current_window_state
+            settings.update({"window_geometry": self.geometry(),
+                             "window_state": current_window_state(self)})
+            if self.project:
+                if self.tracker:
+                    self.tracker.close()
+                self.project.save(force=True)
+                if settings["backup_on_close"]:
+                    path, message = backup.create_backup(self.project, reason="before-update")
+                    if path is None:
+                        raise OSError("Could not create the requested safety backup: " + message)
+            self._write_journal()
+            if self._editor_dirty:
+                raise OSError("Unsaved changes remain; no update installed.")
+            updater.launch_helper(staged)
+        except Exception as exc:
+            # The helper hasn't been launched if preparatory steps failed.
+            staged.discard()
+            self.status.say("Update cancelled; your editor remains open")
+            messagebox.showerror("NovelForge update", "Update cancelled. Your editor remains open.\n\n" + str(exc), parent=self)
+            return
+        try:
+            recovery.mark_clean_exit()
+        except Exception:
+            pass
+        self.destroy()
+
     def cmd_about(self) -> None:
         docs = 0
         if self.project:
@@ -4121,7 +4223,7 @@ Python {".".join(str(v) for v in __import__("sys").version_info[:3])}
                 row=0, column=1, sticky="sw")
             ttk.Label(frame, text=f"Version {APP_VERSION}",
                       style="Status.TLabel").grid(row=1, column=1, sticky="w")
-            ttk.Label(frame, text="Plan. Write. Build your story.",
+            ttk.Label(frame, text="By Goodbyte Studios",
                       style="Hint.TLabel").grid(row=2, column=1, sticky="nw")
 
         dialogs.ReportWindow(self, f"About {APP_NAME}", body,
@@ -4154,10 +4256,6 @@ Python {".".join(str(v) for v in __import__("sys").version_info[:3])}
             if self.tracker:
                 self.tracker.close()
             try:
-                settings["window_geometry"] = self.geometry()
-            except tk.TclError:
-                pass
-            try:
                 self.project.save(force=True)
             except Exception as exc:
                 if not messagebox.askyesno(
@@ -4174,6 +4272,14 @@ Python {".".join(str(v) for v in __import__("sys").version_info[:3])}
                     backup.create_backup(self.project, reason="close")
                 except Exception:
                     pass
+
+        # Preserve the user's actual preferred state, including first-run welcome.
+        try:
+            from .dpi import current_window_state
+            settings.update({"window_geometry": self.geometry(),
+                             "window_state": current_window_state(self)})
+        except tk.TclError:
+            pass
 
         # Record where we were. Mark the exit clean ONLY if there is genuinely
         # nothing unsaved: marking it clean is what suppresses the offer to
@@ -4217,37 +4323,9 @@ def set_app_identity() -> None:
 
 
 def enable_dpi_awareness() -> None:
-    """
-    Tell Windows we will handle display scaling ourselves.
-
-    Without this, a Tk window on a 150% display is drawn at 100% and then
-    bitmap-stretched by Windows: everything is soft and slightly blurred. With
-    it, Windows hands us real pixels and Tk draws crisply - but then nothing
-    scales unless we also tell Tk what the scaling factor is, which is what
-    _apply_scaling below does. The two must happen together or text comes out
-    tiny on a high-DPI screen.
-
-    Must run before the first Tk window exists, and is a no-op off Windows.
-    """
-    try:
-        import ctypes
-
-        try:
-            # Per-monitor v2 where available: correct when a window is dragged
-            # between screens of different scaling.
-            ctypes.windll.user32.SetProcessDpiAwarenessContext(-4)
-            return
-        except Exception:
-            pass
-        try:
-            ctypes.windll.shcore.SetProcessDpiAwareness(1)   # system aware
-            return
-        except Exception:
-            pass
-        ctypes.windll.user32.SetProcessDPIAware()
-    except Exception:
-        # Any failure here costs sharpness, never correctness.
-        pass
+    """Set source-launcher awareness before the first Tk window exists."""
+    from .dpi import enable_windows_dpi
+    enable_windows_dpi()
 
 
 def _apply_scaling(root: tk.Tk) -> float:
@@ -4256,17 +4334,13 @@ def _apply_scaling(root: tk.Tk) -> float:
 
     Returns the factor, where 1.0 is a normal 96 DPI screen and 2.0 is 200%.
     """
-    try:
-        dpi = float(root.winfo_fpixels("1i"))
-    except Exception:
-        return 1.0
-    if dpi <= 0:
-        return 1.0
+    from .dpi import initial_window_dpi
+    dpi = initial_window_dpi(root)
     scale = dpi / 96.0
-    if abs(scale - 1.0) < 0.05:
-        return 1.0
     try:
         root.tk.call("tk", "scaling", dpi / 72.0)
+        if abs(scale - 1.0) < 0.05:
+            return 1.0
         from tkinter import font as tkfont
 
         for name in ("TkDefaultFont", "TkTextFont", "TkMenuFont",

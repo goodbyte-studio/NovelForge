@@ -1,34 +1,44 @@
 <div class="page-hero">
   <div class="wrap">
     <div class="crumbs"><a href="{{root}}">Home</a><span>/</span>Download</div>
-    <span class="kicker">Version {{version}} · Windows x64</span>
-    <h1>Download NovelForge, free for Windows 10 and 11</h1>
-    <p class="lead">Portable, open-source novel writing software. No account, subscription, or separate Python installation for the Windows build.</p>
+    <span class="kicker">Version {{version}} · Desktop</span>
+    <h1>Download NovelForge for Windows, macOS and Linux</h1>
+    <p class="lead">Portable, open-source novel writing software. No account, no subscription, and no separate Python installation for the packaged desktop builds. Select the release built for your system.</p>
     <div class="btn-row">
       <a class="btn btn-primary" href="{{repo}}/releases/download/v{{version}}/NovelForge-{{version}}-Windows-x64.exe" rel="noopener">Download Windows EXE ↓</a>
       <a class="btn" href="{{repo}}/releases/download/v{{version}}/NovelForge-{{version}}-Windows-x64.zip" rel="noopener">Portable ZIP</a>
       <a class="btn btn-ghost" href="{{repo}}/releases/tag/v{{version}}" rel="noopener">Release notes</a>
     </div>
-    <p class="fine"><a href="{{repo}}/releases/download/v{{version}}/SHA256SUMS.txt" rel="noopener">SHA-256 checksums</a> · MIT licence · 64-bit Windows 10/11</p>
+    <p class="fine"><a href="{{repo}}/releases/download/v{{version}}/SHA256SUMS.txt" rel="noopener">SHA-256 checksums</a> · MIT licence · Review platform notes below</p>
   </div>
 </div>
+<section class="alt-bg"><div class="wrap">
+  <div class="section-head"><span class="kicker">Choose your platform</span><h2>Desktop builds for your system</h2></div>
+  <div class="cards">
+    <div class="card"><h3>Windows x64</h3><p>64-bit Windows 10 and 11. Portable, unsigned, with no installer.</p><div class="btn-row"><a class="btn btn-primary" href="{{repo}}/releases/download/v{{version}}/NovelForge-{{version}}-Windows-x64.exe" rel="noopener">Windows EXE</a><a class="btn" href="{{repo}}/releases/download/v{{version}}/NovelForge-{{version}}-Windows-x64.zip" rel="noopener">ZIP</a></div></div>
+    <div class="card"><h3>macOS 15</h3><p>Choose Apple Silicon or Intel. These .app bundles are not Apple Developer-signed or notarized; macOS may block them. Do not disable security protections.</p><div class="btn-row"><a class="btn" href="{{repo}}/releases/download/v{{version}}/NovelForge-{{version}}-macOS15-arm64.zip" rel="noopener">Apple Silicon</a><a class="btn" href="{{repo}}/releases/download/v{{version}}/NovelForge-{{version}}-macOS15-x64.zip" rel="noopener">Intel Mac</a></div></div>
+    <div class="card"><h3>Linux x64</h3><p>Built against Ubuntu 22.04 x86_64. A working graphical desktop is required. Older distributions and other architectures are unverified.</p><div class="btn-row"><a class="btn" href="{{repo}}/releases/download/v{{version}}/NovelForge-{{version}}-Linux-x64-Ubuntu22.04.tar.gz" rel="noopener">Linux archive</a></div></div>
+  </div>
+  <p class="compat-note">Native packages contain Python and the required libraries. The exact tested targets are listed above; compatibility outside them is not guaranteed.</p>
+</div></section>
 <section>
   <div class="wrap">
     <div class="section-head"><span class="kicker">Getting started</span><h2>From download to your first sentence</h2></div>
     <div class="install-steps">
-      <div class="step"><span class="num">1</span><h3>Download</h3><p>Choose the EXE or the ZIP containing the executable and accompanying files.</p></div>
-      <div class="step"><span class="num">2</span><h3>Open</h3><p>Keep NovelForge in its own writable folder, such as Documents. Extract the ZIP before opening the EXE.</p></div>
+      <div class="step"><span class="num">1</span><h3>Download</h3><p>Choose the correct platform and CPU architecture above.</p></div>
+      <div class="step"><span class="num">2</span><h3>Open</h3><p>Windows: open the EXE from a writable folder. macOS: extract with Archive Utility and open the .app if accepted by the system. Linux: extract the archive and run NovelForge/NovelForge.</p></div>
       <div class="step"><span class="num">3</span><h3>Write</h3><p>Choose Start a new novel or Open an existing novel. Your scenes are real Microsoft Word documents.</p></div>
     </div>
   </div>
 </section>
 <section class="alt-bg"><div class="wrap"><div class="prose">
-  <h2>What you need</h2><ul><li>64-bit Windows 10 or 11. macOS and Linux builds are not available.</li><li>No graphics card or separate Python installation for the Windows executable. Internet access is only required to download it.</li><li>A writable local folder for the application and your projects.</li></ul>
-  <h2>Where your work lives</h2><p>Keep the portable application and its data folder together. Novels are ordinary project folders with real .docx scenes and reference sheets, maps and project metadata. Back up your projects before moving or replacing the application. The built-in verified backup (<kbd>Ctrl</kbd>+<kbd>B</kbd>) is also available.</p>
+  <h2>What you need</h2><ul><li>64-bit Windows 10/11, macOS 15 for Apple Silicon or Intel, or Linux x64 built against Ubuntu 22.04.</li><li>No graphics card or separate Python installation for the native packages. Internet access is needed to download it or explicitly check for updates.</li><li>A writable local folder for the application and your projects.</li></ul>
+  <h2>Where your work lives</h2><p>Windows portable builds keep projects and settings beside the executable. macOS stores them in <code>~/Library/Application Support/NovelForge/</code>. Linux uses <code>$XDG_DATA_HOME/NovelForge/</code>, or <code>~/.local/share/NovelForge/</code> when XDG_DATA_HOME is unset. Novels are ordinary project folders with real .docx scenes and reference sheets, maps and project metadata. Back up your projects before moving or replacing the application. The built-in verified backup (<kbd>Ctrl</kbd>+<kbd>B</kbd>) is also available.</p>
   <h2>Upgrading safely</h2><p>Back up the entire old project folder first. Keep the previous version separately while opening and checking a copy of your project in the new version. Do not delete the old folder until you have verified your manuscripts and backup.</p>
-  <h2>Checking the download</h2><p>The portable application is unsigned, so Windows may show a SmartScreen or trust warning. Download only from the official GitHub release and compare the SHA-256 hash with <a href="{{repo}}/releases/download/v{{version}}/SHA256SUMS.txt" rel="noopener">the published checksums</a>. In PowerShell, run:</p><pre><code>Get-FileHash .\NovelForge-{{version}}-Windows-x64.exe -Algorithm SHA256</code></pre><p>A matching hash verifies file integrity, not publisher identity. If you are unsure about the warning or the hash differs, do not run the file.</p>
-  <h2>Prefer the source code?</h2><p>Get the <a href="{{repo}}/releases/tag/v{{version}}" rel="noopener">release source ZIP</a>, extract it, install Python 3.13 or newer from <a href="https://www.python.org/downloads/" rel="noopener">python.org</a>, and double-click <code>Write.bat</code>. The script installs python-docx and Pillow on first run. The source remains available under the MIT licence.</p>
-  <h2>Troubleshooting</h2><p>If the program cannot start or save, check that you extracted the ZIP and placed the executable in a folder you can write to. Report errors at <a href="{{repo}}/issues" rel="noopener">GitHub Issues</a>; do not attach private manuscript files or credentials.</p>
+  <h2>Check for updates in NovelForge</h2><p>Choose <strong>Help → Check for Updates</strong> to look up the latest stable release. There is no background update check. For the portable Windows executable, NovelForge asks before downloading and verifies the published SHA-256 checksum, then asks separately before replacing the executable and restarting. Save failures cancel the update, and the previous executable is retained for recovery. Source and non-Windows installations open the official release page only when you agree.</p>
+  <h2>Checking the download</h2><p>The Windows executable is unsigned, so Windows may show a SmartScreen warning. Mac application bundles are not notarized and may be blocked by macOS. Do not disable operating-system protections. Download only from the official GitHub release and compare the SHA-256 hash with <a href="{{repo}}/releases/download/v{{version}}/SHA256SUMS.txt" rel="noopener">the published checksums</a>. In PowerShell, run:</p><pre><code>Get-FileHash .\NovelForge-{{version}}-Windows-x64.exe -Algorithm SHA256</code></pre><p>On Mac use <code>shasum -a 256 &lt;archive&gt;</code>; on Linux use <code>sha256sum &lt;archive&gt;</code>. A matching hash verifies file integrity, not publisher identity. If you are unsure about the warning or the hash differs, do not run the file.</p>
+  <h2>Prefer the source code?</h2><p>Get the <a href="{{repo}}/releases/tag/v{{version}}" rel="noopener">release source ZIP</a>, extract it, install Python 3.13 or newer from <a href="https://www.python.org/downloads/" rel="noopener">python.org</a>, and double-click <code>Write.bat</code> on Windows. On Mac/Linux use a working Tkinter installation, install requirements with <code>python -m pip install -r requirements.txt</code>, then run <code>python -m novelforge</code>. The source remains available under the MIT licence.</p>
+  <h2>Troubleshooting</h2><p>If the program cannot start or save, check that you extracted the archive, selected the correct CPU architecture, and use a writable folder. Mac users should not bypass system security warnings. Report errors at <a href="{{repo}}/issues" rel="noopener">GitHub Issues</a>; do not attach private manuscript files or credentials.</p>
   <h2>Uninstalling</h2><p>There is no installer to remove. Back up and move your project and settings files before deleting the portable folder.</p>
 </div></div></section>
 <section class="big-cta"><div class="wrap"><h2>Your book. Your files.</h2><p>Free, offline, and built for writing.</p><div class="btn-row btn-row-center"><a class="btn btn-primary" href="{{repo}}/releases/download/v{{version}}/NovelForge-{{version}}-Windows-x64.exe" rel="noopener">Download Windows EXE ↓</a><a class="btn" href="{{root}}faq/">Read the FAQ</a></div></div></section>

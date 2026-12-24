@@ -1,8 +1,8 @@
 # NovelForge: full site text
 
-> NovelForge is a free, open-source novel-writing studio for Windows. Every scene, character sheet and map it creates is a real Microsoft Word (.docx) file in a folder on your own disk. It has a binder and corkboard, nine outline frameworks, a timeline, a story graph that checks continuity, a procedural fantasy map maker and offline prose diagnostics. There is no account, no cloud, no subscription, no telemetry and no generative AI.
+> NovelForge is a free, open-source novel-writing studio for Windows, macOS and Linux. Every scene, character sheet and map it creates is a real Microsoft Word (.docx) file in a folder on your own disk. It has a binder and corkboard, nine outline frameworks, a timeline, a story graph that checks continuity, a procedural fantasy map maker and offline prose diagnostics. There is no account, no cloud, no subscription, no telemetry and no generative AI.
 
-This file is the readable text of every page on https://goodbyte-studio.github.io/NovelForge/, generated from the site itself (version 2.3.0, 2026-12-25).
+This file is the readable text of every page on https://goodbyte-studio.github.io/NovelForge/, generated from the site itself (version 2.3.1, 2026-12-25).
 
 
 ---
@@ -16,15 +16,15 @@ No account, ever
 
 # Write your novel. Own every word.
 
-Free novel writing software for Windows. Every scene,
+Free novel writing software for Windows, macOS and Linux. Every scene,
 character sheet and map is a real Microsoft Word document in a folder on your own
 disk: no subscription, no cloud, no account. Nine outline frameworks, a story graph
 that reads your actual prose, and a fantasy map maker that builds a whole world in one click.
 
-[⬇ Download for Windows](https://goodbyte-studio.github.io/NovelForge/download/)
+[⬇ Download NovelForge](https://goodbyte-studio.github.io/NovelForge/download/)
 [See every feature](https://goodbyte-studio.github.io/NovelForge/features/)
 
-Windows 10/11 · 64-bit · Portable · No telemetry · Works offline after download.
+Windows x64 · macOS 15 · Ubuntu 22.04 x64 · No telemetry · Offline writing.
 
 The Ashfall Crown — NovelForge
 
@@ -40,7 +40,7 @@ $0now and always
 
 100%of your work on your own disk
 
-What is NovelForge? It is free, open-source novel writing software for Windows.
+What is NovelForge? It is free, open-source novel writing software for Windows, macOS and Linux.
 It gives you a binder of chapters and scenes, a corkboard, nine outline frameworks, a timeline,
 reference sheets for characters and places, a story graph that checks continuity, a procedural
 fantasy map maker and offline prose diagnostics. Unlike most writing apps it stores your book as
@@ -185,7 +185,7 @@ Scrivener and Atticus are excellent, mature tools; this is not a claim to beat t
 
 | Open source | Yes (MIT) | No | No | No |
 
-| Runs on | Windows | Windows, Mac, iOS | Desktop and web | Windows, Mac, Linux, mobile |
+| Runs on | Windows, macOS, Linux | Windows, Mac, iOS | Desktop and web | Windows, Mac, Linux, mobile |
 
 Prices and features are as we understand them in September 2026; please check each vendor. [Read the full, honest comparison, including when to pick something else →](https://goodbyte-studio.github.io/NovelForge/compare/)
 
@@ -193,19 +193,19 @@ Getting started
 
 ## Download, open, write
 
-NovelForge runs on 64-bit Windows 10 and 11. The portable build includes its own runtime, so no Python installation is needed.
+NovelForge has desktop packages for Windows x64, macOS 15 and Ubuntu 22.04 x64. The packages include their own runtime, so no separate Python installation is needed.
 
 1
 
 ### Download
 
-Choose the Windows EXE or portable ZIP on the download page.
+Choose the build for your operating system and CPU architecture on the download page.
 
 2
 
 ### Open the app
 
-Place it in a writable folder, such as Documents, and open the executable. Extract the ZIP first if you choose it.
+Extract an archive before opening it, and follow the platform-specific installation and security notes.
 
 3
 
@@ -216,7 +216,7 @@ Create or open a novel. Your manuscript stays on your computer.
 [⬇ Full download instructions](https://goodbyte-studio.github.io/NovelForge/download/)
 [Latest release on GitHub](https://github.com/goodbyte-studio/NovelForge/releases/latest)
 
-Windows 10 and 11 only for now. The engine is plain Python, but the interface has only ever been tested on Windows. macOS and Linux are a possibility, not a promise.
+See the [download page](https://goodbyte-studio.github.io/NovelForge/download/) for exact supported targets, checksum links and Mac signing limitations.
 
 Questions
 
@@ -228,11 +228,11 @@ Yes. It is free and open source under the MIT licence. There is no trial period,
 
 Does NovelForge work offline?
 
-Completely. It never connects to the internet: no telemetry, no update check, no cloud. The portable Windows build needs a connection only to download. The optional source-code version needs Python and its libraries.
+Yes. Writing and manuscript storage work offline, with no telemetry or cloud account. Internet access is needed for downloading the app and the optional manual Help → Check for Updates action. The source-code version needs Python and its libraries.
 
 Where are my files stored?
 
-In a normal folder on your own computer, Projects\Your Novel\. Every scene is its own Word (.docx) file. A small project.json remembers only ordering, links and word counts, never your prose.
+In a normal folder on your own computer. Windows portable keeps projects beside the executable; Mac and Linux use platform data folders. Every scene is its own Word (.docx) file. A small project.json remembers only ordering, links and word counts, never your prose.
 
 Does it use AI?
 
@@ -240,7 +240,7 @@ No. There is no generative AI in NovelForge and nothing reads your manuscript ex
 
 Does it work on Mac or Linux?
 
-Not yet. The engine is plain Python, but the interface has only been built and tested on Windows 10 and 11. If Mac or Linux support would get you using it, please [say so on GitHub](https://github.com/goodbyte-studio/NovelForge/issues).
+Yes, with specific packages for macOS 15 (Apple Silicon and Intel) and Linux x64 built against Ubuntu 22.04. Mac builds are not notarized, and other platform versions are unverified. [Check compatibility before downloading.](https://goodbyte-studio.github.io/NovelForge/download/)
 
 Can I bring in a manuscript I have already written?
 
@@ -254,7 +254,7 @@ It was built for it. Reference sheets for characters, places, items and factions
 
 ## Start your next chapter in files you own.
 
-Free for Windows 10 and 11. No account, no cloud, no catch.
+Free for Windows, macOS and Linux. No account, no cloud, no catch.
 
 [⬇ Download NovelForge](https://goodbyte-studio.github.io/NovelForge/download/)
 [View the source](https://github.com/goodbyte-studio/NovelForge)
@@ -421,7 +421,7 @@ Dashboard — The Ashfall Crown
 
 ## Fast, and driven by the keyboard
 
-NovelForge opens in about a second, never asks you to sign in, and never does work on a timer behind your back. Press Ctrl+Shift+P to open the command palette, type what you want (“story graph”, “backup”, “theme”) and press Enter. It searches every command in every menu, so it can never fall out of date. Choose the clean monochrome workspace or retain your preferred warm, light, dark or Premium theme. Show or hide the binder and scene inspector to make room for your manuscript. The layout adapts to smaller displays.
+NovelForge opens in about a second, never asks you to sign in, and never does work on a timer behind your back. Press Ctrl+Shift+P to open the command palette, type what you want (“story graph”, “backup”, “theme”) and press Enter. It searches every command in every menu. File groups recovery, Manuscript groups drafts and exports, Tools brings revision together, and Planning contains story structure, relationships and worldbuilding. Choose the clean monochrome workspace or retain your preferred warm, light, dark or Premium theme. Show or hide the binder and scene inspector to make room for your manuscript. The layout adapts to smaller displays.
 
 Command palette
 
@@ -441,7 +441,7 @@ Compact workspace: the editor remains the centre of the layout.
 
 ## Try it. It costs nothing.
 
-Free for Windows 10 and 11. Your novel stays in Word files you own.
+Free for Windows, macOS and Linux. Your novel stays in Word files you own.
 
 [⬇ Download NovelForge](https://goodbyte-studio.github.io/NovelForge/download/)
 [Read the FAQ](https://goodbyte-studio.github.io/NovelForge/faq/)
@@ -544,7 +544,7 @@ Honest limits. Only world-style maps are generated for you. City, building, dung
 
 ## Build your world in one click.
 
-The map maker is part of NovelForge, which is free for Windows 10 and 11.
+The map maker is part of NovelForge, which is free for Windows, macOS and Linux.
 
 [⬇ Download NovelForge](https://goodbyte-studio.github.io/NovelForge/download/)
 [Read the FAQ](https://goodbyte-studio.github.io/NovelForge/faq/)
@@ -566,7 +566,7 @@ Scrivener, Atticus and Word are excellent, mature tools, and Obsidian is a super
 
 | Open source | Yes (MIT) | No | No | No | No |
 
-| Platforms | Windows 10/11 | Windows, Mac, iOS | Desktop and web | Desktop and mobile | Desktop, web, mobile |
+| Platforms | Windows x64, macOS 15, Linux x64 | Windows, Mac, iOS | Desktop and web | Desktop and mobile | Desktop, web, mobile |
 
 | Account needed | Never | No | Yes (a login) | No (for the app) | Usually (a Microsoft account) |
 
@@ -602,13 +602,13 @@ Prices and features are as we understand them in September 2026. Vendors change 
 
 - You write fiction with a world in it: many characters and places, invented calendars, a map to draw, and continuity to keep straight across a long manuscript.
 
-- You like a tool that is quick and keyboard-driven, and you use Windows.
+- You like a tool that is quick and keyboard-driven, and you use a supported desktop operating system.
 
 - You would like a tool whose source you can read and change.
 
 ## When to pick something else
 
-- You are on a Mac, Linux or a phone. NovelForge is Windows-only for now. Scrivener (Mac and iOS) or Obsidian (everywhere) will serve you better today.
+- You need a mobile app or a signed and notarized Mac release. NovelForge is desktop-only, and its current macOS builds are not notarized. Choose a tool that meets your platform and security requirements.
 
 - You need to typeset an ebook or a print interior. That is Atticus's specialty, and Scrivener's compile options go deep. NovelForge compiles a standard manuscript in Word; you would format it elsewhere.
 
@@ -650,17 +650,41 @@ It is free and there is no account to create. You can walk away with your files 
 <!-- Source: https://goodbyte-studio.github.io/NovelForge/download/ -->
 
 [Home](https://goodbyte-studio.github.io/NovelForge/)/Download
-Version 2.3.0 · Windows x64
+Version 2.3.1 · Desktop
 
-# Download NovelForge, free for Windows 10 and 11
+# Download NovelForge for Windows, macOS and Linux
 
-Portable, open-source novel writing software. No account, subscription, or separate Python installation for the Windows build.
+Portable, open-source novel writing software. No account, no subscription, and no separate Python installation for the packaged desktop builds. Select the release built for your system.
 
-[Download Windows EXE ↓](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.0/NovelForge-2.3.0-Windows-x64.exe)
-[Portable ZIP](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.0/NovelForge-2.3.0-Windows-x64.zip)
-[Release notes](https://github.com/goodbyte-studio/NovelForge/releases/tag/v2.3.0)
+[Download Windows EXE ↓](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.1/NovelForge-2.3.1-Windows-x64.exe)
+[Portable ZIP](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.1/NovelForge-2.3.1-Windows-x64.zip)
+[Release notes](https://github.com/goodbyte-studio/NovelForge/releases/tag/v2.3.1)
 
-[SHA-256 checksums](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.0/SHA256SUMS.txt) · MIT licence · 64-bit Windows 10/11
+[SHA-256 checksums](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.1/SHA256SUMS.txt) · MIT licence · Review platform notes below
+
+Choose your platform
+
+## Desktop builds for your system
+
+### Windows x64
+
+64-bit Windows 10 and 11. Portable, unsigned, with no installer.
+
+[Windows EXE](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.1/NovelForge-2.3.1-Windows-x64.exe)[ZIP](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.1/NovelForge-2.3.1-Windows-x64.zip)
+
+### macOS 15
+
+Choose Apple Silicon or Intel. These .app bundles are not Apple Developer-signed or notarized; macOS may block them. Do not disable security protections.
+
+[Apple Silicon](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.1/NovelForge-2.3.1-macOS15-arm64.zip)[Intel Mac](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.1/NovelForge-2.3.1-macOS15-x64.zip)
+
+### Linux x64
+
+Built against Ubuntu 22.04 x86_64. A working graphical desktop is required. Older distributions and other architectures are unverified.
+
+[Linux archive](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.1/NovelForge-2.3.1-Linux-x64-Ubuntu22.04.tar.gz)
+
+Native packages contain Python and the required libraries. The exact tested targets are listed above; compatibility outside them is not guaranteed.
 
 Getting started
 
@@ -670,13 +694,13 @@ Getting started
 
 ### Download
 
-Choose the EXE or the ZIP containing the executable and accompanying files.
+Choose the correct platform and CPU architecture above.
 
 2
 
 ### Open
 
-Keep NovelForge in its own writable folder, such as Documents. Extract the ZIP before opening the EXE.
+Windows: open the EXE from a writable folder. macOS: extract with Archive Utility and open the .app if accepted by the system. Linux: extract the archive and run NovelForge/NovelForge.
 
 3
 
@@ -686,32 +710,36 @@ Choose Start a new novel or Open an existing novel. Your scenes are real Microso
 
 ## What you need
 
-- 64-bit Windows 10 or 11. macOS and Linux builds are not available.
-- No graphics card or separate Python installation for the Windows executable. Internet access is only required to download it.
+- 64-bit Windows 10/11, macOS 15 for Apple Silicon or Intel, or Linux x64 built against Ubuntu 22.04.
+- No graphics card or separate Python installation for the native packages. Internet access is needed to download it or explicitly check for updates.
 - A writable local folder for the application and your projects.
 
 ## Where your work lives
 
-Keep the portable application and its data folder together. Novels are ordinary project folders with real .docx scenes and reference sheets, maps and project metadata. Back up your projects before moving or replacing the application. The built-in verified backup (Ctrl+B) is also available.
+Windows portable builds keep projects and settings beside the executable. macOS stores them in ~/Library/Application Support/NovelForge/. Linux uses $XDG_DATA_HOME/NovelForge/, or ~/.local/share/NovelForge/ when XDG_DATA_HOME is unset. Novels are ordinary project folders with real .docx scenes and reference sheets, maps and project metadata. Back up your projects before moving or replacing the application. The built-in verified backup (Ctrl+B) is also available.
 
 ## Upgrading safely
 
 Back up the entire old project folder first. Keep the previous version separately while opening and checking a copy of your project in the new version. Do not delete the old folder until you have verified your manuscripts and backup.
 
+## Check for updates in NovelForge
+
+Choose Help → Check for Updates to look up the latest stable release. There is no background update check. For the portable Windows executable, NovelForge asks before downloading and verifies the published SHA-256 checksum, then asks separately before replacing the executable and restarting. Save failures cancel the update, and the previous executable is retained for recovery. Source and non-Windows installations open the official release page only when you agree.
+
 ## Checking the download
 
-The portable application is unsigned, so Windows may show a SmartScreen or trust warning. Download only from the official GitHub release and compare the SHA-256 hash with [the published checksums](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.0/SHA256SUMS.txt). In PowerShell, run:
-Get-FileHash .\NovelForge-2.3.0-Windows-x64.exe -Algorithm SHA256
+The Windows executable is unsigned, so Windows may show a SmartScreen warning. Mac application bundles are not notarized and may be blocked by macOS. Do not disable operating-system protections. Download only from the official GitHub release and compare the SHA-256 hash with [the published checksums](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.1/SHA256SUMS.txt). In PowerShell, run:
+Get-FileHash .\NovelForge-2.3.1-Windows-x64.exe -Algorithm SHA256
 
-A matching hash verifies file integrity, not publisher identity. If you are unsure about the warning or the hash differs, do not run the file.
+On Mac use shasum -a 256 <archive>; on Linux use sha256sum <archive>. A matching hash verifies file integrity, not publisher identity. If you are unsure about the warning or the hash differs, do not run the file.
 
 ## Prefer the source code?
 
-Get the [release source ZIP](https://github.com/goodbyte-studio/NovelForge/releases/tag/v2.3.0), extract it, install Python 3.13 or newer from [python.org](https://www.python.org/downloads/), and double-click Write.bat. The script installs python-docx and Pillow on first run. The source remains available under the MIT licence.
+Get the [release source ZIP](https://github.com/goodbyte-studio/NovelForge/releases/tag/v2.3.1), extract it, install Python 3.13 or newer from [python.org](https://www.python.org/downloads/), and double-click Write.bat on Windows. On Mac/Linux use a working Tkinter installation, install requirements with python -m pip install -r requirements.txt, then run python -m novelforge. The source remains available under the MIT licence.
 
 ## Troubleshooting
 
-If the program cannot start or save, check that you extracted the ZIP and placed the executable in a folder you can write to. Report errors at [GitHub Issues](https://github.com/goodbyte-studio/NovelForge/issues); do not attach private manuscript files or credentials.
+If the program cannot start or save, check that you extracted the archive, selected the correct CPU architecture, and use a writable folder. Mac users should not bypass system security warnings. Report errors at [GitHub Issues](https://github.com/goodbyte-studio/NovelForge/issues); do not attach private manuscript files or credentials.
 
 ## Uninstalling
 
@@ -721,7 +749,7 @@ There is no installer to remove. Back up and move your project and settings file
 
 Free, offline, and built for writing.
 
-[Download Windows EXE ↓](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.0/NovelForge-2.3.0-Windows-x64.exe)[Read the FAQ](https://goodbyte-studio.github.io/NovelForge/faq/)
+[Download Windows EXE ↓](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.3.1/NovelForge-2.3.1-Windows-x64.exe)[Read the FAQ](https://goodbyte-studio.github.io/NovelForge/faq/)
 
 ---
 
@@ -736,7 +764,7 @@ Short, honest answers about price, privacy, files, platforms, importing your wor
 
 What is NovelForge?
 
-NovelForge is free, open-source novel writing software for Windows. It combines a binder of chapters and scenes, a corkboard, nine outline frameworks, a timeline, reference sheets for characters and places, a story graph that checks continuity, a procedural fantasy map maker and offline prose diagnostics. Every scene it creates is a real Microsoft Word (.docx) file in a folder on your own disk.
+NovelForge is free, open-source novel writing software for Windows, macOS and Linux. It combines a binder of chapters and scenes, a corkboard, nine outline frameworks, a timeline, reference sheets for characters and places, a story graph that checks continuity, a procedural fantasy map maker and offline prose diagnostics. Every scene it creates is a real Microsoft Word (.docx) file in a folder on your own disk.
 
 Is NovelForge really free?
 
@@ -748,11 +776,11 @@ That depends on what you value, so we would rather show than claim. If you want 
 
 Does NovelForge work offline?
 
-Completely. It never connects to the internet while you write: no telemetry, no update check, no cloud. The portable Windows build needs a connection only to download. The source version needs Python libraries installed once.
+Yes. Writing and manuscript storage work offline, with no telemetry or cloud account. Internet access is needed for downloading the app and the optional manual Help → Check for Updates action. The source version needs Python libraries installed once.
 
 Where are my files stored?
 
-In a normal folder on your computer, Projects\Your Novel\, beside the portable executable or source launcher. Every scene, character sheet and location sheet is its own Word (.docx) file. A small project.json remembers ordering, links and word counts, and never holds your prose. You can open the folder in Explorer at any time (File → Open Project Folder).
+In a normal project folder on your computer. Windows portable stores projects beside the executable; macOS and Linux use their app-data directories, described on the [download page](https://goodbyte-studio.github.io/NovelForge/download/). Every scene, character sheet and location sheet is its own Word (.docx) file. A small project.json remembers ordering, links and word counts, and never holds your prose. You can open the folder in your system file manager at any time (File → Open Project Folder).
 
 What happens to my novel if NovelForge disappears?
 
@@ -760,19 +788,19 @@ Nothing. Your scenes are ordinary Word documents, readable in Word, LibreOffice 
 
 Does it use AI?
 
-No. There is no generative AI in NovelForge, nothing is sent to any service, and nothing reads your manuscript except the program on your own machine. The prose diagnostics are ordinary offline rules that point at possible problems (adverbs, filter words, passive voice, sentence rhythm, word echoes). They never rewrite your text.
+No. There is no generative AI in NovelForge, your manuscript is not sent to any service, and nothing reads your manuscript except the program on your own machine. The prose diagnostics are ordinary offline rules that point at possible problems (adverbs, filter words, passive voice, sentence rhythm, word echoes). They never rewrite your text.
 
 Is my writing private?
 
-Yes. NovelForge has no accounts, no cloud storage and no telemetry, and it makes no network connections while you work. Your manuscript exists only where you put it. The only local server in the code binds to your own machine and is used only by an unfinished experimental interface you never see.
+Yes. NovelForge has no accounts, no cloud storage and no telemetry, and your manuscript is not uploaded. Writing works offline; the optional manual update check contacts GitHub for release metadata. Your manuscript exists only where you put it. The only local server in the code binds to your own machine and is used only by an unfinished experimental interface you never see.
 
 Does it work on Mac or Linux?
 
-Not yet. The engine is plain Python, but the interface has only been built and tested on Windows 10 and 11. Support elsewhere is possible but not promised. If it would get you using NovelForge, please [say so on GitHub](https://github.com/goodbyte-studio/NovelForge/issues). Because the files are Word documents, you can always take your book to another tool.
+Yes, with packages for macOS 15 (Apple Silicon and Intel) and Linux x64 built against Ubuntu 22.04. The Mac applications are unsigned and not notarized; macOS may block them. Other versions and architectures are not verified. See the [download page](https://goodbyte-studio.github.io/NovelForge/download/) for details.
 
 Do I need to know how to code or use a terminal?
 
-No. Download the portable Windows EXE or unzip the portable ZIP, then open the executable. No Python installation is needed for these builds. The [download page](https://goodbyte-studio.github.io/NovelForge/download/) covers the common problems.
+No. Choose your packaged Windows, Mac or Linux build, then extract if needed and open it following the platform instructions. No separate Python installation is needed. The [download page](https://goodbyte-studio.github.io/NovelForge/download/) covers the common problems.
 
 Can I import a manuscript I have already written?
 
@@ -810,7 +838,7 @@ Not answered here? [Ask on GitHub](https://github.com/goodbyte-studio/NovelForge
 
 ## Ready to try it?
 
-Free for Windows 10 and 11. Your novel stays in Word files you own.
+Free for Windows, macOS and Linux. Your novel stays in Word files you own.
 
 [⬇ Download NovelForge](https://goodbyte-studio.github.io/NovelForge/download/)
 [See the features](https://goodbyte-studio.github.io/NovelForge/features/)
@@ -825,6 +853,18 @@ Changelog
 # What is new in NovelForge
 
 Every release, newest first. Your novels and Word documents are never changed by an upgrade; releases change the program, not your files. The full history, with downloads, is on [GitHub Releases](https://github.com/goodbyte-studio/NovelForge/releases).
+
+## Version 2.3.1
+
+Released 2026-12-25
+
+Refined menus, clearer working areas and updated application branding.
+
+- File, Edit, Manuscript, Tools, Planning, View and Help are organized by what the writer needs to do.
+- Deleted documents are grouped with recovery commands, and draft versions with manuscript actions. Existing commands and shortcuts are preserved.
+- About NovelForge credits Goodbyte Studios.
+- Desktop packages for macOS 15 (Apple Silicon and Intel) and Ubuntu 22.04 x64, in addition to Windows x64. Mac bundles are not notarized.
+- Manual Check for Updates: inspect the latest official release, confirm downloads and installation, and verify the Windows portable update checksum before replacing the executable. Other builds use the release page.
 
 ## Version 2.3.0
 
@@ -937,7 +977,7 @@ abhyankarom10@ybl
 
 - Report what feels wrong. “It felt glitchy when I did this” is a complete bug report. [Open an issue](https://github.com/goodbyte-studio/NovelForge/issues).
 
-- Ask for what you need. If Mac or Linux support, a new outline framework or a new map style would change how you write, say so.
+- Ask for what you need. If more platform support, a new outline framework or a new map style would change how you write, say so.
 
 - Contribute. Code, tests, documentation and name lists are all welcome; see [CONTRIBUTING.md](https://github.com/goodbyte-studio/NovelForge/blob/main/CONTRIBUTING.md).
 

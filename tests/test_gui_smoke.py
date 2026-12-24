@@ -69,7 +69,7 @@ class MainWindow(unittest.TestCase):
         self.assertEqual(self.app.cget("menu"), "")            # no native bar
         labels = [b.cget("text") for b in self.app.menu_strip.winfo_children()]
         self.assertEqual(labels, ["File", "Add", "Edit", "Manuscript", "Tools",
-                                  "Plan", "View", "Help"])
+                                  "Planning", "View", "Help"])
 
     def test_the_theme_menu_offers_every_theme(self):
         entries = [self.app.theme_menu.entrycget(i, "label")

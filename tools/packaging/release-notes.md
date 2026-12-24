@@ -1,16 +1,15 @@
-## NovelForge 2.3.0
+## NovelForge 2.3.1
 
-A calmer monochrome workspace and responsive Binder/Inspector views give the actual manuscript more room, especially on laptops. New novels open directly into their first scene. The app protects external Word edits, keeps dirty text when a save fails, and preserves displaced versions when restoring snapshots or recovering a session.
+A refined monochrome NovelForge book-and-N mark, reorganized menus, Goodbyte Studios credit, sharper DPI-aware Windows rendering, native first-run maximization and an optional manually confirmed Windows executable updater. Existing manuscript data, themes and preferences are preserved. No account or mandatory network access is required.
 
-### Windows executable
-- **NovelForge-2.3.0-Windows-x64.exe** — standalone portable native desktop program; put it in a writable folder and double-click. No Python installation is required.
-- **NovelForge-2.3.0-Windows-x64.zip** — the same executable with portable instructions and license.
-- **SHA256SUMS.txt** — SHA-256 hashes of the exact tested binaries.
-- Source ZIP remains available for Python-based installs.
+### Native desktop downloads
+- **Windows x64 EXE** — portable, unsigned, no Python required. The ZIP contains the same executable and portable instructions.
+- **macOS 15 Apple Silicon and Intel** — separate native GUI bundles with runtime included; not notarized. Use the build matching your processor.
+- **Ubuntu 22.04 x64 Linux** — bundled native application archive.
+- **SHA256SUMS.txt** — checksums of all five exact tested assets.
+- Source code remains available separately.
 
-The Windows build runs the full native test suite, launches the packaged EXE against isolated synthetic novels, verifies actual Word document preservation and backup, and publishes the same validated artifact. The executable is unsigned; Windows may show an unfamiliar-publisher warning. Check the release checksum before opening.
+The packages are built on their named native platforms and are smoke-tested with synthetic Word manuscripts. The Windows updater checks the official stable release and validates its checksum, requires confirmation, and refuses installation when manuscript changes cannot be saved. The current release adds updater support; a real future official update will be verified separately.
 
 ### Upgrading
-Close the app and back up your novel folders. Existing source and portable installations keep their own Projects directory, settings and recovery journal. For a portable upgrade, replace only the EXE in the existing writable folder; keep your manuscripts and settings. Do not copy the executable into a protected folder or move projects without their accompanying manifest.
-
-No cloud account, no AI, no telemetry. All writing stays in local Word documents.
+Back up and close your existing project. On Windows, keep the EXE in a permanent writable folder and preserve Projects and settings beside it. For Mac/Linux, project data is in the user's writable application data folder; see the bundled instructions. All changes are local except an explicitly initiated update check. No cloud account, AI or telemetry.

@@ -564,7 +564,7 @@ README, repo-relative paths) and `site/assets/donate/` (Pages only ever sees
 just create the Release. The full CSS palette is in `site/style.css` custom
 properties - copy those hex values rather than re-deriving them.
 
-**The brand**: `brand/originals/*.jpg` are the writer's own logo files;
+**The brand**: `brand/originals/folded-book-mark.png` is the active original generated monochrome mark; earlier JPEG artwork is preserved as historical source material.
 `python tools/brand.py` derives `brand/icon.png`, `icon.ico`, `banner.jpg` and every
 `site/assets/brand/*` size, the favicon and the web manifest. The logo is used
 everywhere on purpose ("do not skip on logos and favicons"): window/taskbar icon

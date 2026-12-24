@@ -1,28 +1,19 @@
 """
-Rebuild every logo, icon and favicon from the three originals in brand/originals/.
+Rebuild the active NovelForge mark and application/site icon sizes.
 
     python tools/brand.py
 
-The originals are what the writer supplied: `icon.jpg` (the N-mark on a rounded
-navy tile), `logo.jpg` (the stacked emblem + wordmark) and `banner.jpg` (the wide
-hero with the feature strip). They are JPEGs, so the icon arrives with a solid
-black background instead of transparent corners - this cuts the rounded tile
-out and produces everything else from it:
-
-    brand/icon.png, brand/icon.ico          the application icon (window, taskbar,
-                                            desktop shortcut)
-    brand/banner.jpg                        README header
-    site/favicon.ico + site/assets/brand/   favicons, touch icons, web manifest
-                                            icons, the social-share image, the
-                                            logo and banner for the pages
-
-Nothing here is redrawn or "improved": pixels come from the originals, resized.
+The active source is the original generated black-and-white folded-book N
+in brand/originals/folded-book-mark.png. Keep the older JPEG logo and banner
+artwork for historical/promotional use. The new mark is not redrawn: its
+pixels are cropped and resampled for crisp application, favicon and PWA
+assets, while a white rounded icon tile works on light or dark surfaces.
 """
 
 import json
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 REPO = Path(__file__).resolve().parents[1]
 ORIGINALS = REPO / "brand" / "originals"
@@ -30,34 +21,25 @@ BRAND = REPO / "brand"
 SITE = REPO / "site"
 SITE_BRAND = SITE / "assets" / "brand"
 
-# Measured from icon.jpg (1254 x 1254, black corners): the outer edge of the bright
-# ring, and the corner radius (where the ring crosses the diagonal). The mask is cut
-# on the ring itself: just outside it the JPEG carries compression noise (a pure-blue
-# streak along the top edge) that shows as a fringe on a light or blue background.
-TILE = (59, 58, 1193, 1173)
-RADIUS = 300
-NAVY = (8, 31, 63)          # the tile's own colour, sampled from the interior
-SITE_NAVY = "#070d17"
+# Crop only the source's generous empty margin for a compact icon: the N
+# spans about 80% of a 936-pixel square. Retain the original mark unchanged.
+SOURCE_CROP = (159, 159, 1095, 1095)
+PAPER = (255, 255, 255)
+SITE_PAPER = "#ffffff"
 
 
 def cut_tile() -> Image.Image:
-    """The icon tile with transparent rounded corners, as a 1024 x 1024 RGBA."""
-    src = Image.open(ORIGINALS / "icon.jpg").convert("RGB")
-    width, height = src.size
-    scale = 4                                   # supersample the mask for clean edges
-    mask = Image.new("L", (width * scale, height * scale), 0)
-    left, top, right, bottom = TILE
-    ImageDraw.Draw(mask).rounded_rectangle(
-        (left * scale, top * scale, right * scale, bottom * scale),
-        radius=RADIUS * scale, fill=255)
-    mask = mask.resize((width, height), Image.LANCZOS)
-    rgba = src.convert("RGBA")
-    rgba.putalpha(mask)
-    tile = rgba.crop((left - 1, top - 1, right + 1, bottom + 1))
-    side = max(tile.size)
-    square = Image.new("RGBA", (side, side), (0, 0, 0, 0))
-    square.paste(tile, ((side - tile.width) // 2, (side - tile.height) // 2))
-    return square.resize((1024, 1024), Image.LANCZOS)
+    """The original black/white mark, framed as a 1024-square rounded tile."""
+    src = Image.open(ORIGINALS / "folded-book-mark.png").convert("RGB")
+    if src.size != (1254, 1254):
+        raise ValueError("Expected the original 1254-pixel square mark")
+    tile = src.crop(SOURCE_CROP).resize((1024, 1024), Image.Resampling.LANCZOS)
+    # Rounded tile corners are an icon format treatment, not a changed logo.
+    mask = Image.new("L", (4096, 4096), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, 4095, 4095), radius=768, fill=255)
+    tile = tile.convert("RGBA")
+    tile.putalpha(mask.resize(tile.size, Image.Resampling.LANCZOS))
+    return tile
 
 
 def small(image: Image.Image, size: int) -> Image.Image:
@@ -69,12 +51,57 @@ def small(image: Image.Image, size: int) -> Image.Image:
 
 
 def full_bleed(tile: Image.Image, size: int, padding: float = 0.0) -> Image.Image:
-    """Opaque square: the tile on its own navy. iOS and 'maskable' icons round it themselves."""
-    canvas = Image.new("RGB", (size, size), NAVY)
+    """Opaque square: black mark on white paper. iOS and 'maskable' icons round it themselves."""
+    canvas = Image.new("RGB", (size, size), PAPER)
     inner = int(size * (1 - 2 * padding))
     scaled = small(tile, inner)
     canvas.paste(scaled, ((size - inner) // 2, (size - inner) // 2), scaled)
     return canvas
+
+
+def save_ico(tile: Image.Image, path: Path, sizes: tuple[int, ...]) -> None:
+    """Embed real, individually resampled frames instead of stretching one."""
+    frames = [small(tile, size) for size in sizes]
+    frames[-1].save(path, sizes=[frame.size for frame in frames],
+                    append_images=frames[:-1])
+
+
+def marketing_banner(width: int, height: int) -> Image.Image:
+    """A restrained, monochrome horizontal brand lockup; no simulated UI."""
+    image = Image.new("RGB", (width, height), PAPER)
+    mark = Image.open(ORIGINALS / "folded-book-mark.png").convert("RGB")
+    crop = mark.crop(SOURCE_CROP)
+    side = round(height * 0.48)
+    crop = crop.resize((side, side), Image.Resampling.LANCZOS)
+    left = round(width * 0.11)
+    image.paste(crop, (left, (height - side) // 2))
+    draw = ImageDraw.Draw(image)
+
+    def font(px: int):
+        try:
+            return ImageFont.load_default(size=px)
+        except TypeError:  # Pillow 10.0 compatibility on older source installs
+            for name in ("DejaVuSans.ttf", "Arial.ttf", "SegoeUI.ttf"):
+                try:
+                    return ImageFont.truetype(name, px)
+                except OSError:
+                    continue
+            raise RuntimeError("Install a scalable sans-serif font to rebuild the banner")
+
+    x = left + side + round(width * 0.055)
+    title = "NovelForge"
+    title_font = font(round(width * 0.078))
+    subtitle_font = font(round(width * 0.024))
+    tagline_font = font(round(width * 0.017))
+    draw.text((x, round(height * 0.38)), title, font=title_font,
+              fill=(0, 0, 0), anchor="lm")
+    draw.text((x, round(height * 0.54)), "A local-first novel-writing studio",
+              font=subtitle_font, fill=(25, 25, 25), anchor="lm")
+    draw.line((x, round(height * 0.62), width - left, round(height * 0.62)),
+              fill=(194, 194, 194), width=max(1, round(width / 1200)))
+    draw.text((x, round(height * 0.68)), "Write, plan and build your story.",
+              font=tagline_font, fill=(65, 65, 65), anchor="lm")
+    return image
 
 
 def main() -> None:
@@ -84,36 +111,30 @@ def main() -> None:
 
     # -- the application icon ----------------------------------------------
     tile.save(BRAND / "icon.png", optimize=True)
-    sizes = [(s, s) for s in (16, 24, 32, 48, 64, 128, 256)]
-    tile.resize((256, 256), Image.LANCZOS).save(BRAND / "icon.ico", sizes=sizes)
+    save_ico(tile, BRAND / "icon.ico", (16, 24, 32, 48, 64, 128, 256))
 
-    # -- the wide banner (README header, hero) -------------------------------
-    banner = Image.open(ORIGINALS / "banner.jpg").convert("RGB")
-    banner.save(BRAND / "banner.jpg", quality=88, optimize=True, progressive=True)
-    banner.resize((1600, 800), Image.LANCZOS).save(
-        SITE_BRAND / "banner.jpg", quality=84, optimize=True, progressive=True)
+    # -- active monochrome marketing images ---------------------------------
+    # The original blue banner remains in brand/originals, but is not active.
+    banner = marketing_banner(1600, 800)
+    banner.save(BRAND / "banner.jpg", quality=94, optimize=True, progressive=True)
+    banner.save(SITE_BRAND / "banner.jpg", quality=92, optimize=True, progressive=True)
+    marketing_banner(1200, 630).save(
+        SITE_BRAND / "og-image.jpg", quality=92, optimize=True, progressive=True)
 
-    # -- social-share image: 1200 x 630 crop of the banner --------------------
-    crop_w = round(banner.height * 1200 / 630)          # keep the banner's full height
-    left = max(0, (banner.width - crop_w) // 2 - 20)    # a little more of the logo side
-    share = banner.crop((left, 0, left + crop_w, banner.height)).resize((1200, 630), Image.LANCZOS)
-    share.save(SITE_BRAND / "og-image.jpg", quality=88, optimize=True, progressive=True)
-
-    # -- the stacked logo -----------------------------------------------------
-    logo = Image.open(ORIGINALS / "logo.jpg").convert("RGB")
+    # -- square mark for web references --------------------------------------
+    logo = Image.open(ORIGINALS / "folded-book-mark.png").convert("RGB")
     logo.resize((720, 720), Image.LANCZOS).save(
         SITE_BRAND / "logo.jpg", quality=86, optimize=True, progressive=True)
 
     # -- favicons and touch icons ---------------------------------------------
-    tile.resize((256, 256), Image.LANCZOS).save(
-        SITE / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+    save_ico(tile, SITE / "favicon.ico", (16, 32, 48))
     for size in (16, 32, 48):
         small(tile, size).save(SITE_BRAND / f"favicon-{size}.png", optimize=True)
     for size in (96, 192, 512):
         small(tile, size).save(SITE_BRAND / f"icon-{size}.png", optimize=True)
     small(tile, 256).save(SITE_BRAND / "icon-256.png", optimize=True)
     full_bleed(tile, 180).save(SITE_BRAND / "apple-touch-icon.png", optimize=True)
-    full_bleed(tile, 512, padding=0.10).save(SITE_BRAND / "maskable-512.png", optimize=True)
+    full_bleed(tile, 512, padding=0.17).save(SITE_BRAND / "maskable-512.png", optimize=True)
 
     manifest = {
         "name": "NovelForge",
@@ -121,8 +142,8 @@ def main() -> None:
         "description": "A free, local-first novel-writing studio for Windows.",
         "start_url": "./",
         "display": "browser",
-        "theme_color": SITE_NAVY,
-        "background_color": SITE_NAVY,
+        "theme_color": SITE_PAPER,
+        "background_color": SITE_PAPER,
         "icons": [
             {"src": "assets/brand/icon-192.png", "sizes": "192x192", "type": "image/png"},
             {"src": "assets/brand/icon-512.png", "sizes": "512x512", "type": "image/png"},

@@ -46,8 +46,11 @@ class ScaledDisplay(unittest.TestCase):
         scale = cls.SCALE
 
         def simulated(root):
-            root.tk.call("tk", "scaling", scale * 96 / 72)      # what Windows reports
-            return cls._original(root)
+            from unittest.mock import patch
+            # Simulate the actual HWND metric as well as Tk's global scale.
+            root.tk.call("tk", "scaling", scale * 96 / 72)
+            with patch("novelforge.ui.dpi.initial_window_dpi", return_value=scale * 96):
+                return cls._original(root)
 
         app_module._apply_scaling = simulated
         try:

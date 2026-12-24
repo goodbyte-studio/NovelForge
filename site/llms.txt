@@ -1,12 +1,12 @@
 # NovelForge
 
-> NovelForge is a free, open-source novel-writing studio for Windows. Every scene, character sheet and map it creates is a real Microsoft Word (.docx) file in a folder on your own disk. It has a binder and corkboard, nine outline frameworks, a timeline, a story graph that checks continuity, a procedural fantasy map maker and offline prose diagnostics. There is no account, no cloud, no subscription, no telemetry and no generative AI.
+> NovelForge is a free, open-source novel-writing studio for Windows, macOS and Linux. Every scene, character sheet and map it creates is a real Microsoft Word (.docx) file in a folder on your own disk. It has a binder and corkboard, nine outline frameworks, a timeline, a story graph that checks continuity, a procedural fantasy map maker and offline prose diagnostics. There is no account, no cloud, no subscription, no telemetry and no generative AI.
 
 ## Key facts
 
 - Name: NovelForge; author: Om Abhyankar; licence: MIT; price: free forever.
-- Current version: 2.3.0 (released 2026-12-25).
-- Platform: 64-bit Windows 10 and 11. Portable EXE and ZIP include Python runtime. Source version requires Python 3.13 or newer. macOS and Linux are not supported yet.
+- Current version: 2.3.1 (released 2026-12-25).
+- Platforms: Windows 10/11 x64, macOS 15 arm64 and x64 (not notarized), Linux x64 built on Ubuntu 22.04. Packaged builds include Python runtime. Source version requires Python 3.13 or newer.
 - Storage: real .docx files, one per scene, in a project folder. A small project.json holds only ordering, links and word counts, never prose.
 - Works fully offline. No account, no telemetry, nothing is uploaded.
 - Planning: nine outline frameworks (Three-Act, Save the Cat, Snowflake, Seven-Point, Story Circle, Hero's Journey, Romancing the Beat, Mystery/Crime, Freytag).
@@ -19,7 +19,7 @@
 - [Features: outlining, corkboard, story graph, maps | NovelForge](https://goodbyte-studio.github.io/NovelForge/features/): Everything in NovelForge: a binder and corkboard, nine outline frameworks, a timeline, a story graph, a map maker, compile and diagnostics. All offline.
 - [Free Fantasy Map Maker for Authors | NovelForge](https://goodbyte-studio.github.io/NovelForge/map-maker/): Build a whole fantasy world in one click: coastlines, mountain ranges, rivers, forests, roads and named towns. Edit it by hand, export PNG, SVG or Word.
 - [NovelForge vs Scrivener, Atticus, Obsidian and Word](https://goodbyte-studio.github.io/NovelForge/compare/): An honest comparison of NovelForge with Scrivener, Atticus, Obsidian and Microsoft Word: price, file format, planning tools, and when you should pick something else.
-- [Download NovelForge: free for Windows 10 and 11](https://goodbyte-studio.github.io/NovelForge/download/): Download free NovelForge for Windows 10 and 11: portable 64-bit Windows EXE or ZIP. No account, no subscription, no Python installation required.
+- [Download NovelForge for Windows, macOS and Linux](https://goodbyte-studio.github.io/NovelForge/download/): Download free NovelForge for Windows x64, macOS 15 and Ubuntu 22.04 x64. Native packages include their runtime. No account or subscription.
 - [FAQ: is NovelForge free, offline, and private?](https://goodbyte-studio.github.io/NovelForge/faq/): Answers about NovelForge: price, offline use, where your files live, AI, Mac and Linux, importing from Word or Scrivener, backups, and maps.
 - [Changelog: what is new in NovelForge](https://goodbyte-studio.github.io/NovelForge/changelog/): Every NovelForge release, newest first: the modern interface, the rebuilt map maker, and the fixes found by testing every button.
 - [Support NovelForge: donate or contribute](https://goodbyte-studio.github.io/NovelForge/support/): NovelForge is free and always will be. If it helps your writing, you can donate by PayPal or UPI, report a bug, or contribute code.

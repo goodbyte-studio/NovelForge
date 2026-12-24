@@ -178,6 +178,9 @@ class Sandbox:
 
         self._patch(os, "startfile", launched("startfile"))
         self._patch(subprocess, "Popen", launched("Popen"))
+        # Menu walkthrough must never perform real network update checks.
+        from novelforge import updater
+        self._patch(updater, "check_latest", lambda: None)
 
     def toplevels(self):
         return [w for w in self.app.winfo_children() if isinstance(w, tk.Toplevel)]

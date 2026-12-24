@@ -81,7 +81,23 @@ class PackagedLaunch(unittest.TestCase):
                             break
                 self.assertTrue(hwnd, f"no actual packaged window for {title!r}; exit={proc.poll()}")
                 time.sleep(1)
-                ctypes.windll.user32.PostMessageW(hwnd, WM_CLOSE, 0, 0)
+                user32 = ctypes.windll.user32
+                user32.GetWindowDpiAwarenessContext.argtypes = [wintypes.HWND]
+                user32.GetWindowDpiAwarenessContext.restype = ctypes.c_void_p
+                user32.GetAwarenessFromDpiAwarenessContext.argtypes = [ctypes.c_void_p]
+                user32.GetAwarenessFromDpiAwarenessContext.restype = ctypes.c_int
+                user32.GetDpiForWindow.argtypes = [wintypes.HWND]
+                user32.GetDpiForWindow.restype = wintypes.UINT
+                user32.IsZoomed.argtypes = [wintypes.HWND]
+                user32.IsZoomed.restype = wintypes.BOOL
+                awareness = user32.GetAwarenessFromDpiAwarenessContext(
+                    user32.GetWindowDpiAwarenessContext(hwnd))
+                dpi = user32.GetDpiForWindow(hwnd)
+                self.assertEqual(awareness, 2, "frozen window is not per-monitor DPI aware")
+                self.assertGreaterEqual(dpi, 96)
+                self.assertTrue(user32.IsZoomed(hwnd), "initial window not maximized")
+                print(f"Packaged window DPI={dpi}; awareness={awareness}; maximized={bool(user32.IsZoomed(hwnd))}")
+                user32.PostMessageW(hwnd, WM_CLOSE, 0, 0)
                 self.assertEqual(proc.wait(timeout=45), 0)
             finally:
                 if proc.poll() is None:

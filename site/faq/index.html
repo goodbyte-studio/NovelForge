@@ -16,7 +16,7 @@
 <meta property="og:description" content="Answers about NovelForge: price, offline use, where your files live, AI, Mac and Linux, importing from Word or Scrivener, backups, and maps.">
 <meta property="og:url" content="https://goodbyte-studio.github.io/NovelForge/faq/">
 <meta property="og:image" content="https://goodbyte-studio.github.io/NovelForge/assets/brand/og-image.jpg">
-<meta property="og:image:alt" content="NovelForge, free novel writing software for Windows">
+<meta property="og:image:alt" content="NovelForge, free novel writing software for Windows, macOS and Linux">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="FAQ: is NovelForge free, offline, and private?">
@@ -79,7 +79,7 @@
      "name": "What is NovelForge?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "NovelForge is free, open-source novel writing software for Windows. It combines a binder of chapters and scenes, a corkboard, nine outline frameworks, a timeline, reference sheets for characters and places, a story graph that checks continuity, a procedural fantasy map maker and offline prose diagnostics. Every scene it creates is a real Microsoft Word (.docx) file in a folder on your own disk."
+      "text": "NovelForge is free, open-source novel writing software for Windows, macOS and Linux. It combines a binder of chapters and scenes, a corkboard, nine outline frameworks, a timeline, reference sheets for characters and places, a story graph that checks continuity, a procedural fantasy map maker and offline prose diagnostics. Every scene it creates is a real Microsoft Word (.docx) file in a folder on your own disk."
      }
     },
     {
@@ -103,7 +103,7 @@
      "name": "Does NovelForge work offline?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Completely. It never connects to the internet while you write: no telemetry, no update check, no cloud. The portable Windows build needs a connection only to download. The source version needs Python libraries installed once."
+      "text": "Yes. Writing and manuscript storage work offline, with no telemetry or cloud account. Internet access is needed for downloading the app and the optional manual Help → Check for Updates action. The source version needs Python libraries installed once."
      }
     },
     {
@@ -111,7 +111,7 @@
      "name": "Where are my files stored?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "In a normal folder on your computer, Projects\\Your Novel\\, beside the portable executable or source launcher. Every scene, character sheet and location sheet is its own Word (.docx) file. A small project.json remembers ordering, links and word counts, and never holds your prose. You can open the folder in Explorer at any time (File → Open Project Folder)."
+      "text": "In a normal project folder on your computer. Windows portable stores projects beside the executable; macOS and Linux use their app-data directories, described on the [download page](../download/). Every scene, character sheet and location sheet is its own Word (.docx) file. A small project.json remembers ordering, links and word counts, and never holds your prose. You can open the folder in your system file manager at any time (File → Open Project Folder)."
      }
     },
     {
@@ -127,7 +127,7 @@
      "name": "Does it use AI?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "No. There is no generative AI in NovelForge, nothing is sent to any service, and nothing reads your manuscript except the program on your own machine. The prose diagnostics are ordinary offline rules that point at possible problems (adverbs, filter words, passive voice, sentence rhythm, word echoes). They never rewrite your text."
+      "text": "No. There is no generative AI in NovelForge, your manuscript is not sent to any service, and nothing reads your manuscript except the program on your own machine. The prose diagnostics are ordinary offline rules that point at possible problems (adverbs, filter words, passive voice, sentence rhythm, word echoes). They never rewrite your text."
      }
     },
     {
@@ -135,7 +135,7 @@
      "name": "Is my writing private?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes. NovelForge has no accounts, no cloud storage and no telemetry, and it makes no network connections while you work. Your manuscript exists only where you put it. The only local server in the code binds to your own machine and is used only by an unfinished experimental interface you never see."
+      "text": "Yes. NovelForge has no accounts, no cloud storage and no telemetry, and your manuscript is not uploaded. Writing works offline; the optional manual update check contacts GitHub for release metadata. Your manuscript exists only where you put it. The only local server in the code binds to your own machine and is used only by an unfinished experimental interface you never see."
      }
     },
     {
@@ -143,7 +143,7 @@
      "name": "Does it work on Mac or Linux?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Not yet. The engine is plain Python, but the interface has only been built and tested on Windows 10 and 11. Support elsewhere is possible but not promised. If it would get you using NovelForge, please [say so on GitHub](https://github.com/goodbyte-studio/NovelForge/issues). Because the files are Word documents, you can always take your book to another tool."
+      "text": "Yes, with packages for macOS 15 (Apple Silicon and Intel) and Linux x64 built against Ubuntu 22.04. The Mac applications are unsigned and not notarized; macOS may block them. Other versions and architectures are not verified. See the [download page](../download/) for details."
      }
     },
     {
@@ -151,7 +151,7 @@
      "name": "Do I need to know how to code or use a terminal?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "No. Download the portable Windows EXE or unzip the portable ZIP, then open the executable. No Python installation is needed for these builds. The [download page](../download/) covers the common problems."
+      "text": "No. Choose your packaged Windows, Mac or Linux build, then extract if needed and open it following the platform instructions. No separate Python installation is needed. The [download page](../download/) covers the common problems."
      }
     },
     {
@@ -244,7 +244,7 @@
 <header class="nav">
   <div class="wrap">
     <a class="nav-brand" href="../" aria-label="NovelForge home">
-      <img src="../assets/brand/icon-96.png" width="32" height="32" alt="" class="nav-logo">
+      <img src="../assets/brand/icon-96.png" width="24" height="24" alt="" class="nav-logo">
       <span>Novel<em>Forge</em></span>
     </a>
     <nav class="nav-links" aria-label="Main">
@@ -269,25 +269,25 @@
   <div class="wrap">
     <div class="faq prose wide" style="max-width: 820px;">
 
-      <details><summary>What is NovelForge?</summary><div class="answer"><p>NovelForge is free, open-source novel writing software for Windows. It combines a binder of chapters and scenes, a corkboard, nine outline frameworks, a timeline, reference sheets for characters and places, a story graph that checks continuity, a procedural fantasy map maker and offline prose diagnostics. Every scene it creates is a real Microsoft Word (.docx) file in a folder on your own disk.</p></div></details>
+      <details><summary>What is NovelForge?</summary><div class="answer"><p>NovelForge is free, open-source novel writing software for Windows, macOS and Linux. It combines a binder of chapters and scenes, a corkboard, nine outline frameworks, a timeline, reference sheets for characters and places, a story graph that checks continuity, a procedural fantasy map maker and offline prose diagnostics. Every scene it creates is a real Microsoft Word (.docx) file in a folder on your own disk.</p></div></details>
 
       <details><summary>Is NovelForge really free?</summary><div class="answer"><p>Yes. It is released under the MIT licence: free to use, copy, change and share. There is no trial, no subscription, no locked feature and no account. If it helps you and you would like to say thank you, you can <a href="../support/">donate</a>, but you never have to.</p></div></details>
 
       <details><summary>Is it the best free novel writing software?</summary><div class="answer"><p>That depends on what you value, so we would rather show than claim. If you want a free, offline studio that stores your book as ordinary Word files and includes planning, worldbuilding and continuity tools made for fiction, NovelForge is built for exactly that. If you need ebook and print typesetting, live co-writing or a Mac or phone app, another tool will suit you better. Our <a href="../compare/">honest comparison</a> lays it out.</p></div></details>
 
-      <details><summary>Does NovelForge work offline?</summary><div class="answer"><p>Completely. It never connects to the internet while you write: no telemetry, no update check, no cloud. The portable Windows build needs a connection only to download. The source version needs Python libraries installed once.</p></div></details>
+      <details><summary>Does NovelForge work offline?</summary><div class="answer"><p>Yes. Writing and manuscript storage work offline, with no telemetry or cloud account. Internet access is needed for downloading the app and the optional manual Help → Check for Updates action. The source version needs Python libraries installed once.</p></div></details>
 
-      <details><summary>Where are my files stored?</summary><div class="answer"><p>In a normal folder on your computer, <code>Projects\Your Novel\</code>, beside the portable executable or source launcher. Every scene, character sheet and location sheet is its own Word (.docx) file. A small <code>project.json</code> remembers ordering, links and word counts, and never holds your prose. You can open the folder in Explorer at any time (File → Open Project Folder).</p></div></details>
+      <details><summary>Where are my files stored?</summary><div class="answer"><p>In a normal project folder on your computer. Windows portable stores projects beside the executable; macOS and Linux use their app-data directories, described on the <a href="../download/">download page</a>. Every scene, character sheet and location sheet is its own Word (.docx) file. A small <code>project.json</code> remembers ordering, links and word counts, and never holds your prose. You can open the folder in your system file manager at any time (File → Open Project Folder).</p></div></details>
 
       <details><summary>What happens to my novel if NovelForge disappears?</summary><div class="answer"><p>Nothing. Your scenes are ordinary Word documents, readable in Word, LibreOffice or Google Docs today and in twenty years. The source code is public, so anyone can keep the program alive. That is the reason the files are .docx and not a private database.</p></div></details>
 
-      <details><summary>Does it use AI?</summary><div class="answer"><p>No. There is no generative AI in NovelForge, nothing is sent to any service, and nothing reads your manuscript except the program on your own machine. The prose diagnostics are ordinary offline rules that point at possible problems (adverbs, filter words, passive voice, sentence rhythm, word echoes). They never rewrite your text.</p></div></details>
+      <details><summary>Does it use AI?</summary><div class="answer"><p>No. There is no generative AI in NovelForge, your manuscript is not sent to any service, and nothing reads your manuscript except the program on your own machine. The prose diagnostics are ordinary offline rules that point at possible problems (adverbs, filter words, passive voice, sentence rhythm, word echoes). They never rewrite your text.</p></div></details>
 
-      <details><summary>Is my writing private?</summary><div class="answer"><p>Yes. NovelForge has no accounts, no cloud storage and no telemetry, and it makes no network connections while you work. Your manuscript exists only where you put it. The only local server in the code binds to your own machine and is used only by an unfinished experimental interface you never see.</p></div></details>
+      <details><summary>Is my writing private?</summary><div class="answer"><p>Yes. NovelForge has no accounts, no cloud storage and no telemetry, and your manuscript is not uploaded. Writing works offline; the optional manual update check contacts GitHub for release metadata. Your manuscript exists only where you put it. The only local server in the code binds to your own machine and is used only by an unfinished experimental interface you never see.</p></div></details>
 
-      <details><summary>Does it work on Mac or Linux?</summary><div class="answer"><p>Not yet. The engine is plain Python, but the interface has only been built and tested on Windows 10 and 11. Support elsewhere is possible but not promised. If it would get you using NovelForge, please <a href="https://github.com/goodbyte-studio/NovelForge/issues" rel="noopener">say so on GitHub</a>. Because the files are Word documents, you can always take your book to another tool.</p></div></details>
+      <details><summary>Does it work on Mac or Linux?</summary><div class="answer"><p>Yes, with packages for macOS 15 (Apple Silicon and Intel) and Linux x64 built against Ubuntu 22.04. The Mac applications are unsigned and not notarized; macOS may block them. Other versions and architectures are not verified. See the <a href="../download/">download page</a> for details.</p></div></details>
 
-      <details><summary>Do I need to know how to code or use a terminal?</summary><div class="answer"><p>No. Download the portable Windows EXE or unzip the portable ZIP, then open the executable. No Python installation is needed for these builds. The <a href="../download/">download page</a> covers the common problems.</p></div></details>
+      <details><summary>Do I need to know how to code or use a terminal?</summary><div class="answer"><p>No. Choose your packaged Windows, Mac or Linux build, then extract if needed and open it following the platform instructions. No separate Python installation is needed. The <a href="../download/">download page</a> covers the common problems.</p></div></details>
 
       <details><summary>Can I import a manuscript I have already written?</summary><div class="answer"><p>Yes. Copy your existing .docx files into a chapter folder under <code>00 Manuscript\</code> and choose <strong>Manuscript → Import Loose .docx Files</strong>. Each file becomes a scene with its word count read in. There is no direct import of Scrivener project files; export from Scrivener to .docx first.</p></div></details>
 
@@ -313,7 +313,7 @@
 <section class="big-cta">
   <div class="wrap" data-reveal>
     <h2>Ready to try it?</h2>
-    <p>Free for Windows 10 and 11. Your novel stays in Word files you own.</p>
+    <p>Free for Windows, macOS and Linux. Your novel stays in Word files you own.</p>
     <div class="btn-row btn-row-center">
       <a class="btn btn-primary" href="../download/"><span class="btn-icon">⬇</span> Download NovelForge</a>
       <a class="btn" href="../features/">See the features</a>
@@ -326,14 +326,14 @@
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-about">
-        <a class="nav-brand" href="../"><img src="../assets/brand/icon-96.png" width="28" height="28" alt="" class="nav-logo"><span>Novel<em>Forge</em></span></a>
-        <p>Free, open-source novel writing software for Windows. Your book stays in real Word files on your own disk.</p>
+        <a class="nav-brand" href="../"><img src="../assets/brand/icon-96.png" width="24" height="24" alt="" class="nav-logo"><span>Novel<em>Forge</em></span></a>
+        <p>Free, open-source novel writing software for Windows, macOS and Linux. Your book stays in real Word files on your own disk.</p>
       </div>
       <div><h4>Product</h4><a href="../features/">Features</a><a href="../map-maker/">Fantasy map maker</a><a href="../download/">Download</a><a href="../changelog/">Changelog</a></div>
       <div><h4>Learn</h4><a href="../compare/">Compare with Scrivener and others</a><a href="../faq/">Questions and answers</a><a href="../llms.txt">llms.txt</a></div>
       <div><h4>Project</h4><a href="https://github.com/goodbyte-studio/NovelForge" rel="noopener">Source on GitHub</a><a href="https://github.com/goodbyte-studio/NovelForge/issues" rel="noopener">Report an issue</a><a href="https://github.com/goodbyte-studio/NovelForge/blob/main/CONTRIBUTING.md" rel="noopener">Contribute</a><a href="https://github.com/goodbyte-studio/NovelForge/blob/main/LICENSE" rel="noopener">MIT licence</a><a href="../support/">Support the project</a></div>
     </div>
-    <p class="foot-fine">NovelForge 2.3.0 &middot; free and open source &middot; built by Om Abhyankar &middot; no cookies, no tracking.</p>
+    <p class="foot-fine">NovelForge 2.3.1 &middot; free and open source &middot; built by Om Abhyankar &middot; no cookies, no tracking.</p>
   </div>
 </footer>
 <script src="../app.js" defer></script>

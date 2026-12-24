@@ -35,7 +35,7 @@ HOST_ROOT = ROOT / "tools" / "site-root"
 
 SITE = "https://goodbyte-studio.github.io/NovelForge/"
 REPO = "https://github.com/goodbyte-studio/NovelForge"
-VERSION = "2.3.0"
+VERSION = "2.3.1"
 RELEASED = "2026-12-25"
 NAME = "NovelForge"
 AUTHOR = "Om Abhyankar"
@@ -70,8 +70,8 @@ PAGES: List[Dict] = [
                      "should pick something else.",
          image="assets/brand/og-image.jpg"),
     dict(slug="download", path="download/", nav="Download", priority="0.9", freq="monthly",
-         title="Download NovelForge: free for Windows 10 and 11",
-         description="Download free NovelForge for Windows 10 and 11: portable 64-bit Windows EXE or ZIP. No account, no subscription, no Python installation required.",
+         title="Download NovelForge for Windows, macOS and Linux",
+         description="Download free NovelForge for Windows x64, macOS 15 and Ubuntu 22.04 x64. Native packages include their runtime. No account or subscription.",
          image="assets/brand/og-image.jpg"),
     dict(slug="faq", path="faq/", nav="FAQ", priority="0.8", freq="monthly",
          title="FAQ: is NovelForge free, offline, and private?",
@@ -159,7 +159,7 @@ def software_graph() -> Dict:
         "@id": SITE + "#software",
         "name": NAME,
         "alternateName": ["NovelForge novel writing software", "NovelForge writing studio"],
-        "description": "NovelForge is a free, open-source novel-writing studio for Windows. "
+        "description": "NovelForge is a free, open-source novel-writing studio for Windows, macOS and Linux. "
                        "Every scene, character sheet and map is a real Microsoft Word (.docx) "
                        "file on your own disk. It includes a binder and corkboard, nine "
                        "outline frameworks, a timeline, a story graph that checks continuity, "
@@ -168,8 +168,8 @@ def software_graph() -> Dict:
         "url": SITE,
         "applicationCategory": "WritingApplication",
         "applicationSubCategory": "Novel writing software",
-        "operatingSystem": "Windows 10, Windows 11",
-        "softwareRequirements": "64-bit Windows 10 or 11; no separate Python installation for portable EXE",
+        "operatingSystem": "Windows 10 and 11 x64; macOS 15 arm64 and x64; Linux x64 (Ubuntu 22.04)",
+        "softwareRequirements": "Native desktop package matched to operating system and CPU; no separate Python installation",
         "softwareVersion": VERSION,
         "datePublished": "2026-09-18",
         "dateModified": RELEASED,
@@ -318,7 +318,7 @@ def nav(page: Dict, root: Optional[str] = None) -> str:
     return f"""<header class="nav">
   <div class="wrap">
     <a class="nav-brand" href="{root or './'}" aria-label="{NAME} home">
-      <img src="{root}assets/brand/icon-96.png" width="32" height="32" alt="" class="nav-logo">
+      <img src="{root}assets/brand/icon-96.png" width="24" height="24" alt="" class="nav-logo">
       <span>Novel<em>Forge</em></span>
     </a>
     <nav class="nav-links" aria-label="Main">
@@ -342,8 +342,8 @@ def footer(page: Dict, root: Optional[str] = None) -> str:
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-about">
-        <a class="nav-brand" href="{root or './'}"><img src="{root}assets/brand/icon-96.png" width="28" height="28" alt="" class="nav-logo"><span>Novel<em>Forge</em></span></a>
-        <p>Free, open-source novel writing software for Windows. Your book stays in real Word files on your own disk.</p>
+        <a class="nav-brand" href="{root or './'}"><img src="{root}assets/brand/icon-96.png" width="24" height="24" alt="" class="nav-logo"><span>Novel<em>Forge</em></span></a>
+        <p>Free, open-source novel writing software for Windows, macOS and Linux. Your book stays in real Word files on your own disk.</p>
       </div>
       <div><h4>Product</h4>{link("features", "Features")}{link("map-maker", "Fantasy map maker")}{link("download", "Download")}{link("changelog", "Changelog")}</div>
       <div><h4>Learn</h4>{link("compare", "Compare with Scrivener and others")}{link("faq", "Questions and answers")}<a href="{root}llms.txt">llms.txt</a></div>
@@ -377,7 +377,7 @@ def head(page: Dict, jsonld: Dict) -> str:
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{image}">
-<meta property="og:image:alt" content="NovelForge, free novel writing software for Windows">
+<meta property="og:image:alt" content="NovelForge, free novel writing software for Windows, macOS and Linux">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
@@ -507,7 +507,7 @@ def robots() -> str:
     return "\n".join(lines) + "\n"
 
 
-SUMMARY = ("NovelForge is a free, open-source novel-writing studio for Windows. Every scene, "
+SUMMARY = ("NovelForge is a free, open-source novel-writing studio for Windows, macOS and Linux. Every scene, "
            "character sheet and map it creates is a real Microsoft Word (.docx) file in a "
            "folder on your own disk. It has a binder and corkboard, nine outline frameworks, "
            "a timeline, a story graph that checks continuity, a procedural fantasy map maker "
@@ -517,7 +517,7 @@ SUMMARY = ("NovelForge is a free, open-source novel-writing studio for Windows. 
 FACTS = [
     f"Name: {NAME}; author: {AUTHOR}; licence: MIT; price: free forever.",
     f"Current version: {VERSION} (released {RELEASED}).",
-    "Platform: 64-bit Windows 10 and 11. Portable EXE and ZIP include Python runtime. Source version requires Python 3.13 or newer. macOS and Linux are not supported yet.",
+    "Platforms: Windows 10/11 x64, macOS 15 arm64 and x64 (not notarized), Linux x64 built on Ubuntu 22.04. Packaged builds include Python runtime. Source version requires Python 3.13 or newer.",
     "Storage: real .docx files, one per scene, in a project folder. A small project.json holds only ordering, links and word counts, never prose.",
     "Works fully offline. No account, no telemetry, nothing is uploaded.",
     "Planning: nine outline frameworks (Three-Act, Save the Cat, Snowflake, Seven-Point, Story Circle, Hero's Journey, Romancing the Beat, Mystery/Crime, Freytag).",

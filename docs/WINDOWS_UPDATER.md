@@ -1,0 +1,46 @@
+# Windows portable updater (review)
+Open **Help → Check for Updates**. This is a manual check, not background telemetry.
+It asks GitHub for the latest stable release of this exact official repository,
+without an API token or account. No manuscript, path, preferences or identifiers
+are uploaded. Standard HTTPS requests expose the normal network metadata.
+
+If a newer stable version exists, the app asks before downloading the exact
+`NovelForge-<version>-Windows-x64.exe` and `SHA256SUMS.txt`. It accepts HTTPS
+redirects only to the official GitHub release or documented GitHub asset hosts,
+verifies the exact SHA-256 record and Windows x64 PE header, and asks again before
+saving, replacing the executable and restarting. No ZIP is extracted and no
+installer is launched. The existing portable EXE is the only installed file
+that is replaced.
+
+The updater refuses to close the editor if saving its changes fails. A copy of
+the running, trusted executable starts as a helper, waits for the app to exit,
+verifies the official release checksum again, then atomically replaces the
+original EXE on the same volume. If replacement or immediate restart fails it
+restores the original bytes where possible and attempts to restart the old app.
+The prior binary remains as `previous.exe` in the private hidden
+`.novelforge-update-*` folder after success, for manual recovery. Do not delete
+that folder while updating. This is not a full health check for later UI errors.
+
+Your existing `Projects` folder, `novelforge-settings.json`, project DOCX,
+backups and external file locations are not migrated or replaced. Normal
+save/optional backup runs before closing. If another process has locked the
+executable, the helper times out rather than deleting it. Source checkouts and
+non-Windows installs only provide the official release page/manual instructions.
+
+SHA-256 verifies integrity against the official release over HTTPS; it is not
+an independent digital signature or proof that the binary is Authenticode-signed.
+Windows SmartScreen may still warn about unsigned binaries. No silent trust
+bypass or elevation is attempted.
+
+## Acceptance before claiming one-click update works
+- Unit tests exercise native filesystem replacement (synthetic non-executable
+  PE fixtures), checksum/tamper refusal, and rollback with a mocked restart.
+- The first version of the updater must be included in a tested portable EXE.
+  A second real, newer official release is necessary to exercise the real
+  old-EXE → helper → new-EXE transition using the exact downloadable assets.
+  On a disposable Windows test install, write a synthetic DOCX manuscript
+  and settings, update from the older release, confirm the title/version
+  changes and those file contents remain intact, then exercise an invalid
+  checksum and a blocked replacement. Do not target a user's real folder.
+- Unsigned downloadable builds and lack of a second confirmed release must
+  be reported as limitations; a mock test is not proof of a live update.

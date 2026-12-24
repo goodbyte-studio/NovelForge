@@ -22,7 +22,8 @@ class PortablePaths(unittest.TestCase):
             bundle = root / "_MEI1234"
             bundle.mkdir()
             exe.parent.mkdir()
-            with patch.object(sys, "frozen", True, create=True), \
+            with patch.object(sys, "platform", "win32"), \
+                 patch.object(sys, "frozen", True, create=True), \
                  patch.object(sys, "_MEIPASS", str(bundle), create=True), \
                  patch.object(sys, "executable", str(exe)), \
                  patch.dict("os.environ", {"NOVELFORGE_SETTINGS": "", "NOVELFORGE_PROJECTS": ""}):
