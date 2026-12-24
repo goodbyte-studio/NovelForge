@@ -8,7 +8,7 @@ from pathlib import Path
 def smoke():
     # Never touch an existing user project, even if smoke mode is run locally.
     with tempfile.TemporaryDirectory(prefix="novelforge-package-smoke-") as directory:
-        root = Path(directory)
+        root = Path(directory).resolve()
         os.environ["NOVELFORGE_SETTINGS"] = str(root / "settings.json")
         os.environ["NOVELFORGE_PROJECTS"] = str(root / "projects")
         from novelforge.config import settings, projects_root

@@ -29,7 +29,7 @@ class PlatformPaths(unittest.TestCase):
 
     def test_windows_portable_and_source_unchanged(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp)
+            root=Path(tmp).resolve()
             with patch.object(sys,"frozen",True,create=True),patch.object(sys,"platform","win32"),patch.object(sys,"executable",str(root/"NovelForge.exe")):
                 self.assertEqual(config.app_root(),root)
             with patch.object(sys,"frozen",False,create=True):
