@@ -1,0 +1,46 @@
+name: NovelForge official released Windows update acceptance
+on:
+  push:
+    branches: [review/released-windows-update]
+permissions:
+  contents: read
+jobs:
+  real-upgrade:
+    if: github.ref == 'refs/heads/review/released-windows-update'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Install synthetic test support
+        run: python -m pip install -r requirements.txt
+      - name: Retrieve exact prior public binary, manifest, and source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $old = Join-Path $env:RUNNER_TEMP 'nf-old-release'
+          New-Item -ItemType Directory $old | Out-Null
+          gh release download v2.3.1 --repo $env:GITHUB_REPOSITORY --pattern 'NovelForge-2.3.1-Windows-x64.exe' --pattern 'SHA256SUMS.txt' --dir $old
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $new = Join-Path $env:RUNNER_TEMP 'nf-new-release'
+          New-Item -ItemType Directory $new | Out-Null
+          gh release download v2.4.0 --repo $env:GITHUB_REPOSITORY --pattern 'SHA256SUMS.txt' --dir $new
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git fetch --depth=1 origin refs/tags/v2.3.1:refs/tags/v2.3.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((git rev-list -n 1 v2.3.1) -ne '7cade186b2259099fec9972bf9aef211f58d7564') { throw 'Unexpected old released source SHA' }
+          $zip = Join-Path $env:RUNNER_TEMP 'nf-prior-src.zip'
+          $src = Join-Path $env:RUNNER_TEMP 'nf-prior-src'
+          git archive --format=zip -o $zip v2.3.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Expand-Archive $zip $src
+          "NOVELFORGE_LIVE_OLD_DIR=$old" >> $env:GITHUB_ENV
+          "NOVELFORGE_LIVE_NEW_DIR=$new" >> $env:GITHUB_ENV
+          "NOVELFORGE_LIVE_OLD_SRC=$src" >> $env:GITHUB_ENV
+      - name: Run released 2.3.1 downloader and production helper against official 2.4.0
+        run: python -u -m unittest -v tests.test_released_update_acceptance
