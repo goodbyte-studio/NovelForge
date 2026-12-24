@@ -16,7 +16,7 @@ macOS: ~/Library/Application Support/NovelForge/
 Linux: $XDG_DATA_HOME/NovelForge/ or ~/.local/share/NovelForge/
 
 Your actual project remains a folder containing project.json and Word documents.
-Move or copy the entire project folder (with backups) and open project.json from
+Move or copy the entire project folder (with backups) and choose that folder using File > Open Novel in
 NovelForge. Relative Windows paths are understood on Mac/Linux; absolute paths
 pointing to an unavailable Windows drive will not work and must be relinked.
 Existing source checkout and Windows portable paths are unchanged. Explicit
