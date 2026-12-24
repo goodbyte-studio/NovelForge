@@ -308,9 +308,9 @@ def _lock_path(target):
 def _target_lock(target):
     lock = _lock_path(target)
     token = secrets.token_hex(24)
-    payload = f"{os.getpid()} {token}\n".encode("ascii")
+    payload = f"{os.getpid()} {token}".encode("ascii")
     try:
-        fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, "O_BINARY", 0), 0o600)
     except FileExistsError as exc:
         raise UpdateError(
             "Another update may be running (or left a stale lock). "
@@ -318,7 +318,8 @@ def _target_lock(target):
             f"do not remove an unknown lock: {lock.name}"
         ) from exc
     try:
-        os.write(fd, payload)
+        if os.write(fd, payload) != len(payload):
+            raise UpdateError("Incomplete update lock write")
         os.fsync(fd)
         # Windows CRT fstat and Win32 path stat can report different file
         # identifiers for the same handle. Capture and compare identity using

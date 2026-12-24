@@ -271,3 +271,10 @@ class UpdateRaceTests(unittest.TestCase):
         with updater._target_lock(self.target):
             lock.write_text("foreign lock")
         self.assertEqual(lock.read_text(), "foreign lock")
+
+    def test_lock_payload_is_byte_exact_including_windows_crt(self):
+        lock = updater._lock_path(self.target)
+        with patch.object(updater.secrets, "token_hex", return_value="a" * 48):
+            with updater._target_lock(self.target):
+                self.assertEqual(lock.read_bytes(), f"{os.getpid()} {'a' * 48}".encode("ascii"))
+        self.assertFalse(lock.exists())
