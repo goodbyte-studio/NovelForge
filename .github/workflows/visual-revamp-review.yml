@@ -1,0 +1,27 @@
+name: NovelForge visual revamp review
+on:
+  push:
+    branches: [review/visual-revamp]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-visual:
+    runs-on: windows-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r requirements.txt
+      - name: Render real synthetic desktop screenshots
+        run: python tools/uishots/run.py --out visual-review --themes monochrome --welcome --client-only
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-review-screenshots
+          path: visual-review/
+          if-no-files-found: error
+      - name: Geometry and native control regression checks
+        run: python -u -m unittest -v tests.test_gui_smoke tests.test_search_navigation tests.test_gui_walk.EveryControl
