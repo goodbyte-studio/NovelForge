@@ -142,9 +142,10 @@ class App(WritingIntelligence, tk.Tk):
         # for - and this is the window most likely to fill the screen, which
         # made it the one that ended up under the taskbar.
         #
-        # A remembered geometry is only usable if it still lands on a screen
-        # that exists. Restoring 1600x900 at +1920+0 after the second monitor
-        # is unplugged puts the whole window somewhere unreachable.
+        # Retain a safe restore-down rectangle (including pre-upgrade
+        # preferences), but the desktop always starts maximized. The saved
+        # normal state must not reopen the application as a tiny window.
+        # Clamp old/off-screen geometry to the currently available work area.
         remembered = clamp_to_screen(self, settings["window_geometry"])
         if remembered:
             self.geometry(remembered)
@@ -4324,7 +4325,8 @@ Python {".".join(str(v) for v in __import__("sys").version_info[:3])}
                 except Exception:
                     pass
 
-        # Preserve the user's actual preferred state, including first-run welcome.
+        # Preserve the restore-down rectangle and current state as diagnostics.
+        # Startup maximization remains unconditional on the next launch.
         try:
             from .dpi import current_window_state
             settings.update({"window_geometry": self.geometry(),

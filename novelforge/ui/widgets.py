@@ -1017,8 +1017,10 @@ def fit_size(window: tk.Misc, width: int, height: int) -> Tuple[int, int]:
     """
     _x, _y, room_w, room_h = usable_area(window)
     scale = display_scale(window)
-    return (max(int(320 * scale), min(int(width), room_w)),
-            max(int(240 * scale), min(int(height), room_h)))
+    # On a very high-DPI/small display even the scaled floor may exceed the
+    # available work area. The real work area is the final upper bound.
+    return (min(room_w, max(int(320 * scale), int(width))),
+            min(room_h, max(int(240 * scale), int(height))))
 
 
 def center_window(window: tk.Misc, width: int, height: int,

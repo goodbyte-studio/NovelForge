@@ -98,12 +98,16 @@ def initial_window_dpi(root, *, user32=None, platform=None):
 
 
 def should_maximize(geometry, state):
-    """Fresh installation opens maximized; explicit older geometry wins."""
-    return state == "zoomed" or (not geometry and state not in ("normal", "zoomed"))
+    """Every desktop launch starts maximized, including legacy settings.
+
+    Keep the saved rectangle as a safe restore-down size, but never use the
+    previous session's normal/minimized state to override this startup rule.
+    """
+    return True
 
 
 def maximize_window(root):
-    """Native maximization, never fullscreen or a taskbar-overlapping guess."""
+    """Use the native maximized state, with a bounded non-kiosk fallback."""
     try:
         root.state("zoomed")
         return True
@@ -112,7 +116,16 @@ def maximize_window(root):
             root.attributes("-zoomed", True)
             return True
         except Exception:
-            return False
+            # Some lightweight Linux window managers and old Tk builds have
+            # neither maximized state. Keep window decorations and fill only
+            # the available client area rather than entering kiosk fullscreen.
+            try:
+                from .widgets import usable_area
+                left, top, width, height = usable_area(root)
+                root.geometry(f"{width}x{height}+{left}+{top}")
+                return True
+            except Exception:
+                return False
 
 
 def current_window_state(root):

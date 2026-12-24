@@ -1,0 +1,36 @@
+name: Isolated startup window native QA
+on:
+  push:
+    branches: [review/startup-window-audit]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Install test dependencies
+        run: python -m pip install -r requirements.txt pyinstaller==6.16.0
+      - name: Native source startup including prior normal-size preference
+        run: python -u -m unittest -v tests.test_windows_dpi tests.test_launch
+      - name: Package test-only executable
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --noupx --paths . --name NovelForge --icon brand/icon.ico --manifest tools/packaging/novelforge.manifest --add-data "brand/icon.png;brand" --add-data "README.md;." --collect-data docx tools/packaging/launch.py
+      - name: Window and physical monitor work-area verification
+        shell: pwsh
+        run: |
+          $env:NOVELFORGE_TEST_EXE = (Resolve-Path dist/NovelForge.exe).Path
+          $env:NOVELFORGE_STARTUP_SCREENSHOTS = (Join-Path $pwd "startup-evidence")
+          python -u -m unittest -v tests.test_packaged_launch
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: novel-startup-native-evidence
+          path: startup-evidence/
+          if-no-files-found: warn
+          retention-days: 7

@@ -63,6 +63,57 @@ def find_window(title: str, pid: int, timeout: float) -> int:
     return 0
 
 
+def assert_native_maximized(test, hwnd, screenshot=None):
+    """Verify a real physical monitor work area, not only the Tk zoom flag."""
+    user32 = ctypes.windll.user32
+    class MonitorInfo(ctypes.Structure):
+        _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", wintypes.RECT),
+                    ("rcWork", wintypes.RECT), ("dwFlags", wintypes.DWORD)]
+    # GetWindowRect is DPI-virtualized for an unaware *caller*, so explicitly
+    # make the observation thread per-monitor-aware before measuring.
+    setter = user32.SetThreadDpiAwarenessContext
+    setter.argtypes = [ctypes.c_void_p]
+    setter.restype = ctypes.c_void_p
+    previous = setter(ctypes.c_void_p(-4))
+    try:
+        user32.IsZoomed.argtypes = [wintypes.HWND]
+        user32.IsZoomed.restype = wintypes.BOOL
+        user32.GetDpiForWindow.argtypes = [wintypes.HWND]
+        user32.GetDpiForWindow.restype = wintypes.UINT
+        user32.MonitorFromWindow.argtypes = [wintypes.HWND,wintypes.DWORD]
+        user32.MonitorFromWindow.restype = wintypes.HMONITOR
+        user32.GetMonitorInfoW.argtypes = [wintypes.HMONITOR, ctypes.POINTER(MonitorInfo)]
+        user32.GetMonitorInfoW.restype = wintypes.BOOL
+        user32.GetWindowRect.argtypes = [wintypes.HWND,ctypes.POINTER(wintypes.RECT)]
+        user32.GetWindowRect.restype = wintypes.BOOL
+        user32.GetWindowLongW.argtypes = [wintypes.HWND,ctypes.c_int]
+        user32.GetWindowLongW.restype = ctypes.c_long
+        test.assertTrue(user32.IsZoomed(hwnd), "native window not maximized")
+        dpi = user32.GetDpiForWindow(hwnd)
+        monitor = user32.MonitorFromWindow(hwnd, 2)
+        info = MonitorInfo(cbSize=ctypes.sizeof(MonitorInfo))
+        test.assertTrue(user32.GetMonitorInfoW(monitor, ctypes.byref(info)))
+        actual = wintypes.RECT()
+        test.assertTrue(user32.GetWindowRect(hwnd, ctypes.byref(actual)))
+        tolerance = max(16, round(16 * dpi / 96))
+        work = tuple(getattr(info.rcWork, side) for side in ("left","top","right","bottom"))
+        bounds = tuple(getattr(actual, side) for side in ("left","top","right","bottom"))
+        test.assertTrue(all(abs(a-b)<=tolerance for a,b in zip(work,bounds)),
+                        f"native window does not fill monitor work area: {bounds}, {work}, DPI {dpi}")
+        style = user32.GetWindowLongW(hwnd,-16)
+        test.assertTrue(style & 0x00C00000, "caption/title bar removed")
+        test.assertTrue(style & 0x00080000, "system menu/standard controls removed")
+        print(f"Native startup bounds={bounds}; work-area={work}; measured HWND DPI={dpi}; max=True")
+        if screenshot:
+            from PIL import ImageGrab
+            path = Path(screenshot)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            ImageGrab.grab(bbox=work).save(path)
+    finally:
+        if previous:
+            setter(previous)
+
+
 @unittest.skipUnless(sys.platform == "win32", "NovelForge is Windows-only")
 class StartedByDoubleClick(unittest.TestCase):
     def launch(self, env_extra, window_title):
@@ -79,6 +130,7 @@ class StartedByDoubleClick(unittest.TestCase):
                                   f"process exit code {proc.poll()}")
             self.assertIsNone(proc.poll(), "the app exited by itself")
             time.sleep(1.0)                     # let start-up finish before closing
+            assert_native_maximized(self, hwnd)
             ctypes.windll.user32.PostMessageW(hwnd, WM_CLOSE, 0, 0)
             try:
                 proc.wait(timeout=30)
@@ -100,6 +152,7 @@ class StartedByDoubleClick(unittest.TestCase):
         settings_file = SANDBOX / "settings_launch.json"
         settings_file.write_text(json.dumps({
             "last_project": str(novel.root), "theme": "premium",
+            "window_geometry": "640x480+20+20", "window_state": "normal",
             "backup_on_open": False, "backup_on_close": True}), encoding="utf-8")
         self.launch({"NOVELFORGE_SETTINGS": str(settings_file),
                      "NOVELFORGE_PROJECTS": str(projects)},

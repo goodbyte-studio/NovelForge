@@ -13,7 +13,7 @@ from pathlib import Path
 from tests import SANDBOX, require_isolation
 require_isolation()
 from novelforge import config
-from tests.test_launch import find_window, WM_CLOSE
+from tests.test_launch import find_window, WM_CLOSE, assert_native_maximized
 from tools.uishots.seed import build_demo_novel
 
 
@@ -96,6 +96,10 @@ class PackagedLaunch(unittest.TestCase):
                 self.assertEqual(awareness, 2, "frozen window is not per-monitor DPI aware")
                 self.assertGreaterEqual(dpi, 96)
                 self.assertTrue(user32.IsZoomed(hwnd), "initial window not maximized")
+                screenshot_dir = os.environ.get("NOVELFORGE_STARTUP_SCREENSHOTS")
+                screenshot = (Path(screenshot_dir) / ("welcome.png" if title == config.APP_NAME else "legacy-project.png")
+                              if screenshot_dir else None)
+                assert_native_maximized(self, hwnd, screenshot)
                 print(f"Packaged window DPI={dpi}; awareness={awareness}; maximized={bool(user32.IsZoomed(hwnd))}")
                 user32.PostMessageW(hwnd, WM_CLOSE, 0, 0)
                 self.assertEqual(proc.wait(timeout=45), 0)
@@ -113,6 +117,7 @@ class PackagedLaunch(unittest.TestCase):
         settings = folder / "novelforge-settings.json"
         settings.write_text(json.dumps({"last_project": str(novel.root),
                           "theme": "monochrome", "backup_on_open": False,
+                          "window_geometry": "640x480+20+20", "window_state": "normal",
                           "backup_on_close": True}), encoding="utf-8")
         before = {p: p.read_bytes() for p in novel.root.rglob("*.docx")}
         launch(f"Packaged Launch Novel - {config.APP_NAME}")
