@@ -17,7 +17,7 @@ class PortablePaths(unittest.TestCase):
 
     def test_frozen_data_is_beside_executable_not_temp_or_cwd(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()  # Windows TEMP may use RUNNER~1 8.3 alias
             exe = root / "portable" / "NovelForge.exe"
             bundle = root / "_MEI1234"
             bundle.mkdir()
