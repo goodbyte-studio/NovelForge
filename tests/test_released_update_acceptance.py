@@ -27,10 +27,10 @@ from tests.test_launch import find_window, WM_CLOSE
 from tests.test_packaged_updater import digest, docx_hashes
 from tools.uishots.seed import build_demo_novel
 
-OLD_EXE = "NovelForge-2.3.1-Windows-x64.exe"
-NEW_EXE = "NovelForge-2.4.0-Windows-x64.exe"
-OLD_HASH = "838aa8ba563fdbff6c2175158975b5e0dc4be748446bb58031d5047ca3688522"
-NEW_HASH = "753ee40e957ea21612ba21cf411016b71ec9502c385b316334de28aaf53e92e3"
+OLD_EXE = "NovelForge-2.4.0-Windows-x64.exe"
+NEW_EXE = "NovelForge-2.5.0-Windows-x64.exe"
+OLD_HASH = "753ee40e957ea21612ba21cf411016b71ec9502c385b316334de28aaf53e92e3"
+NEW_HASH = "53579209d139f1630fdf2efdd90ea4ba2f98a27c943e6d297720175d4b9cde7e"
 
 
 def process_path(pid):
@@ -77,8 +77,8 @@ class ReleasedWindowsUpgrade(unittest.TestCase):
         # Execute the exact released prior downloader, without any mocked HTTP
         # responses. It verifies the official latest redirect + checksum/PE.
         code='''import sys,json; from pathlib import Path; from novelforge import APP_VERSION,updater
-assert APP_VERSION == '2.3.1'
-r=updater.check_latest(); assert r and r.version=='2.4.0',r
+assert APP_VERSION == '2.4.0'
+r=updater.check_latest(); assert r and r.version=='2.5.0',r
 s=updater.download_release(r,Path(sys.argv[1]))
 print(json.dumps({'folder':str(s.folder),'hash':s.expected_sha}))'''
         result=subprocess.run([sys.executable,"-c",code,str(target)],cwd=str(old_src),env=env,
@@ -100,7 +100,7 @@ print(json.dumps({'folder':str(s.folder),'hash':s.expected_sha}))'''
                     if hwnd:break
             self.assertTrue(hwnd,"the previous official executable did not open the novel")
             self.assertEqual(docx_hashes(project.root),before)
-            plan={"version":"2.4.0","target":target.name,"old_sha":OLD_HASH,"new_sha":NEW_HASH,
+            plan={"version":"2.5.0","target":target.name,"old_sha":OLD_HASH,"new_sha":NEW_HASH,
                   "parent_pid":old.pid,"token":token}
             (stage/"plan.json").write_text(json.dumps(plan),encoding="utf-8")
             helper=subprocess.Popen([str(helper_path),"--apply-update",token],cwd=str(stage),env=env)
@@ -131,7 +131,7 @@ print(json.dumps({'folder':str(s.folder),'hash':s.expected_sha}))'''
             updater._wait_parent(new_pid)
             self.assertEqual(docx_hashes(project.root),before)
             self.assertFalse((root/"novelforge-errors.log").exists())
-            print("Official v2.3.1 download -> original frozen helper -> verified v2.4.0 GUI and unchanged project/settings succeeded")
+            print("Official v2.4.0 download -> original frozen helper -> verified v2.5.0 GUI and unchanged project/settings succeeded")
         finally:
             for proc in (helper,old):
                 if proc is not None and proc.poll() is None:
