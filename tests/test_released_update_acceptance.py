@@ -131,7 +131,7 @@ print(json.dumps({'folder':str(s.folder),'hash':s.expected_sha}))'''
             updater._wait_parent(new_pid)
             self.assertEqual(docx_hashes(project.root),before)
             self.assertFalse((root/"novelforge-errors.log").exists())
-            print("Official v2.3.1 download → original frozen helper → verified v2.4.0 GUI and unchanged project/settings succeeded")
+            print("Official v2.3.1 download -> original frozen helper -> verified v2.4.0 GUI and unchanged project/settings succeeded")
         finally:
             for proc in (helper,old):
                 if proc is not None and proc.poll() is None:
