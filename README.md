@@ -39,7 +39,7 @@ new text file without modifying your manuscript. See the
 
 <p align="center">
   <img src="site/assets/screenshots/main-editor.png" alt="The real NovelForge main window in the monochrome theme: chapter binder and expanded scene editor" width="860"><br>
-  <em>Actual NovelForge v2.3.1 Windows capture: the monochrome writing canvas with the new N-book mark and collapsible inspector. Existing themes remain available.</em>
+  <em>Actual NovelForge v2.5.0 native Windows review capture: the monochrome writing canvas with the new N-book mark and collapsible inspector. Existing themes remain available.</em>
 </p>
 
 ---

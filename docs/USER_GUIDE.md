@@ -1,30 +1,30 @@
 # NovelForge user guide
 
-A practical manual for NovelForge 2.4: install the desktop app, start a novel, plan the story, write scenes, protect your work, and export a manuscript. No account, cloud service or AI setup is required. The desktop menus described here are those of 2.4. Screenshots are actual native Windows captures of a synthetic novel from the 2.4.0 baseline (Windows native CI, synthetic content); screen dimensions, theme and later builds may change their appearance.
+A practical manual for NovelForge 2.5: install the desktop app, start a novel, plan the story, write scenes, protect your work, and export a manuscript. No account, cloud service or AI setup is required. The desktop menus described here are those of 2.5. Screenshots are actual native Windows captures of a synthetic novel from the integrated 2.5.0 review build; screen dimensions, theme and later builds may change their appearance.
 
 ## Quick start
 
 1. Download the correct native package from the [official download page](https://goodbyte-studio.github.io/NovelForge/download/).
 2. Open NovelForge. Choose **Start a new novel** (or **File → New Novel...**).
 3. Enter a title, optional author and genre, story structure, target word count, daily target and optional deadline. Choose a writable project location and confirm. A project folder and a starter binder are created.
-4. Expand **Manuscript → Chapter One → Opening Scene** in the binder. Click the scene and type in the editor.
+4. The opening scene is selected when a novel is created; type in the editor. Expand **Manuscript → Chapter One → Opening Scene** in the binder if needed.
 5. Press `Ctrl+S` to save. Use **File → Open Project Folder** to see the actual Word documents. Choose **File → Back Up Now** before making structural changes.
 
 The binder is your book's navigation, the middle pane is its workspace, and the optional inspector shows scene metadata, synopsis and links. Select a scene to write; select a reference sheet to read its filled fields. Use **View → Toggle Binder** and **View → Toggle Inspector** to make more room.
 
 ![NovelForge manuscript workspace showing the chapter binder, scene editor and writing page.](../site/assets/guide/editor.png)
 
-*Figure 1. Actual 2.4.0 Windows desktop capture with a synthetic example novel.*
+*Figure 1. Actual 2.5.0 Windows desktop capture with a synthetic example novel.*
 
 ![Native first-run welcome screen with Start a new novel and Open an existing novel buttons.](../site/assets/guide/welcome.png)
 
 ### Optional startup tour
 
-On newer builds that include the Startup Guide, a fresh launch offers a six-page introduction. Use **Next** and **Previous** to browse it, **Skip** to dismiss it, or **Start writing** on the final page. Escape or closing the guide also dismisses it. Existing projects open as usual. You can replay the tour through **Help → Startup Guide** whenever you want.
+In 2.5, a fresh launch offers a six-page introduction. Use **Next** and **Previous** to browse it, **Skip** to dismiss it, or **Start writing** on the final page. Escape or closing the guide also dismisses it. Existing projects open as usual. You can replay the tour through **Help → Startup Guide** whenever you want.
 
 ![Native Windows startup guide opening page with navigation controls.](../site/assets/guide/startup-tour.png)
 
-*Actual Windows capture from the startup-guide review build, not the 2.4.0 baseline.*
+*Actual 2.5.0 native Windows review capture.*
 
 ![Native Windows startup guide planning page showing the planning commands.](../site/assets/guide/startup-plan.png)
 
@@ -68,9 +68,9 @@ To reopen a novel, choose **File → Open Novel...** and select the existing pro
 4. Right-click the scene to **Rename...**, **Move Up**, **Move Down** or **Move to Chapter...**. Use the binder or corkboard to rearrange your story instead of manually moving files in Explorer/Finder.
 5. Use **View → Distraction Free (hide side panes)** (F12) for writing, F11 to dim other paragraphs, or **Ghost Mode (hide what you type)** to draft without watching the prose. Turn Ghost Mode off to read it again.
 
-![Actual 2.4.0 Windows capture of a scene inspector next to manuscript text and the chapter binder.](../site/assets/guide/inspector.png)
+![Actual 2.5.0 Windows capture of a scene inspector next to manuscript text and the chapter binder.](../site/assets/guide/inspector.png)
 
-*Figure 2. Actual 2.4.0 Windows capture illustrating scene metadata and the writing area.*
+*Figure 2. Actual 2.5.0 Windows capture illustrating scene metadata and the writing area.*
 
 ### Work in Microsoft Word
 
@@ -85,7 +85,7 @@ The built-in editor is for straightforward manuscript prose. A DOCX containing c
 - Choose **Edit → Find in Project...** (`Ctrl+F`), type at least two characters, and press **Find**. Select a row and choose **Open selected result**, double-click or press Enter. Results include their chapter/type context.
 - Use **Edit → Find and Replace...** for deliberate edits; choose the Look in scopes, set Whole words only and Match case as needed, then click Preview. Review the results before Replace All. Back up first. Complex read-only Word documents should be edited externally.
 - Typing undo is `Ctrl+Z` while the editor has focus. **Edit → Undo** or `Ctrl+Alt+Z` undoes a structural project change. **Edit → Redo** restores an undone change where available.
-- Right-click a scene → **Drafts...** for a deliberate alternate version. Name the alternate and switch drafts as needed. Compile and search use the currently active draft.
+- Right-click a scene → **Drafts...** for a deliberate alternate version. Name the alternate and switch drafts as needed. Compile and search use the currently active draft. A missing or unreadable alternate is not replaced with blank prose; inactive alternates deleted here go to project Trash.
 - Right-click a scene → **Versions...** for saved historical versions rather than alternate drafts. Check the timestamp and restore only after reviewing the version you need.
 
 ## Plan your novel
@@ -94,15 +94,15 @@ The built-in editor is for straightforward manuscript prose. A DOCX containing c
 
 Choose **Planning → Outline & Beats...** (`Ctrl+L`). Select your desired framework in the outline or **Planning → Story Structure**. Nine frameworks are available: Three-Act, Save the Cat, Snowflake, Seven-Point, Story Circle, Hero's Journey, Romancing the Beat, Mystery/Crime and Freytag. Fill in the beats; target-word markers are suggestions. Switching frameworks preserves their separately stored answers.
 
-![Actual 2.4.0 Windows capture of the outline window with framework beats and answers.](../site/assets/guide/outline.png)
+![Actual 2.5.0 Windows capture of the outline window with framework beats and answers.](../site/assets/guide/outline.png)
 
-*Figure 3. Actual 2.4.0 Windows capture of the outline workspace.*
+*Figure 3. Actual 2.5.0 Windows capture of the outline workspace.*
 
 Open **Planning → Corkboard...** (`Ctrl+K`) for scene index cards grouped by chapter. Drag a card onto another to reorder, or onto a chapter heading to move it. Double-click a card to edit scene information. Check the resulting binder order before compiling.
 
-![Actual 2.4.0 application screenshot of the corkboard displaying colour-coded scene cards by chapter.](../site/assets/guide/corkboard.png)
+![Actual 2.5.0 application screenshot of the corkboard displaying colour-coded scene cards by chapter.](../site/assets/guide/corkboard.png)
 
-*Figure 4. Actual 2.4.0 Windows capture of the scene corkboard.*
+*Figure 4. Actual 2.5.0 Windows capture of the scene corkboard.*
 
 ### Ideas, timeline and structure
 
@@ -119,9 +119,9 @@ Choose **Add** and select a Character, Location, Item, Faction or Plot Thread. G
 
 The character template includes identity, appearance, motivation, relationships, arc and the Ghost/Lie/Truth/Want/Need framework. You do not have to complete every box.
 
-![Actual 2.4.0 Windows capture of a character reference sheet with field-value sections.](../site/assets/guide/character.png)
+![Actual 2.5.0 Windows capture of a character reference sheet with field-value sections.](../site/assets/guide/character.png)
 
-*Figure 5. Actual 2.4.0 Windows capture of reference sheets.*
+*Figure 5. Actual 2.5.0 Windows capture of reference sheets.*
 
 Use **Add → Research Note** or **Add → Note** for source details, observations and ideas. Right-click the research note and choose **Link to scenes and characters...** so it appears in contextual planning views. Use the existing numbered World Bible and Publishing folders for background and publication preparation.
 
@@ -134,9 +134,9 @@ Use **Add → Research Note** or **Add → Note** for source details, observatio
 - Before deleting a scene, use **Tools → What Depends on This Scene?** to inspect associations and possible later dependencies.
 - **Manuscript → Write Story Bible** creates a DOCX reference assembled from your current project. Regenerate it after substantial changes; it is not a continuously updating file.
 
-![Actual 2.4.0 Windows capture of the story graph with entity and scene relationships.](../site/assets/guide/storygraph.png)
+![Actual 2.5.0 Windows capture of the story graph with entity and scene relationships.](../site/assets/guide/storygraph.png)
 
-*Figure 6. Actual 2.4.0 Windows capture of the story graph.*
+*Figure 6. Actual 2.5.0 Windows capture of the story graph.*
 
 ## Create an illustrated fantasy map
 
@@ -147,9 +147,9 @@ Use **Add → Research Note** or **Add → Note** for source details, observatio
 5. To attach a worldbuilding reference, right-click a suitable pin and choose the Location sheet linking command. Select an existing location. Save the map and, if appropriate, reopen it to verify your edits.
 6. Use **Export** for PNG, SVG or Word. Choose the format appropriate to your needs: PNG for ordinary sharing, SVG for scalable artwork, DOCX for the reference sheet with an image and legend. Verify the output independently.
 
-![Actual 2.4.0 Windows image showing the map canvas, tools, terrain palette and properties.](../site/assets/guide/map.png)
+![Actual 2.5.0 Windows image showing the map canvas, tools, terrain palette and properties.](../site/assets/guide/map.png)
 
-*Figure 7. Actual 2.4.0 application screenshot of the map maker; control placement varies with window size.*
+*Figure 7. Actual 2.5.0 application screenshot of the map maker; control placement varies with window size.*
 
 See the [map maker overview](https://goodbyte-studio.github.io/NovelForge/map-maker/) for the different terrain, styles and pins. **Planning → Place Name Generator** generates name suggestions. Maps are procedural and hand-editable; they are not generated by an AI service.
 
@@ -182,7 +182,7 @@ Compilation creates a normalised manuscript, not an exact design-preserving merg
 
 ### Make independent copies
 
-- Press `Ctrl+B` or choose **File → Back Up Now**. The app creates and verifies a project ZIP.
+- Press `Ctrl+B` or choose **File → Back Up Now**. The app creates and verifies a project ZIP. If an included file is missing, locked or changing, it refuses an incomplete backup and retains earlier backups.
 - Choose **File → Backups & Restore...**. Select a backup, click **Verify**, and use **Restore to new folder...** to recover into an empty folder. Open that new folder as a separate novel and check it before replacing anything.
 - Backups stored inside your novel do not protect against a failed disk. Periodically copy the verified archive or complete project to another drive that you control. Keep the folder with its project.json and all numbered folders.
 - **File → Preferences...** controls backup on open/close, backup retention, snapshot on save and snapshot retention. Do not rely only on the automatically retained copies.
@@ -199,7 +199,7 @@ If a save fails because of a lock, disk or external-change conflict, leave the e
 
 ## Preferences and updates
 
-Open **File → Project Settings...** for the current novel's metadata and target. **File → Preferences...** controls editor font and size, theme, autosave delay, typewriter mode, live underlines, new-book targets, sprint duration, map unsaved-change prompt, manuscript formatting and safety retention. **View → Theme**, Bigger Text and Smaller Text provide quick adjustments.
+The app starts maximized, including when an older preference recorded a small window. You can restore it with the standard window controls. Open **File → Project Settings...** for the current novel's metadata and target. **File → Preferences...** controls editor font and size, theme, autosave delay, typewriter mode, live underlines, new-book targets, sprint duration, map unsaved-change prompt, manuscript formatting and safety retention. **View → Theme**, Bigger Text and Smaller Text provide quick adjustments.
 
 ![Native Preferences window with Editor, Checking as you write and other settings.](../site/assets/guide/preferences.png)
 
