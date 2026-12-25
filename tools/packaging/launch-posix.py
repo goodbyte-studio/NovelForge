@@ -11,7 +11,7 @@ def smoke():
         root = Path(directory).resolve()
         os.environ["NOVELFORGE_SETTINGS"] = str(root / "settings.json")
         os.environ["NOVELFORGE_PROJECTS"] = str(root / "projects")
-        from novelforge.config import settings, projects_root
+        from novelforge.config import settings, projects_root, resource_root
         from novelforge.project import Project
         from novelforge import docxio
         from novelforge.ui.app import App
@@ -27,6 +27,7 @@ def smoke():
             assert document.testzip() is None
         settings.update({"last_project": str(project.root), "backup_on_open": False, "backup_on_close": True})
         before = {p:p.read_bytes() for p in project.root.rglob("*.docx")}
+        assert (resource_root()/"docs"/"USER_GUIDE.md").is_file(), "Offline user guide is not bundled"
         app = App()
         errors = []
         def on_error(exc, value, tb):
@@ -37,6 +38,11 @@ def smoke():
             try:
                 assert app.winfo_exists() and app.winfo_width() > 100
                 assert app.project and app.project.root == project.root
+                app.cmd_readme()
+                app.update_idletasks()
+                guide = next(w for w in app.winfo_children() if hasattr(w,"title") and w.title()=="NovelForge User Guide")
+                assert "Quick start" in guide._body and "Install and launch" in guide._body
+                guide.destroy()
                 app.on_close()
             except Exception as exc:
                 errors.append(repr(exc))

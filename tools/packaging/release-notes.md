@@ -1,14 +1,16 @@
-## NovelForge 2.4.0
+## NovelForge 2.5.0
 
-A manuscript-safety and workflow reliability release. Collision-safe structural moves and undo/redo, more faithful ordinary Word saves, explicit read-only preview for complex Word files, complete export preflight that refuses missing or unreadable included scenes, exact search result navigation, keyboard improvements, reliable outline and timeline updates, consistent research/idea links, and manual filing of ideas. The professional monochrome workspace, local DOCX format, approved N-book logo and existing theme preferences remain intact.
+A refined writing workspace with a professional monochrome theme, clearer navigation and scalable native controls. Windows starts maximized even if a previous installation remembered a small window; work-area queries follow the active monitor. An optional first-run six-step tour and full offline user guide are included, with a separate illustrated guide on the website.
 
-### Desktop packages and updates
-- **Windows x64 EXE** — portable, unsigned, no Python required. ZIP contains the same executable. The optional manually confirmed checksum-verified updater retains the old executable for recovery and refuses installation when work cannot be saved.
-- **macOS 15 Apple Silicon and Intel** — separate native GUI bundles with runtime included; not notarized. Use the version matching your processor. Help → Check for Updates can verify and save a matching ZIP, but installation is manual.
-- **Ubuntu 22.04 x64 Linux** — bundled native application archive. The optional update check can verify and save the matching archive, not install it.
+### Manuscript reliability
+Alternative scene drafts are parked and switched through verified atomic copies, with collision protection and recoverable Trash. Failed or incomplete backup inputs are reported, leaving earlier valid backups intact. Binder Trash refuses locked/shared/external paths and rolls back failed moves rather than dropping manuscript references. Existing DOCX paths, project metadata, preferences and prior backups remain local. Complex rich Word documents can still be edited externally without destructive conversion.
+
+### Native desktop packages
+- **Windows x64 EXE / ZIP** — portable, unsigned, no Python required. The optional checksum-verified updater asks before replacing the EXE and retains the previous binary. The actual public 2.3.1 to 2.4.0 production helper transition was verified on a disposable Windows novel with unchanged manuscript/preferences.
+- **macOS 15 Apple Silicon and Intel** — separate native GUI bundles, not Developer-signed or notarized. Optional update check downloads a matching verified archive; installation is manual.
+- **Ubuntu 22.04 x64 Linux** — bundled native application archive. The optional update check verifies and saves the archive without installing it.
 - **SHA256SUMS.txt** — checksums of all five exact tested assets.
 
-The packages are built on their named platforms, smoke-tested with synthetic Word manuscripts and checked against unit/native regressions. No account, cloud, AI or mandatory network access. Complex styled Word files can still be edited externally; NovelForge does not claim full rich-text editing.
+The packages are built on their named native platforms and smoke-tested against isolated synthetic Word manuscripts. No account, cloud, telemetry or AI is needed. Keep a separate backup before installing any update. Do not disable OS security protections.
 
-### Upgrading
-Back up and close your projects. On Windows, keep the executable in its permanent writable folder and preserve Projects and settings beside it. On Mac/Linux, retain the old app until the extracted new package opens; your data remains in the user data folder (see the bundled README). Do not bypass operating-system security protections.
+[Illustrated user guide](https://goodbyte-studio.github.io/NovelForge/guide/) · [Download page](https://goodbyte-studio.github.io/NovelForge/download/)

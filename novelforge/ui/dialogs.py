@@ -84,7 +84,7 @@ class Dialog(tk.Toplevel):
         ttk.Button(parent, text="Cancel", command=self.on_cancel).grid(
             row=0, column=0, padx=(0, 6)
         )
-        ok = ttk.Button(parent, text="OK", command=self.on_ok)
+        ok = ttk.Button(parent, text="OK", style="Accent.TButton", command=self.on_ok)
         ok.grid(row=0, column=1)
         self.bind("<Return>", lambda _e: self.on_ok())
 
@@ -368,13 +368,18 @@ class PreferencesDialog(Dialog):
         parent.rowconfigure(0, weight=1)
         body = scroll.body
         body.columnconfigure(1, weight=1)
-        row = 0
+        ttk.Label(body, text="Preferences", style="Title.TLabel").grid(
+            row=0, column=0, columnspan=2, sticky="w", pady=(2, 4))
+        ttk.Label(body, text="Writing, manuscript output and local recovery settings.",
+                  style="Hint.TLabel", wraplength=460).grid(
+            row=1, column=0, columnspan=2, sticky="w", pady=(0, 10))
+        row = 2
 
         def add(label: str, key: str, values: Optional[Sequence] = None,
                 width: int = 20) -> None:
             nonlocal row
-            ttk.Label(body, text=label).grid(row=row, column=0, sticky="w",
-                                            padx=(2, 8), pady=3)
+            ttk.Label(body, text=label, wraplength=230, justify="left").grid(
+                row=row, column=0, sticky="w", padx=(2, 12), pady=4)
             current = settings[key]
             if isinstance(current, bool):
                 var: tk.Variable = tk.BooleanVar(value=current)
@@ -710,12 +715,14 @@ class SearchWindow(tk.Toplevel):
         top.grid(row=0, column=0, sticky="ew")
         top.columnconfigure(0, weight=1)
 
+        ttk.Label(top, text="Find in project", style="Title.TLabel").grid(
+            row=0, column=0, columnspan=2, sticky="w", pady=(0, 8))
         self.query = tk.StringVar()
         entry = ttk.Entry(top, textvariable=self.query)
-        entry.grid(row=0, column=0, sticky="ew")
+        entry.grid(row=1, column=0, sticky="ew")
         entry.bind("<Return>", lambda _e: self.run())
-        ttk.Button(top, text="Find", command=self.run).grid(
-            row=0, column=1, padx=(6, 0))
+        ttk.Button(top, text="Find", style="Accent.TButton", command=self.run).grid(
+            row=1, column=1, padx=(6, 0))
 
         self.summary = ttk.Label(container, text="Searches scene prose, "
                                                 "character sheets and notes.",
@@ -725,23 +732,25 @@ class SearchWindow(tk.Toplevel):
         columns = ("kind", "name", "snippet")
         self.tree = ttk.Treeview(container, columns=columns, show="headings",
                                  height=18, selectmode="browse")
-        for key, label, width in (("kind", "Where", 100),
-                                  ("name", "Item", 200),
-                                  ("snippet", "Match", 520)):
+        for key, label, width in (("kind", "Type", 90),
+                                  ("name", "Item / location", 295),
+                                  ("snippet", "Match", 460)):
             self.tree.heading(key, text=label)
-            self.tree.column(key, width=width, anchor="w",
+            self.tree.column(key, width=width, minwidth=80, anchor="w",
                              stretch=(key == "snippet"))
         self.tree.grid(row=2, column=0, sticky="nsew")
         scrollbar = AutoScrollbar(container, orient="vertical",
                                   command=self.tree.yview)
-        self.tree.configure(yscrollcommand=scrollbar.set)
+        hbar = AutoScrollbar(container, orient="horizontal", command=self.tree.xview)
+        self.tree.configure(yscrollcommand=scrollbar.set, xscrollcommand=hbar.set)
         scrollbar.grid(row=2, column=1, sticky="ns")
+        hbar.grid(row=3, column=0, sticky="ew")
         self.tree.bind("<Double-1>", self._open_selected)
         self.tree.bind("<Return>", self._open_selected)
         self.tree.bind("<<TreeviewSelect>>", self._update_open_button)
 
         controls = ttk.Frame(container)
-        controls.grid(row=3, column=0, sticky="e", pady=(8, 0))
+        controls.grid(row=4, column=0, sticky="e", pady=(8, 0))
         self.open_button = ttk.Button(controls, text="Open selected result",
                                       style="Accent.TButton", state="disabled",
                                       command=self._open_selected)
@@ -765,7 +774,7 @@ class SearchWindow(tk.Toplevel):
         for hit in results:
             # Display chapter/type context without making a human title the
             # identifier. Duplicate labels can still open their exact rows.
-            label = f"{hit.context} / {hit.name}" if hit.context != hit.kind else hit.name
+            label = f"{hit.name}  ·  {hit.context}" if hit.context != hit.kind else hit.name
             self.tree.insert("", "end", iid=hit.binder_id,
                              values=(hit.kind, label, hit.snippet))
         if results:
@@ -1318,7 +1327,7 @@ class TimelineWindow(tk.Toplevel):
 
         bar = ttk.Frame(container)
         bar.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(8, 0))
-        ttk.Button(bar, text="Add event", command=self._add).grid(row=0, column=0)
+        ttk.Button(bar, text="Add event", style="Accent.TButton", command=self._add).grid(row=0, column=0)
         ttk.Button(bar, text="Edit", command=self._edit).grid(
             row=0, column=1, padx=4)
         ttk.Button(bar, text="Delete", command=self._delete).grid(row=0, column=2)

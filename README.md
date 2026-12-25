@@ -44,6 +44,10 @@ new text file without modifying your manuscript. See the
 
 ---
 
+## User guide
+
+**[Read the illustrated user manual](docs/USER_GUIDE.md)** or use the [website guide](https://goodbyte-studio.github.io/NovelForge/guide/). Start with installation and your first scene, then learn planning, maps, backups, exports, and troubleshooting.
+
 ## Contents
 
 - [The first five minutes](#the-first-five-minutes)
@@ -122,7 +126,7 @@ No AI, no telemetry, no login, no subscription. MIT licensed.
 
 ## Find your way around
 
-The **File** menu groups open/save, backup, restore and project settings; deleted documents are in **File → Open Project Trash**. **Edit** holds Undo, Redo, Find and Replace. **Manuscript** contains draft versions, importing and compiling, and exports. **Tools** groups writing checks, revision, statistics and project health. **Planning** groups outline frameworks, corkboard, story relationships and maps. **View** controls the binder, inspector, focus modes, text size and theme. Use **Help → Keyboard Shortcuts** or the command palette to find commands quickly. About NovelForge credits Goodbyte Studios. **Help → Check for Updates** is optional and manual: it checks the official GitHub release, asks before downloading or installing a verified Windows portable update, and preserves the previous executable. Packaged macOS and Linux builds can download their matching verified archive to your chosen folder; installation stays manual. Source and unsupported-platform installs use the official release page. Writing remains offline, and manuscript files are not uploaded.
+The **File** menu groups open/save, backup, restore and project settings; deleted documents are in **File → Open Project Trash**. **Edit** holds Undo, Redo, Find and Replace. **Manuscript** contains draft versions, importing and compiling, and exports. **Tools** groups writing checks, revision, statistics and project health. **Planning** groups outline frameworks, corkboard, story relationships and maps. **View** controls the binder, inspector, focus modes, text size and theme. Use **Help → Keyboard Shortcuts** or the command palette to find commands quickly. About NovelForge credits Goodbyte Studios. The app opens maximized, including existing installs with previously saved small window sizes. Help → Startup Guide offers a short optional first-run tour, and Help → User Guide opens the full bundled manual offline. The [illustrated online guide](https://goodbyte-studio.github.io/NovelForge/guide/) is optional. **Help → Check for Updates** is optional and manual: it checks the official GitHub release, asks before downloading or installing a verified Windows portable update, and preserves the previous executable. Packaged macOS and Linux builds can download their matching verified archive to your chosen folder; installation stays manual. Source and unsupported-platform installs use the official release page. Writing remains offline, and manuscript files are not uploaded.
 
 ## The first five minutes
 
@@ -793,9 +797,9 @@ word count read in.
 
 Native packages contain the runtime and dependencies. Download the exact package for your CPU and OS from the official release:
 
-- Windows x64: `NovelForge-2.4.0-Windows-x64.exe` or ZIP. The portable app stores Projects and preferences beside the EXE.
-- macOS 15: `NovelForge-2.4.0-macOS15-arm64.zip` for Apple Silicon, or `NovelForge-2.4.0-macOS15-x64.zip` for Intel. Extract with Archive Utility. The .app is not Apple Developer-signed or notarized and may be blocked; do not disable macOS security protections. Data lives in `~/Library/Application Support/NovelForge/`.
-- Linux x64: `NovelForge-2.4.0-Linux-x64-Ubuntu22.04.tar.gz`. Extract and run `NovelForge/NovelForge` on a graphical desktop. Built against Ubuntu 22.04; older distributions and other architectures are not verified. Data lives in `$XDG_DATA_HOME/NovelForge/` or `~/.local/share/NovelForge/`.
+- Windows x64: `NovelForge-2.5.0-Windows-x64.exe` or ZIP. The portable app stores Projects and preferences beside the EXE.
+- macOS 15: `NovelForge-2.5.0-macOS15-arm64.zip` for Apple Silicon, or `NovelForge-2.5.0-macOS15-x64.zip` for Intel. Extract with Archive Utility. The .app is not Apple Developer-signed or notarized and may be blocked; do not disable macOS security protections. Data lives in `~/Library/Application Support/NovelForge/`.
+- Linux x64: `NovelForge-2.5.0-Linux-x64-Ubuntu22.04.tar.gz`. Extract and run `NovelForge/NovelForge` on a graphical desktop. Built against Ubuntu 22.04; older distributions and other architectures are not verified. Data lives in `$XDG_DATA_HOME/NovelForge/` or `~/.local/share/NovelForge/`.
 
 Move or copy a complete project folder with backups, then open it with File → Open Novel. Source-code users need Python, Tkinter and the following dependencies.
 

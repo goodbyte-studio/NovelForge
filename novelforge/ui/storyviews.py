@@ -1095,7 +1095,7 @@ class DraftsDialog(Dialog):
             return
         if not messagebox.askyesno(
             "Delete draft",
-            f"Delete the draft '{name}'? Its text goes with it.",
+            f"Move the draft '{name}' to the project Trash? Its Word file can be recovered there.",
             parent=self,
         ):
             return

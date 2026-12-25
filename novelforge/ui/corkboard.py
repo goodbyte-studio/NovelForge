@@ -92,12 +92,13 @@ class Corkboard(tk.Toplevel):
         ]):
             # Natural width: seven fixed 13-character buttons left the info
             # label at the end no room on a scaled display.
-            ttk.Button(bar, text=label, command=command, width=0).grid(
+            ttk.Button(bar, text=label, command=command, width=0,
+                       style="Accent.TButton" if label == "Open scene" else "Compact.TButton").grid(
                 row=0, column=index, padx=2)
 
-        self.info = ttk.Label(bar, text="", style="Status.TLabel", anchor="e")
-        self.info.grid(row=0, column=9, sticky="e", padx=(10, 0))
-        bar.columnconfigure(9, weight=1)
+        self.info = ttk.Label(bar, text="", style="Status.TLabel", anchor="w")
+        self.info.grid(row=1, column=0, columnspan=7, sticky="w", pady=(6, 0), padx=2)
+        bar.columnconfigure(7, weight=1)
 
         wrap = ttk.Frame(root)
         wrap.grid(row=1, column=0, sticky="nsew")

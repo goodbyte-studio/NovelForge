@@ -29,7 +29,7 @@ jobs:
           python tools/build_site.py --check
       - name: Render actual updated UI using a synthetic novel
         if: always()
-        run: python tools/uishots/run.py --out review-shots --themes monochrome --quick --client-only
+        run: python tools/uishots/run.py --out review-shots --themes monochrome --welcome --client-only
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -39,8 +39,10 @@ jobs:
           retention-days: 14
       - name: Build native one-file executable
         run: |
-          python -m PyInstaller --noconfirm --clean --onefile --windowed --noupx --paths . --name NovelForge --icon brand/icon.ico --manifest tools/packaging/novelforge.manifest --add-data "brand/icon.png;brand" --add-data "README.md;." --collect-data docx tools/packaging/launch.py
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --noupx --paths . --name NovelForge --icon brand/icon.ico --manifest tools/packaging/novelforge.manifest --add-data "brand/icon.png;brand" --add-data "README.md;." --add-data "docs/USER_GUIDE.md;docs" --collect-data docx tools/packaging/launch.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $guide = pyi-archive_viewer -l dist/NovelForge.exe | Select-String -Pattern 'docs[\\/]+USER_GUIDE\.md'
+          if (!$guide) { throw "Offline User Guide is missing from the Windows executable" }
           Get-Item dist/NovelForge.exe | Select-Object Name, Length
           Get-AuthenticodeSignature dist/NovelForge.exe | Select-Object Status
       - name: Test the real executable on isolated synthetic manuscripts
@@ -52,7 +54,7 @@ jobs:
         run: |
           $old = (Resolve-Path dist/NovelForge.exe).Path
           $fixtureOldDir = Join-Path $env:RUNNER_TEMP "novelforge-fixture-old"
-          python -m PyInstaller --noconfirm --clean --onefile --windowed --noupx --paths . --name NovelForgeFixture --distpath $fixtureOldDir --icon brand/icon.ico --manifest tools/packaging/novelforge.manifest --add-data "brand/icon.png;brand" --add-data "README.md;." --collect-data docx tools/packaging/test_update_launcher.py
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --noupx --paths . --name NovelForgeFixture --distpath $fixtureOldDir --icon brand/icon.ico --manifest tools/packaging/novelforge.manifest --add-data "brand/icon.png;brand" --add-data "README.md;." --add-data "docs/USER_GUIDE.md;docs" --collect-data docx tools/packaging/test_update_launcher.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $nextArchive = Join-Path $env:RUNNER_TEMP "novelforge-next-only.zip"
           $nextRoot = Join-Path $env:RUNNER_TEMP "novelforge-next-only"
@@ -63,9 +65,9 @@ jobs:
           try {
             python -c "from pathlib import Path; import novelforge; p=Path('novelforge/__init__.py'); old=novelforge.APP_VERSION; a,b,c=map(int,old.split('.')); p.write_text(p.read_text(encoding='utf-8').replace('APP_VERSION = '+chr(34)+old+chr(34),'APP_VERSION = '+chr(34)+f'{a}.{b}.{c+1}'+chr(34)),encoding='utf-8')"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            python -m PyInstaller --noconfirm --clean --onefile --windowed --noupx --paths . --name NovelForge --icon brand/icon.ico --manifest tools/packaging/novelforge.manifest --add-data "brand/icon.png;brand" --add-data "README.md;." --collect-data docx tools/packaging/launch.py
+            python -m PyInstaller --noconfirm --clean --onefile --windowed --noupx --paths . --name NovelForge --icon brand/icon.ico --manifest tools/packaging/novelforge.manifest --add-data "brand/icon.png;brand" --add-data "README.md;." --add-data "docs/USER_GUIDE.md;docs" --collect-data docx tools/packaging/launch.py
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            python -m PyInstaller --noconfirm --clean --onefile --windowed --noupx --paths . --name NovelForgeFixture --icon brand/icon.ico --manifest tools/packaging/novelforge.manifest --add-data "brand/icon.png;brand" --add-data "README.md;." --collect-data docx tools/packaging/test_update_launcher.py
+            python -m PyInstaller --noconfirm --clean --onefile --windowed --noupx --paths . --name NovelForgeFixture --icon brand/icon.ico --manifest tools/packaging/novelforge.manifest --add-data "brand/icon.png;brand" --add-data "README.md;." --add-data "docs/USER_GUIDE.md;docs" --collect-data docx tools/packaging/test_update_launcher.py
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } finally { Pop-Location }
           $env:NOVELFORGE_TEST_EXE = $old

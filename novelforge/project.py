@@ -25,6 +25,7 @@ from .atomic import (
     keep_rolling_copy,
     read_json,
     safe_filename,
+    save_via_atomic,
     unique_path,
     write_json_atomic,
 )
@@ -138,14 +139,26 @@ class Project:
         """
         path = Path(path)
         if not path.exists():
-            return None
+            raise ProjectError(f"'{path.name}' is missing. Remove the binder entry without moving files, or recover it first.")
+        target_root = self.root.resolve()
+        resolved = path.resolve()
+        if resolved == target_root or target_root not in resolved.parents:
+            raise ProjectError(f"'{path.name}' is outside the project. Keep its file or move it manually.")
         destination = unique_path(self.folder("trash") / path.name)
         try:
-            shutil.move(str(path), str(destination))
-        except OSError:
-            return None
+            _move_without_replacement(path, destination)
+        except (OSError, shutil.Error) as exc:
+            raise ProjectError(f"Could not move '{path.name}' to Trash: {exc}. Close it in Word and retry.") from exc
         self._file_moves.append((str(path), str(destination)))
         return destination
+
+    def _trash_linked_document(self, entry) -> None:
+        path = self.abs(entry.docx)
+        resolved = path.resolve()
+        for other in (*self.data.scenes, *self.data.entities, *self.data.notes):
+            if other.id != entry.id and other.docx and self.abs(other.docx).resolve() == resolved:
+                raise ProjectError(f"'{path.name}' is shared by another binder entry. Keep its file when removing this entry.")
+        self._trash(path)
 
     def _apply_moves(self, moves: Sequence[Tuple[str, str]],
                      forward: bool) -> None:
@@ -461,6 +474,10 @@ class Project:
         chapter = self.data.chapter(chapter_id)
         if not chapter:
             return
+        if delete_files and not self._action_depth:
+            with self.action("delete chapter"):
+                self.delete_chapter(chapter_id, delete_files=True)
+            return
         for scene in list(self.data.scenes_in(chapter_id)):
             self.delete_scene(scene.id, delete_files=delete_files)
         self.data.chapters = [c for c in self.data.chapters if c.id != chapter_id]
@@ -472,6 +489,12 @@ class Project:
                 # gone to _Trash individually, but anything the writer put in
                 # the folder by hand would otherwise be destroyed outright,
                 # and there would be nothing for undo to restore.
+                # Older relocated/relinked documents may still live in
+                # this physical folder although another binder item owns them.
+                resolved = target.resolve()
+                if any(entry.docx and resolved in self.abs(entry.docx).resolve().parents
+                       for entry in (*self.data.scenes, *self.data.entities, *self.data.notes)):
+                    raise ProjectError("The chapter folder contains documents linked to other binder entries. Keep its files or move those documents first.")
                 self._trash(target)
         self._renumber(self.data.chapters)
         self.mark_dirty()
@@ -599,6 +622,8 @@ class Project:
         if not scene:
             return
         chapter_id = scene.chapter_id
+        if delete_files and scene.docx:
+            self._trash_linked_document(scene)
         self.data.scenes = [s for s in self.data.scenes if s.id != scene_id]
         self._unlink_research_target(scene_id)
         for beat in self.data.beats:
@@ -613,8 +638,6 @@ class Project:
         for event in self.data.events:
             if event.scene_id == scene_id:
                 event.scene_id = ""
-        if delete_files and scene.docx:
-            self._trash(self.abs(scene.docx))
         self._renumber(self.data.scenes_in(chapter_id))
         self.mark_dirty()
 
@@ -761,6 +784,8 @@ class Project:
         entity = self.data.entity(entity_id)
         if not entity:
             return
+        if delete_files and entity.docx:
+            self._trash_linked_document(entity)
         self.data.entities = [e for e in self.data.entities if e.id != entity_id]
         self._unlink_research_target(entity_id)
         # Unlink from every scene that referenced it.
@@ -777,11 +802,6 @@ class Project:
                 event.character_ids.remove(entity_id)
             if event.location_id == entity_id:
                 event.location_id = ""
-        if delete_files and entity.docx:
-            try:
-                self._trash(self.abs(entity.docx))
-            except OSError:
-                pass
         self._renumber(self.data.entities_of(entity.type))
         self.mark_dirty()
 
@@ -890,12 +910,9 @@ class Project:
         note = self.data.note(note_id)
         if not note:
             return
-        self.data.notes = [n for n in self.data.notes if n.id != note_id]
         if delete_files and note.docx:
-            try:
-                self._trash(self.abs(note.docx))
-            except OSError:
-                pass
+            self._trash_linked_document(note)
+        self.data.notes = [n for n in self.data.notes if n.id != note_id]
         self.mark_dirty()
 
     def set_note_links(self, note_id: str, target_ids: Sequence[str]) -> None:
@@ -1041,11 +1058,18 @@ class Project:
         The id is in the folder name so it is unique; the title is in it too
         so the folder is recognisable in Explorer.
         """
-        folder = self.folder("drafts") / safe_filename(
-            f"{scene.title} [{scene.id}]" if scene.title else scene.id,
-            scene.id)
-        if not folder.exists():
-            self._migrate_draft_folder(scene, folder)
+        root = self.folder("drafts")
+        marker = f"[{scene.id}]"
+        # Match the full stable id before using a title. Keep the old folder
+        # where it is across renames; long titles can no longer truncate the id.
+        known = [candidate for candidate in root.iterdir() if candidate.is_dir()
+                 and (candidate.name.endswith(marker) or candidate.name == marker)]
+        if len(known) > 1:
+            raise ProjectError("Multiple draft folders match this scene. Keep both copies and resolve the conflict before changing drafts.")
+        if known:
+            return known[0]
+        folder = root / marker
+        self._migrate_draft_folder(scene, folder)
         folder.mkdir(parents=True, exist_ok=True)
         return folder
 
@@ -1071,16 +1095,16 @@ class Project:
                         and candidate != target:
                     shutil.move(str(candidate), str(target))
                     return
-        except OSError:
-            return
+        except OSError as exc:
+            raise ProjectError(f"Could not locate this scene's draft folder: {exc}") from exc
 
         legacy = drafts / safe_filename(scene.title or scene.id, "Scene")
         if legacy == target or not legacy.is_dir():
             return
         try:
             shutil.copytree(legacy, target)
-        except (OSError, shutil.Error):
-            return
+        except (OSError, shutil.Error) as exc:
+            raise ProjectError(f"Could not copy the legacy draft folder: {exc}") from exc
 
     def _draft_path(self, scene: Scene, name: str) -> Path:
         return self._draft_folder(scene) / f"{safe_filename(name, 'Draft')}.docx"
@@ -1099,60 +1123,101 @@ class Project:
             ["Main"] + list(scene.drafts) + [scene.active_draft or "Main"]
         ))
 
+    def _draft_slot(self, scene: Scene, name: str) -> Path:
+        """Reject existing ambiguous branch names before touching any bytes."""
+        path = self._draft_path(scene, name)
+        collisions = [
+            other for other in self.list_drafts(scene.id)
+            if other != name and safe_filename(other, "Draft").casefold()
+            == safe_filename(name, "Draft").casefold()
+        ]
+        if collisions:
+            raise ProjectError(
+                f"Draft name '{name}' shares a file name with '{collisions[0]}'. "
+                "Resolve the conflicting names in a copy of the project before changing drafts."
+            )
+        return path
+
+    @staticmethod
+    def _copy_draft(source: Path, target: Path, *, new: bool = False) -> None:
+        """Copy real Word bytes through verification and atomic replacement."""
+        source_revision = _disk_revision(source)
+        target_revision = _disk_revision(target)
+        if source_revision is None or not docxio.prose_readable(source):
+            raise ProjectError(f"Draft document '{source.name}' is missing or unreadable.")
+        if new and target_revision is not None:
+            raise ProjectError(f"Draft file '{target.name}' already exists. Keep it or rename it first.")
+        if source.resolve() == target.resolve():
+            raise ProjectError("A draft cannot replace itself.")
+        def check():
+            if (_disk_revision(source) != source_revision
+                    or _disk_revision(target) != target_revision):
+                raise ProjectError("A draft changed on disk during the operation. No replacement was made.")
+        try:
+            save_via_atomic(target, lambda tmp: shutil.copy2(source, tmp), before_swap=check)
+        except OSError as exc:
+            raise ProjectError(f"Could not safely copy draft '{source.name}': {exc}") from exc
+
+    def _commit_draft_choice(self, scene: Scene, name: str, live: Path,
+                             parked: Path, *, add: bool, live_changed: bool) -> None:
+        """Commit active-draft metadata, restoring the parked copy on save failure."""
+        previous = (list(scene.drafts), scene.active_draft, scene.word_count,
+                    scene.docx_mtime, scene.modified)
+        if add:
+            scene.drafts = list(dict.fromkeys(list(scene.drafts) + [name]))
+        scene.active_draft = name
+        scene.word_count = docxio.docx_word_count(live)
+        scene.docx_mtime = docxio.docx_mtime(live)
+        scene.modified = now_iso()
+        self.mark_dirty()
+        try:
+            self.save()
+        except OSError as exc:
+            (scene.drafts, scene.active_draft, scene.word_count,
+             scene.docx_mtime, scene.modified) = previous
+            if live_changed:
+                try:
+                    self._copy_draft(parked, live)
+                    scene.docx_mtime = docxio.docx_mtime(live)
+                except ProjectError as rollback:
+                    raise ProjectError(
+                        f"Could not save the draft selection: {exc}. The original "
+                        f"Word file is still parked at {parked}. Automatic rollback "
+                        f"also failed: {rollback}. Recover that copy before editing."
+                    ) from rollback
+            self.mark_dirty()
+            raise ProjectError(f"Could not save the draft selection: {exc}. The original draft was kept.") from exc
+
     def create_draft(self, scene_id: str, name: str,
                      copy_current: bool = True) -> str:
-        """
-        Start a new branch of a scene.
-
-        `copy_current=True` branches from what is there now, which is what
-        "try something different with this chapter" means. False starts empty,
-        for a genuine rewrite from nothing.
-        """
         scene = self.data.scene(scene_id)
         if not scene:
             raise ProjectError("That scene is no longer in the project.")
         name = (name or "").strip() or "Untitled draft"
-        if name in self.list_drafts(scene_id):
+        if any(name.casefold() == n.casefold() for n in self.list_drafts(scene_id)):
             raise ProjectError(f"'{name}' already exists for this scene.")
-
-        # Park the live text under the branch we are on before leaving it.
-        self._store_draft(scene, scene.active_draft or "Main")
-
-        body = self.scene_text(scene_id) if copy_current else ""
-        docxio.write_prose(
-            self.abs(scene.docx), scene.title, body,
-            font=settings["manuscript_font"],
-            size=settings["manuscript_font_size"],
-            line_spacing=settings["manuscript_line_spacing"],
-            margin=settings["manuscript_margin"],
-            first_line_indent=settings["manuscript_first_line_indent"],
-            synopsis=scene.synopsis,
-        )
-        scene.drafts = list(dict.fromkeys(list(scene.drafts) + [name]))
-        scene.active_draft = name
-        self._store_draft(scene, name)
-        scene.word_count = docxio.word_count(body)
-        scene.docx_mtime = docxio.docx_mtime(self.abs(scene.docx))
-        scene.modified = now_iso()
-        self.mark_dirty()
+        current = scene.active_draft or "Main"
+        target = self._draft_slot(scene, name)
+        if os.path.lexists(target):
+            raise ProjectError(f"A file for '{name}' already exists. Choose a different draft name.")
+        live = self.abs(scene.docx)
+        parked = self._draft_slot(scene, current)
+        # Parking is mandatory. Never replace a live document if a safe copy
+        # could not be made first.
+        self._copy_draft(live, parked)
+        if copy_current:
+            # The source is already the desired document. Retain all Word
+            # formatting and avoid rewriting the live file unnecessarily.
+            self._copy_draft(live, target, new=True)
+        else:
+            # Generate the blank branch off to the side, then atomically swap.
+            if os.path.lexists(target):
+                raise ProjectError("Draft file appeared during creation. Choose another name.")
+            docxio.write_prose(target, scene.title, "", synopsis=scene.synopsis)
+            self._copy_draft(target, live)
+        self._commit_draft_choice(scene, name, live, parked, add=True,
+                                  live_changed=not copy_current)
         return name
-
-    def _store_draft(self, scene: Scene, name: str) -> bool:
-        """
-        Copy the live file into the named branch slot.
-
-        Returns whether the text is now safely parked. The caller must not
-        overwrite the live document unless this said yes - the whole point of
-        parking is that switching away cannot lose what is on screen.
-        """
-        source = self.abs(scene.docx)
-        if not source.exists():
-            return True         # nothing to park
-        try:
-            shutil.copy2(source, self._draft_path(scene, name))
-            return True
-        except OSError:
-            return False
 
     def switch_draft(self, scene_id: str, name: str) -> str:
         scene = self.data.scene(scene_id)
@@ -1164,59 +1229,49 @@ class Project:
         if name not in self.list_drafts(scene_id):
             raise ProjectError(f"'{name}' is not a draft of this scene.")
 
-        if not self._store_draft(scene, current):
+        target = self._draft_slot(scene, name)
+        if not target.is_file() or not docxio.prose_readable(target):
             raise ProjectError(
-                f"Could not park the '{current}' draft, so switching would "
-                f"lose what is on screen. The document may be open in Word - "
-                f"close it and try again."
+                f"Draft '{name}' is missing or unreadable. Recover its Word file before switching. "
+                "The current scene has not been changed."
             )
-        # A copy of what is about to be replaced, in the ordinary version
-        # history, so File > Versions can reach it like any other document.
-        try:
-            from . import backup
-
-            backup.snapshot_document(self, self.abs(scene.docx), scene.title)
-        except Exception:
-            pass
-
-        target = self._draft_path(scene, name)
-        if target.exists():
-            try:
-                shutil.copy2(target, self.abs(scene.docx))
-            except OSError as exc:
-                raise ProjectError(
-                    "Could not switch draft - the document may be open in Word."
-                ) from exc
-        else:
-            # The branch was recorded but its file is gone. Start it empty
-            # rather than silently leaving the previous branch's text in place
-            # and letting the writer think they switched.
-            docxio.write_prose(
-                self.abs(scene.docx), scene.title, "",
-                font=settings["manuscript_font"],
-                size=settings["manuscript_font_size"],
-                line_spacing=settings["manuscript_line_spacing"],
-                margin=settings["manuscript_margin"],
-                first_line_indent=settings["manuscript_first_line_indent"],
-                synopsis=scene.synopsis,
-            )
-        scene.active_draft = name
-        scene.word_count = docxio.docx_word_count(self.abs(scene.docx))
-        scene.docx_mtime = docxio.docx_mtime(self.abs(scene.docx))
-        scene.modified = now_iso()
-        self.mark_dirty()
+        live = self.abs(scene.docx)
+        parked = self._draft_slot(scene, current)
+        self._copy_draft(live, parked)
+        from . import backup
+        backup.snapshot_document(self, live, scene.title)
+        self._copy_draft(target, live)
+        self._commit_draft_choice(scene, name, live, parked, add=False, live_changed=True)
         return name
 
     def delete_draft(self, scene_id: str, name: str) -> None:
         scene = self.data.scene(scene_id)
         if not scene or name == (scene.active_draft or "Main"):
             raise ProjectError("You cannot delete the draft you are working in.")
-        scene.drafts = [d for d in scene.drafts if d != name]
+        if name == "Main":
+            raise ProjectError("Main is the original draft and cannot be deleted.")
+        if name not in self.list_drafts(scene_id):
+            raise ProjectError("That draft does not exist.")
+        path = self._draft_slot(scene, name)
+        if not path.is_file():
+            raise ProjectError("Draft file is missing. Recover it before removing the draft.")
+        destination = unique_path(self.folder("trash") / f"{safe_filename(scene.title, 'Scene')} - {path.name}")
         try:
-            self._draft_path(scene, name).unlink(missing_ok=True)
-        except OSError:
-            pass
+            _move_without_replacement(path, destination)
+        except OSError as exc:
+            raise ProjectError(f"Could not move draft to Trash: {exc}") from exc
+        previous = list(scene.drafts)
+        scene.drafts = [d for d in scene.drafts if d != name]
         self.mark_dirty()
+        try:
+            self.save()
+        except OSError as exc:
+            scene.drafts = previous
+            try:
+                _move_without_replacement(destination, path)
+            except (OSError, ProjectError) as rollback:
+                raise ProjectError(f"Could not save the deletion: {exc}. The draft is safe in Trash at {destination}; rollback failed: {rollback}") from rollback
+            raise ProjectError(f"Could not save the deletion: {exc}. Draft restored.") from exc
 
     def draft_summary(self, scene_id: str) -> List[Tuple[str, int, bool]]:
         """(name, words, is_active) for every branch of a scene."""

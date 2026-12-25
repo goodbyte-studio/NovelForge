@@ -15,6 +15,7 @@ import threading
 import time
 import tkinter as tk
 import unittest
+import webbrowser
 from contextlib import contextmanager
 from tkinter import colorchooser, filedialog, messagebox
 
@@ -179,6 +180,7 @@ class Sandbox:
         if hasattr(os, "startfile"):
             self._patch(os, "startfile", launched("startfile"))
         self._patch(subprocess, "Popen", launched("Popen"))
+        self._patch(webbrowser, "open", launched("webbrowser.open"))
         # Menu walkthrough must never perform real network update checks.
         from novelforge import updater
         self._patch(updater, "check_latest", lambda: None)

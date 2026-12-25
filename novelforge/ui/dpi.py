@@ -77,7 +77,7 @@ def enable_windows_dpi(user32=None, shcore=None, *, platform=None):
 
 
 def initial_window_dpi(root, *, user32=None, platform=None):
-    """Physical DPI of the actual Windows HWND; native Tk metrics elsewhere."""
+    """Effective OS DPI of the actual Windows HWND; native Tk metrics elsewhere."""
     if (platform or sys.platform) == "win32":
         try:
             if user32 is None:
@@ -97,13 +97,55 @@ def initial_window_dpi(root, *, user32=None, platform=None):
     return 96.0
 
 
+def windows_monitor_work_area(window, *, user32=None, platform=None):
+    """Current nearest monitor's work area; None when Win32 is unavailable."""
+    if (platform or sys.platform) != "win32":
+        return None
+
+    class MonitorInfo(ctypes.Structure):
+        _fields_ = [("cbSize", wintypes.DWORD),
+                    ("rcMonitor", wintypes.RECT), ("rcWork", wintypes.RECT),
+                    ("dwFlags", wintypes.DWORD)]
+
+    try:
+        if user32 is None:
+            user32 = ctypes.windll.user32
+        # Newly created tool windows haven't been placed yet. Center them on
+        # their owner's monitor rather than inheriting a default primary screen.
+        owner = getattr(window, "master", None)
+        if owner is not None and not window.winfo_ismapped():
+            window = owner.winfo_toplevel()
+        monitor_from = _signature(user32.MonitorFromWindow,
+                                  [wintypes.HWND, wintypes.DWORD],
+                                  wintypes.HMONITOR)
+        monitor = monitor_from(window.winfo_id(), 2)  # nearest monitor
+        if not monitor:
+            return None
+        info = MonitorInfo(cbSize=ctypes.sizeof(MonitorInfo))
+        get_info = _signature(user32.GetMonitorInfoW,
+                              [wintypes.HMONITOR, ctypes.POINTER(MonitorInfo)],
+                              wintypes.BOOL)
+        if get_info(monitor, ctypes.byref(info)):
+            rect = info.rcWork
+            width, height = rect.right - rect.left, rect.bottom - rect.top
+            if width >= 320 and height >= 240:
+                return rect.left, rect.top, width, height
+    except (AttributeError, OSError, ValueError, TypeError, RuntimeError):
+        pass
+    return None
+
+
 def should_maximize(geometry, state):
-    """Fresh installation opens maximized; explicit older geometry wins."""
-    return state == "zoomed" or (not geometry and state not in ("normal", "zoomed"))
+    """Every desktop launch starts maximized, including legacy settings.
+
+    Keep the saved rectangle as a safe restore-down size, but never use the
+    previous session's normal/minimized state to override this startup rule.
+    """
+    return True
 
 
 def maximize_window(root):
-    """Native maximization, never fullscreen or a taskbar-overlapping guess."""
+    """Use the native maximized state, with a bounded non-kiosk fallback."""
     try:
         root.state("zoomed")
         return True
@@ -112,7 +154,16 @@ def maximize_window(root):
             root.attributes("-zoomed", True)
             return True
         except Exception:
-            return False
+            # Some lightweight Linux window managers and old Tk builds have
+            # neither maximized state. Keep window decorations and fill only
+            # the available client area rather than entering kiosk fullscreen.
+            try:
+                from .widgets import usable_area
+                left, top, width, height = usable_area(root)
+                root.geometry(f"{width}x{height}+{left}+{top}")
+                return True
+            except Exception:
+                return False
 
 
 def current_window_state(root):

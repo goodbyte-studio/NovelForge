@@ -1,9 +1,11 @@
-NOVELFORGE 2.4.0 — WINDOWS x64 PORTABLE
+NOVELFORGE 2.5.0 — WINDOWS x64 PORTABLE
 =====================================
 
 1. Extract this ZIP into a folder where you can write files (for example,
    Documents\NovelForge). Double-click NovelForge.exe. No Python install is
    required. This is the full offline native writing studio, not the web draft.
+   The app opens maximized. Use Help > Startup Guide or Help > User Guide
+   for the optional tour and full bundled offline manual.
 
 2. Projects, novelforge-settings.json and novelforge-session.json are saved
    beside the EXE unless you explicitly configure environment overrides.

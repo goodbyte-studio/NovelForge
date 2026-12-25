@@ -34,6 +34,7 @@ from tools.uishots.clipping import clipped_content  # noqa: E402
 
 from novelforge import config  # noqa: E402
 from novelforge.ui.app import App  # noqa: E402
+from novelforge.ui.widgets import fit_size  # noqa: E402
 
 # Nothing that is not the throwaway install may be read or written.
 inside = str(SANDBOX).lower()
@@ -67,8 +68,15 @@ print(f"safe: theme={config.settings['theme']} scale={app.ui_scale}")
 
 # Fully on a 1366x768 screen: a window hanging off the edge is photographed
 # with black where the screen ends, which looks like a bug and is not.
-app.geometry("1340x680+0+0")
+try:
+    app.state("normal")
+except tk.TclError:
+    pass
+standard_w, standard_h = fit_size(app, 1340, 680)
+app.geometry(f"{standard_w}x{standard_h}+0+0")
 pump(0.5)
+print(f"  standard actual client {app.winfo_width()}x{app.winfo_height()} on display "
+      f"{app.winfo_screenwidth()}x{app.winfo_screenheight()}")
 
 
 def snap(name, widget=None):
@@ -85,6 +93,11 @@ def window_shot(name, opener, delay_ms=900):
         for w in app.winfo_children():
             if isinstance(w, tk.Toplevel) and w not in before:
                 try:
+                    if name == "win-search":
+                        # Genuine search results from the seeded fictional novel.
+                        w.query.set("Kessa")
+                        w.run()
+                        w.update_idletasks()
                     snap(name, w)
                     found = clipped_content(w)
                     if found:
@@ -106,7 +119,20 @@ def window_shot(name, opener, delay_ms=900):
 
 
 if EMPTY:
+    guide = getattr(app, "startup_guide", None)
+    assert guide is not None and guide.winfo_exists(), "first-run guide did not open"
+    pump(0.4)
+    snap("startup-guide-welcome", guide)
+    guide.next(); guide.next()
+    pump(0.3)
+    snap("startup-guide-planning", guide)
+    guide.dismiss()
+    pump(0.2)
     snap("main-welcome")
+    width, height = app.minsize()
+    app.geometry(f"{width}x{max(height, 600)}+0+0")
+    pump(0.8)
+    snap("main-welcome-compact")
 else:
     first = next(s for s in app.project.data.scenes if s.word_count)
     app.tree.selection_set(f"scene:{first.id}")
@@ -139,6 +165,7 @@ else:
         ("win-storygraph", app.cmd_story_graph),
         ("win-search", app.cmd_search),
         ("win-shortcuts", app.cmd_shortcuts),
+        ("win-user-guide", app.cmd_readme),
         ("win-diagnostics", lambda: app.cmd_diagnostics("scene")),
         ("win-map", app.cmd_map_editor),
     ]

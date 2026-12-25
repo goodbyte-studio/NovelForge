@@ -41,7 +41,7 @@ _version = re.search(r'^APP_VERSION = "([0-9]+\.[0-9]+\.[0-9]+)"$', (ROOT / "nov
 if not _version:
     raise ValueError("Expected a stable APP_VERSION in novelforge/__init__.py")
 VERSION = _version.group(1)
-RELEASED = "2026-12-24"  # deterministic local preview; Pages uses official published_at
+RELEASED = "2026-12-25"  # deterministic local preview; Pages uses official published_at
 NAME = "NovelForge"
 AUTHOR = "Om Abhyankar"
 VERIFICATION = "QoWigTsy_QxyrPABYvUnfKJEMl4INe3RrdUJNUFvf2E"   # Google Search Console
@@ -66,6 +66,10 @@ PAGES: List[Dict] = [
                      "rivers, forests, roads and named towns. Edit it by hand, export PNG, "
                      "SVG or Word.",
          image="assets/maps/map-classic.jpg"),
+    dict(slug="guide", path="guide/", nav="Guide", priority="0.9", freq="monthly",
+         title="NovelForge User Guide | Write, Plan and Export a Novel",
+         description="Step-by-step NovelForge manual for Windows, macOS and Linux: write scenes, build worlds, use maps, recover backups, and compile your manuscript.",
+         image="assets/guide/editor.png"),
     dict(slug="compare", path="compare/", nav="Compare", priority="0.8", freq="monthly",
          title="NovelForge vs Scrivener, Atticus, Obsidian and Word",
          description="An honest comparison of NovelForge with Scrivener, Atticus, Obsidian "
@@ -349,7 +353,7 @@ def footer(page: Dict, root: Optional[str] = None) -> str:
         <p>Free, open-source novel writing software for Windows, macOS and Linux. Your book stays in real Word files on your own disk.</p>
       </div>
       <div><h4>Product</h4>{link("features", "Features")}{link("map-maker", "Fantasy map maker")}{link("download", "Download")}{link("changelog", "Changelog")}</div>
-      <div><h4>Learn</h4>{link("compare", "Compare with Scrivener and others")}{link("faq", "Questions and answers")}<a href="{root}llms.txt">llms.txt</a></div>
+      <div><h4>Learn</h4>{link("guide", "User guide")}{link("compare", "Compare with Scrivener and others")}{link("faq", "Questions and answers")}<a href="{root}llms.txt">llms.txt</a></div>
       <div><h4>Project</h4><a href="{REPO}" rel="noopener">Source on GitHub</a><a href="{REPO}/issues" rel="noopener">Report an issue</a><a href="{REPO}/blob/main/CONTRIBUTING.md" rel="noopener">Contribute</a><a href="{REPO}/blob/main/LICENSE" rel="noopener">MIT licence</a>{link("support", "Support the project")}</div>
     </div>
     <p class="foot-fine">NovelForge {VERSION} &middot; free and open source &middot; built by {AUTHOR} &middot; no cookies, no tracking.</p>
@@ -402,8 +406,19 @@ def head(page: Dict, jsonld: Dict) -> str:
 </script>"""
 
 
+def page_fragment(page: Dict) -> str:
+    if page["slug"] == "guide":
+        # Import works both as a script and from tests.
+        if __package__:
+            from .guide_markdown import render_guide
+        else:
+            from guide_markdown import render_guide
+        return render_guide((ROOT / "docs" / "USER_GUIDE.md").read_text(encoding="utf-8"))
+    return read(f"pages/{page['slug']}.html")
+
+
 def render(page: Dict) -> str:
-    body = size_images(fill(read(f"pages/{page['slug']}.html"), page))
+    body = size_images(fill(page_fragment(page), page))
     graph = base_graph()
     graph.append(breadcrumbs(page))
     if page["slug"] == "home":
@@ -549,7 +564,7 @@ def llms_full() -> str:
              f"the site itself (version {VERSION}, {RELEASED}).", ""]
     for page in PAGES:
         parts += ["", "---", "", f"<!-- Source: {page_url(page)} -->", "",
-                  to_text(fill(read(f"pages/{page['slug']}.html"), None, root=SITE))]
+                  to_text(fill(page_fragment(page), None, root=SITE))]
     return "\n".join(parts).strip() + "\n"
 
 

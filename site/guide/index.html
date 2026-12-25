@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>document.documentElement.classList.add("js");</script>
+<title>NovelForge User Guide | Write, Plan and Export a Novel</title>
+<meta name="description" content="Step-by-step NovelForge manual for Windows, macOS and Linux: write scenes, build worlds, use maps, recover backups, and compile your manuscript.">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<link rel="canonical" href="https://goodbyte-studio.github.io/NovelForge/guide/">
+<meta name="author" content="Om Abhyankar">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:site_name" content="NovelForge">
+<meta property="og:type" content="article">
+<meta property="og:title" content="NovelForge User Guide | Write, Plan and Export a Novel">
+<meta property="og:description" content="Step-by-step NovelForge manual for Windows, macOS and Linux: write scenes, build worlds, use maps, recover backups, and compile your manuscript.">
+<meta property="og:url" content="https://goodbyte-studio.github.io/NovelForge/guide/">
+<meta property="og:image" content="https://goodbyte-studio.github.io/NovelForge/assets/guide/editor.png">
+<meta property="og:image:alt" content="NovelForge, free novel writing software for Windows, macOS and Linux">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NovelForge User Guide | Write, Plan and Export a Novel">
+<meta name="twitter:description" content="Step-by-step NovelForge manual for Windows, macOS and Linux: write scenes, build worlds, use maps, recover backups, and compile your manuscript.">
+<meta name="twitter:image" content="https://goodbyte-studio.github.io/NovelForge/assets/guide/editor.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../assets/brand/favicon-16.png">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="Plain-text summary for language models">
+<link rel="sitemap" type="application/xml" href="../sitemap.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600;7..72,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Person",
+   "@id": "https://goodbyte-studio.github.io/NovelForge/#author",
+   "name": "Om Abhyankar",
+   "url": "https://github.com/goodbyte-studio"
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://goodbyte-studio.github.io/NovelForge/#website",
+   "url": "https://goodbyte-studio.github.io/NovelForge/",
+   "name": "NovelForge",
+   "description": "Free, open-source novel writing software for Windows, macOS and Linux.",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://goodbyte-studio.github.io/NovelForge/#author"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://goodbyte-studio.github.io/NovelForge/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Guide",
+     "item": "https://goodbyte-studio.github.io/NovelForge/guide/"
+    }
+   ]
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://goodbyte-studio.github.io/NovelForge/guide/#webpage",
+   "url": "https://goodbyte-studio.github.io/NovelForge/guide/",
+   "name": "NovelForge User Guide | Write, Plan and Export a Novel",
+   "description": "Step-by-step NovelForge manual for Windows, macOS and Linux: write scenes, build worlds, use maps, recover backups, and compile your manuscript.",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "https://goodbyte-studio.github.io/NovelForge/#website"
+   },
+   "about": {
+    "@id": "https://goodbyte-studio.github.io/NovelForge/#software"
+   },
+   "dateModified": "2026-12-25"
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="nav-brand" href="../" aria-label="NovelForge home">
+      <img src="../assets/brand/icon-96.png" width="24" height="24" alt="" class="nav-logo">
+      <span>Novel<em>Forge</em></span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="../features/">Features</a><a href="../map-maker/">Map Maker</a><a href="../guide/" aria-current="page">Guide</a><a href="../compare/">Compare</a><a href="../download/">Download</a><a href="../faq/">FAQ</a>
+      <a class="nav-gh" href="https://github.com/goodbyte-studio/NovelForge" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="page-hero"><div class="wrap"><div class="crumbs"><a href="../">Home</a><span>/</span>User Guide</div><span class="kicker">Documentation</span><h1 id="novelforge-user-guide">NovelForge user guide</h1><p class="lead">A practical manual for NovelForge 2.4: install the desktop app, start a novel, plan the story, write scenes, protect your work, and export a manuscript. No account, cloud service or AI setup is required. The desktop menus described here are those of 2.4. Screenshots are actual native Windows captures of a synthetic novel from the 2.4.0 baseline (Windows native CI, synthetic content); screen dimensions, theme and later builds may change their appearance.</p><div class="btn-row"><a class="btn btn-primary" href="../download/">Download NovelForge</a><a class="btn" href="https://github.com/goodbyte-studio/NovelForge/blob/main/docs/USER_GUIDE.md">Read on GitHub</a></div></div></div><section><div class="wrap"><ul class="toc" aria-label="Guide contents"><li><a href="#quick-start">Quick start</a></li><li><a href="#install-and-launch">Install and launch</a></li><li><a href="#your-project-and-files">Your project and files</a></li><li><a href="#write-and-organise-scenes">Write and organise scenes</a></li><li><a href="#plan-your-novel">Plan your novel</a></li><li><a href="#build-characters-and-a-story-world">Build characters and a story world</a></li><li><a href="#story-graph-and-continuity">Story graph and continuity</a></li><li><a href="#create-an-illustrated-fantasy-map">Create an illustrated fantasy map</a></li><li><a href="#revise-and-measure-progress">Revise and measure progress</a></li><li><a href="#import-and-compile-your-manuscript">Import and compile your manuscript</a></li><li><a href="#back-up-and-recover-work">Back up and recover work</a></li><li><a href="#preferences-and-updates">Preferences and updates</a></li><li><a href="#keyboard-shortcuts">Keyboard shortcuts</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ul><div class="prose"><h2 id="quick-start">Quick start</h2>
+<ol><li>Download the correct native package from the <a href="https://goodbyte-studio.github.io/NovelForge/download/">official download page</a>.</li><li>Open NovelForge. Choose <strong>Start a new novel</strong> (or <strong>File → New Novel...</strong>).</li><li>Enter a title, optional author and genre, story structure, target word count, daily target and optional deadline. Choose a writable project location and confirm. A project folder and a starter binder are created.</li><li>Expand <strong>Manuscript → Chapter One → Opening Scene</strong> in the binder. Click the scene and type in the editor.</li><li>Press <code>Ctrl+S</code> to save. Use <strong>File → Open Project Folder</strong> to see the actual Word documents. Choose <strong>File → Back Up Now</strong> before making structural changes.</li></ol>
+<p>The binder is your book&#x27;s navigation, the middle pane is its workspace, and the optional inspector shows scene metadata, synopsis and links. Select a scene to write; select a reference sheet to read its filled fields. Use <strong>View → Toggle Binder</strong> and <strong>View → Toggle Inspector</strong> to make more room.</p>
+<figure class="shot"><img width="1024" height="697" src="../assets/guide/editor.png" loading="lazy" alt="NovelForge manuscript workspace showing the chapter binder, scene editor and writing page."></figure>
+<p><em>Figure 1. Actual 2.4.0 Windows desktop capture with a synthetic example novel.</em></p>
+<figure class="shot"><img width="1024" height="697" src="../assets/guide/welcome.png" loading="lazy" alt="Native first-run welcome screen with Start a new novel and Open an existing novel buttons."></figure>
+<h3 id="optional-startup-tour">Optional startup tour</h3>
+<p>On newer builds that include the Startup Guide, a fresh launch offers a six-page introduction. Use <strong>Next</strong> and <strong>Previous</strong> to browse it, <strong>Skip</strong> to dismiss it, or <strong>Start writing</strong> on the final page. Escape or closing the guide also dismisses it. Existing projects open as usual. You can replay the tour through <strong>Help → Startup Guide</strong> whenever you want.</p>
+<figure class="shot"><img width="706" height="519" src="../assets/guide/startup-tour.png" loading="lazy" alt="Native Windows startup guide opening page with navigation controls."></figure>
+<p><em>Actual Windows capture from the startup-guide review build, not the 2.4.0 baseline.</em></p>
+<figure class="shot"><img width="706" height="519" src="../assets/guide/startup-plan.png" loading="lazy" alt="Native Windows startup guide planning page showing the planning commands."></figure>
+<h2 id="install-and-launch">Install and launch</h2>
+<h3 id="windows-x64">Windows x64</h3>
+<ul><li>Download the portable Windows EXE, or extract the Windows ZIP into a folder where you have write access, such as Documents/NovelForge.</li><li>Launch the executable. The ZIP&#x27;s executable is named NovelForge.exe; a standalone release EXE includes its version in the filename. No separate Python installation is required.</li><li>The program is unsigned. Verify the SHA-256 value against the official release checksum before opening a downloaded file. Do not disable Windows security protections. If your organisation blocks unsigned applications, contact its administrator.</li></ul>
+<h3 id="macos">macOS</h3>
+<ul><li>For macOS 15, choose the arm64 ZIP for Apple Silicon or the x64 ZIP for Intel. Check <strong>About This Mac</strong> if you are not sure.</li><li>Extract the archive with Archive Utility and open NovelForge.app. The native package contains its runtime.</li><li>The app is not Apple Developer-signed or notarized and macOS may block it; do not turn off macOS security protections. If it cannot be opened, use a trusted source installation appropriate to your system or wait for a signed release.</li></ul>
+<h3 id="linux">Linux</h3>
+<ul><li>Download the Linux x64 Ubuntu 22.04 archive. Extract it to a writable directory and run NovelForge/NovelForge on a graphical desktop.</li><li>The package was built against Ubuntu 22.04 system libraries; older distributions and other architectures are not verified. There is no need to install Python separately for this package.</li></ul>
+<p>For developers or people who prefer a source installation, see the <a href="https://github.com/goodbyte-studio/NovelForge#requirements">source requirements</a>. The source version needs Python 3.13+, Tkinter, python-docx and Pillow.</p>
+<h2 id="your-project-and-files">Your project and files</h2>
+<p>A novel is a folder, not an inaccessible database. It contains <code>project.json</code> for the binder order and planning links, numbered folders for scenes, references and notes, and additional folders such as <code>_Compiled</code>, <code>_Drafts</code>, <code>_Snapshots</code>, <code>_Backups</code> and <code>_Trash</code> when used.</p>
+<ul><li>Windows portable: Projects and preferences are normally beside the EXE.</li><li>Packaged macOS: <code>~/Library/Application Support/NovelForge/</code>.</li><li>Packaged Linux: <code>$XDG_DATA_HOME/NovelForge/</code> or <code>~/.local/share/NovelForge/</code>.</li><li>A custom project location chosen during creation can be elsewhere. <strong>File → Open Project Folder</strong> opens the active novel&#x27;s real location.</li></ul>
+<p>To reopen a novel, choose <strong>File → Open Novel...</strong> and select the existing project folder containing project.json. <strong>File → Open Recent</strong> lists recent projects. To move a project, close NovelForge and Word, copy the entire folder (including backups), then open the copy and verify it with F4. Do not move individual scene files by hand to rearrange the binder. Relative document paths are portable; a link to a missing absolute Windows drive may need relinking on another system.</p>
+<h2 id="write-and-organise-scenes">Write and organise scenes</h2>
+<ol><li>Select a chapter and choose <strong>Add → Scene</strong>, or right-click a chapter and select <strong>Add Scene</strong>. Name the scene. Choose <strong>Add → Chapter</strong> when you need another chapter.</li><li>Select the scene. Write prose in the middle pane. Open the inspector to record synopsis, status, POV, story date, location and relevant entities, along with goal/conflict/disaster or reaction/dilemma/decision.</li><li>Save with <code>Ctrl+S</code>; autosave also runs after the configured period of inactivity and when switching away. Wait for a successful save before closing or moving the project.</li><li>Right-click the scene to <strong>Rename...</strong>, <strong>Move Up</strong>, <strong>Move Down</strong> or <strong>Move to Chapter...</strong>. Use the binder or corkboard to rearrange your story instead of manually moving files in Explorer/Finder.</li><li>Use <strong>View → Distraction Free (hide side panes)</strong> (F12) for writing, F11 to dim other paragraphs, or <strong>Ghost Mode (hide what you type)</strong> to draft without watching the prose. Turn Ghost Mode off to read it again.</li></ol>
+<figure class="shot"><img width="1024" height="697" src="../assets/guide/inspector.png" loading="lazy" alt="Actual 2.4.0 Windows capture of a scene inspector next to manuscript text and the chapter binder."></figure>
+<p><em>Figure 2. Actual 2.4.0 Windows capture illustrating scene metadata and the writing area.</em></p>
+<h3 id="work-in-microsoft-word">Work in Microsoft Word</h3>
+<p>Right-click a scene and choose <strong>Open in Word</strong>, or double-click a supported document in the binder. Save and close it in your external DOCX editor before continuing to edit the same scene in NovelForge. Use <strong>File → Reload from Word</strong> (F2) to refresh. If Word changes the on-disk document while NovelForge has unsaved prose, NovelForge refuses the conflicting overwrite: use <strong>File → Save Unsaved Prose Copy...</strong> to keep your text independently, then reconcile the two versions in Word. Do not force a conflicting write.</p>
+<p>The built-in editor is for straightforward manuscript prose. A DOCX containing complex formatting, tables, embedded objects or unsupported structures may open read-only to preserve those contents. Edit such a file in Word. The original source DOCX is distinct from a compiled manuscript, whose output formatting is deliberately normalised.</p>
+<h3 id="search-and-revision">Search and revision</h3>
+<figure class="shot"><img width="940" height="560" src="../assets/guide/search.png" loading="lazy" alt="Native Find in Project window with search input and results list."></figure>
+<ul><li>Choose <strong>Edit → Find in Project...</strong> (<code>Ctrl+F</code>), type at least two characters, and press <strong>Find</strong>. Select a row and choose <strong>Open selected result</strong>, double-click or press Enter. Results include their chapter/type context.</li><li>Use <strong>Edit → Find and Replace...</strong> for deliberate edits; choose the Look in scopes, set Whole words only and Match case as needed, then click Preview. Review the results before Replace All. Back up first. Complex read-only Word documents should be edited externally.</li><li>Typing undo is <code>Ctrl+Z</code> while the editor has focus. <strong>Edit → Undo</strong> or <code>Ctrl+Alt+Z</code> undoes a structural project change. <strong>Edit → Redo</strong> restores an undone change where available.</li><li>Right-click a scene → <strong>Drafts...</strong> for a deliberate alternate version. Name the alternate and switch drafts as needed. Compile and search use the currently active draft.</li><li>Right-click a scene → <strong>Versions...</strong> for saved historical versions rather than alternate drafts. Check the timestamp and restore only after reviewing the version you need.</li></ul>
+<h2 id="plan-your-novel">Plan your novel</h2>
+<h3 id="outline-and-corkboard">Outline and corkboard</h3>
+<p>Choose <strong>Planning → Outline &amp; Beats...</strong> (<code>Ctrl+L</code>). Select your desired framework in the outline or <strong>Planning → Story Structure</strong>. Nine frameworks are available: Three-Act, Save the Cat, Snowflake, Seven-Point, Story Circle, Hero&#x27;s Journey, Romancing the Beat, Mystery/Crime and Freytag. Fill in the beats; target-word markers are suggestions. Switching frameworks preserves their separately stored answers.</p>
+<figure class="shot"><img width="992" height="660" src="../assets/guide/outline.png" loading="lazy" alt="Actual 2.4.0 Windows capture of the outline window with framework beats and answers."></figure>
+<p><em>Figure 3. Actual 2.4.0 Windows capture of the outline workspace.</em></p>
+<p>Open <strong>Planning → Corkboard...</strong> (<code>Ctrl+K</code>) for scene index cards grouped by chapter. Drag a card onto another to reorder, or onto a chapter heading to move it. Double-click a card to edit scene information. Check the resulting binder order before compiling.</p>
+<figure class="shot"><img width="992" height="665" src="../assets/guide/corkboard.png" loading="lazy" alt="Actual 2.4.0 application screenshot of the corkboard displaying colour-coded scene cards by chapter."></figure>
+<p><em>Figure 4. Actual 2.4.0 Windows capture of the scene corkboard.</em></p>
+<h3 id="ideas-timeline-and-structure">Ideas, timeline and structure</h3>
+<ul><li><strong>Planning → Idea Inbox...</strong> (<code>Ctrl+I</code>): capture an idea, then select it to inspect suggested links. File it against a scene or character, create a research note, or keep it in the inbox until ready. Suggestions are local word matching, not AI.</li><li><strong>Planning → Timeline...</strong> (<code>Ctrl+T</code>): add an event with name, story date and description. Dates are free text, and numeric portions help sort events; be consistent with invented calendars and check the sequence.</li><li><strong>Planning → Chapter Map...</strong> (<code>Ctrl+Shift+M</code>): select a saved map, then move through the chapter slider to inspect estimated character locations, routes, mentioned places and untouched map pins.</li><li>In a scene inspector, write a goal, conflict and disaster for action scenes, or a reaction, dilemma and decision for sequel scenes. F8 (Scene Craft Check) flags missing fields or possible value-shift issues. Treat these as prompts, not writing rules.</li></ul>
+<figure class="shot"><img width="992" height="600" src="../assets/guide/timeline.png" loading="lazy" alt="Native Timeline window for story events."></figure>
+<h2 id="build-characters-and-a-story-world">Build characters and a story world</h2>
+<p>Choose <strong>Add</strong> and select a Character, Location, Item, Faction or Plot Thread. Give it a distinct title. The app creates a real, structured DOCX reference sheet. Open the sheet in Word, fill in the fields that matter, and save. Return to NovelForge and reload to see the populated fields. Use <strong>Tools → Rebuild This Sheet from Template</strong> to add supported template fields without deliberately clearing your original entries; back up before modifying a complex external sheet.</p>
+<p>The character template includes identity, appearance, motivation, relationships, arc and the Ghost/Lie/Truth/Want/Need framework. You do not have to complete every box.</p>
+<figure class="shot"><img width="1024" height="697" src="../assets/guide/character.png" loading="lazy" alt="Actual 2.4.0 Windows capture of a character reference sheet with field-value sections."></figure>
+<p><em>Figure 5. Actual 2.4.0 Windows capture of reference sheets.</em></p>
+<p>Use <strong>Add → Research Note</strong> or <strong>Add → Note</strong> for source details, observations and ideas. Right-click the research note and choose <strong>Link to scenes and characters...</strong> so it appears in contextual planning views. Use the existing numbered World Bible and Publishing folders for background and publication preparation.</p>
+<h2 id="story-graph-and-continuity">Story graph and continuity</h2>
+<ul><li>Open <strong>Planning → Story Graph...</strong> (<code>Ctrl+G</code>) to inspect relationships between scenes and entities. It uses manually linked entities and local name matching in actual scene text.</li><li><strong>Planning → Character Relationships...</strong> and <strong>Relationship Timeline...</strong> show co-occurrence across the manuscript. A match does not prove a relationship; inspect the prose.</li><li><strong>Planning → Ask Your Story...</strong> recognises certain question patterns, such as where a character first appears. It falls back to search for other input. It is not a generative chatbot and cannot infer every plot detail.</li><li><strong>Tools → Continuity Check</strong> (F10) highlights potential chronology, missing links, dropped plot threads and naming problems. Deliberate flashbacks or similar names may be valid; review findings rather than rewriting blindly.</li><li>Before deleting a scene, use <strong>Tools → What Depends on This Scene?</strong> to inspect associations and possible later dependencies.</li><li><strong>Manuscript → Write Story Bible</strong> creates a DOCX reference assembled from your current project. Regenerate it after substantial changes; it is not a continuously updating file.</li></ul>
+<figure class="shot"><img width="940" height="665" src="../assets/guide/storygraph.png" loading="lazy" alt="Actual 2.4.0 Windows capture of the story graph with entity and scene relationships."></figure>
+<p><em>Figure 6. Actual 2.4.0 Windows capture of the story graph.</em></p>
+<h2 id="create-an-illustrated-fantasy-map">Create an illustrated fantasy map</h2>
+<ol><li>Choose <strong>Planning → Map Maker...</strong> (<code>Ctrl+M</code>). Select a map or create one inside the current project.</li><li>For a quick world, use <strong>Surprise Me</strong>. Use <strong>Generate...</strong> instead when you want to choose the preset, size, seed and counts. A seed helps reproduce generated results. Keep the saved map itself for subsequent hand edits.</li><li>Use the tool rail and palette: Select for editing, Draw terrain for shapes and lines, Freehand for an organic outline, Pin for a settlement or landmark, Label for names, Erase for removal and Pan for navigation. Select the terrain, pin type and active layer before drawing.</li><li>For a coast, choose Freehand and Land/coast, then draw a closed landmass. Use a mountain-range or river line for linear features. Add location pins, edit their names and use layers to keep geography and borders separate.</li><li>To attach a worldbuilding reference, right-click a suitable pin and choose the Location sheet linking command. Select an existing location. Save the map and, if appropriate, reopen it to verify your edits.</li><li>Use <strong>Export</strong> for PNG, SVG or Word. Choose the format appropriate to your needs: PNG for ordinary sharing, SVG for scalable artwork, DOCX for the reference sheet with an image and legend. Verify the output independently.</li></ol>
+<figure class="shot"><img width="992" height="665" src="../assets/guide/map.png" loading="lazy" alt="Actual 2.4.0 Windows image showing the map canvas, tools, terrain palette and properties."></figure>
+<p><em>Figure 7. Actual 2.4.0 application screenshot of the map maker; control placement varies with window size.</em></p>
+<p>See the <a href="https://goodbyte-studio.github.io/NovelForge/map-maker/">map maker overview</a> for the different terrain, styles and pins. <strong>Planning → Place Name Generator</strong> generates name suggestions. Maps are procedural and hand-editable; they are not generated by an AI service.</p>
+<h2 id="revise-and-measure-progress">Revise and measure progress</h2>
+<ul><li><strong>Tools → Spelling and Grammar</strong> and the live underlines help notice local issues; false positives and invented-world language are expected. Use your judgement.</li><li>F7 shows diagnostics for the chosen scene. The Tools menu also supports chapter and whole-book diagnostics, plus Word Frequency.</li><li>Write <code>[check tide timing]</code> while drafting rather than breaking your flow. <strong>Tools → Sweep [Fix Later] Tags</strong> gathers bracket tags for later revision.</li><li>F6 starts a timed writing sprint. Set the duration in Preferences.</li><li>F9 opens the statistics dashboard for word targets, progress, pace and streaks. Added words and net word change are separate measures of a revision day.</li><li>F4 (<strong>Tools → Verify This Project</strong>) checks for missing documents, invalid links and other data problems. Fix missing-file and broken-link errors before publishing; warnings about story craft are suggestions.</li></ul>
+<h2 id="import-and-compile-your-manuscript">Import and compile your manuscript</h2>
+<h3 id="import-existing-writing">Import existing writing</h3>
+<p>Make a copy of the source DOCX files. With a NovelForge project open, create or identify the chapter folders under 00 Manuscript. Copy the existing scene documents into the appropriate project folders and choose <strong>Manuscript → Import Loose .docx Files</strong>. Review binder order, names, word counts and available previews. Back up before importing; do not overwrite an existing scene file with another document of the same name. Other formats need conversion to DOCX first.</p>
+<h3 id="export-a-readable-manuscript">Export a readable manuscript</h3>
+<ol><li>Save all scenes and run F4. Resolve any missing/unreadable source files first.</li><li>Choose <strong>Manuscript → Compile Manuscript...</strong> (F5) and review the options, including formatting and the selection of scenes, where available. Choose your intended working-draft or standard submission output.</li><li>Compile. The normal output is a separate DOCX in the project&#x27;s _Compiled folder. It does not replace individual source scenes.</li><li>Use <strong>Manuscript → Open Compiled Manuscript</strong> and check the finished document in Word. Verify title page, chapters, scene separators, page breaks and any formatting that matters. If you included a table of contents, update its field in Word.</li><li>Subsequent <strong>Quick Compile (last settings)</strong> (<code>Shift+F5</code>) uses the recorded options. You can also choose <strong>Export Plain Text</strong>, <strong>Export Treatment (synopses)</strong>, <strong>Write Outline.docx</strong> or <strong>Write Reverse Outline</strong>.</li></ol>
+<p>Compilation creates a normalised manuscript, not an exact design-preserving merger of all DOCX files. It preserves supported bold, italic and visible hyperlink text, but not arbitrary complex Word layout, embedded media or every styling feature. For those, preserve the source documents and assemble or finish the layout in Word. Compilation and plain-text export stop rather than silently omit an included missing/unreadable scene; always check the completed output.</p>
+<h2 id="back-up-and-recover-work">Back up and recover work</h2>
+<h3 id="make-independent-copies">Make independent copies</h3>
+<ul><li>Press <code>Ctrl+B</code> or choose <strong>File → Back Up Now</strong>. The app creates and verifies a project ZIP.</li><li>Choose <strong>File → Backups &amp; Restore...</strong>. Select a backup, click <strong>Verify</strong>, and use <strong>Restore to new folder...</strong> to recover into an empty folder. Open that new folder as a separate novel and check it before replacing anything.</li><li>Backups stored inside your novel do not protect against a failed disk. Periodically copy the verified archive or complete project to another drive that you control. Keep the folder with its project.json and all numbered folders.</li><li><strong>File → Preferences...</strong> controls backup on open/close, backup retention, snapshot on save and snapshot retention. Do not rely only on the automatically retained copies.</li></ul>
+<h3 id="restore-a-previous-scene-or-undo-deletion">Restore a previous scene or undo deletion</h3>
+<p>Right-click a scene → <strong>Versions...</strong> to inspect and restore a per-document snapshot. Make a backup before major restores. <strong>File → Open Project Trash</strong> opens files moved into _Trash when deletion included the documents. Use <strong>Edit → Undo</strong> for a recent structural removal; do not manually empty _Trash until you have verified every required document is backed up. Untracked loose files and independent backups should not be discarded as part of tidying.</p>
+<h3 id="after-a-crash-or-a-failed-save">After a crash or a failed save</h3>
+<p>On a normal close the session is saved. If interrupted, the crash journal may offer unsaved prose on the next launch; compare the recovered and disk versions before accepting. Recovery is optional, and the app refuses to overwrite a disk document whose revision changed since the recovery offer. If the conflict remains, preserve the separate recovered text and reconcile in your DOCX editor.</p>
+<p>If a save fails because of a lock, disk or external-change conflict, leave the editor open. Use <strong>File → Save Unsaved Prose Copy...</strong> to store a separate text file, close the conflicting Word document or fix storage issues, and retry only when safe. Never assume an error means your unsaved text is already on disk.</p>
+<h2 id="preferences-and-updates">Preferences and updates</h2>
+<p>Open <strong>File → Project Settings...</strong> for the current novel&#x27;s metadata and target. <strong>File → Preferences...</strong> controls editor font and size, theme, autosave delay, typewriter mode, live underlines, new-book targets, sprint duration, map unsaved-change prompt, manuscript formatting and safety retention. <strong>View → Theme</strong>, Bigger Text and Smaller Text provide quick adjustments.</p>
+<figure class="shot"><img width="520" height="560" src="../assets/guide/preferences.png" loading="lazy" alt="Native Preferences window with Editor, Checking as you write and other settings."></figure>
+<p>Choose <strong>Help → Check for Updates...</strong> to check the official GitHub release. This is optional and requires a network connection; normal writing is offline.</p>
+<ul><li>Windows portable: a supported newer release can be downloaded and verified before you confirm the update. Save your work, make a backup, follow the updater prompt to close/restart, and keep the previous executable until the new one works. It updates the executable rather than intentionally moving manuscripts or settings. If the updater cannot proceed, use the verified official portable EXE with the old application closed; keep the existing Projects and settings folders/files.</li><li>Packaged macOS and Linux: the update control can download the matching verified archive to a selected folder. It does not install or restart. Close the old app, extract the new package and test it before deleting the previous copy. Keep the user-data folder intact.</li><li>For source installations or unsupported packages, the official release page provides the download instructions. Do not install an archive for the wrong CPU or disable platform security.</li></ul>
+<h2 id="keyboard-shortcuts">Keyboard shortcuts</h2>
+<p>The command palette (<code>Ctrl+Shift+P</code>) and <strong>Help → Keyboard Shortcuts</strong> show the supported commands. Main shortcuts:</p>
+<ul><li><code>Ctrl+Shift+N</code> New novel; <code>Ctrl+O</code> Open novel; <code>Ctrl+S</code> Save; <code>Ctrl+B</code> Back up.</li><li><code>Ctrl+Shift+C</code> Add chapter; <code>Ctrl+N</code> Add scene; <code>Ctrl+F</code> Find in project.</li><li><code>Ctrl+L</code> Outline; <code>Ctrl+K</code> Corkboard; <code>Ctrl+T</code> Timeline; <code>Ctrl+G</code> Story graph; <code>Ctrl+I</code> Idea inbox; <code>Ctrl+M</code> Map maker; <code>Ctrl+Shift+M</code> Chapter map.</li><li>F2 Reload from Word; F4 Verify project; F5 Compile; <code>Shift+F5</code> Quick compile; F6 Sprint; F7 Diagnose scene; F8 Scene craft check; F9 Statistics; F10 Continuity check; F11 Focus mode; F12 Distraction free.</li><li><code>Ctrl+=</code> Bigger text; <code>Ctrl+-</code> Smaller text. The current displayed menu shortcut is authoritative; OS-level function-key behaviour can differ.</li></ul>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<ul><li>App won&#x27;t launch: confirm OS/architecture, extract the complete archive, check the official checksum and follow platform security guidance. For a source install, check Python, Tkinter and dependencies. Do not run an unverified executable.</li><li>Cannot find my novel: choose File → Open Novel... and select the folder with project.json. Check your chosen custom location. Do not create a replacement over the existing project.</li><li>Document missing or locked: close it in Word; let cloud-sync clients finish first if you chose a synced folder. F4 and <strong>Tools → Check for Missing Files</strong> help identify the problem. Recover from a known-good backup if needed.</li><li>Editor is read-only: the DOCX may contain complex formatting that the built-in editor protects. Open it in Word; do not convert or overwrite the original blindly.</li><li>Editor looks cramped: toggle the binder or inspector off, use F12, choose a comfortable font size in Preferences, or maximize the app. Check OS display settings if the window is unexpectedly clipped.</li><li>Update check unavailable: keep writing in the currently installed release. Check network availability and the official release page later. An update failure is not a reason to delete project data.</li><li>Output differs from Word: compile is a normalised manuscript generator. Preserve original DOCX documents and make final layout changes in Word.</li><li>Report an issue: visit the <a href="https://github.com/goodbyte-studio/NovelForge/issues">official issue tracker</a>. Include the app version from Help → About NovelForge, OS/architecture, steps to reproduce and the exact error text. Use a synthetic example and do not upload private manuscripts, credentials, file paths with personal information, or settings.</li></ul>
+<p>For additional context, read the <a href="https://goodbyte-studio.github.io/NovelForge/features/">features overview</a>, <a href="https://goodbyte-studio.github.io/NovelForge/faq/">FAQ</a> and <a href="https://github.com/goodbyte-studio/NovelForge/releases">release notes</a>.</p></div></div></section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-about">
+        <a class="nav-brand" href="../"><img src="../assets/brand/icon-96.png" width="24" height="24" alt="" class="nav-logo"><span>Novel<em>Forge</em></span></a>
+        <p>Free, open-source novel writing software for Windows, macOS and Linux. Your book stays in real Word files on your own disk.</p>
+      </div>
+      <div><h4>Product</h4><a href="../features/">Features</a><a href="../map-maker/">Fantasy map maker</a><a href="../download/">Download</a><a href="../changelog/">Changelog</a></div>
+      <div><h4>Learn</h4><a href="../guide/">User guide</a><a href="../compare/">Compare with Scrivener and others</a><a href="../faq/">Questions and answers</a><a href="../llms.txt">llms.txt</a></div>
+      <div><h4>Project</h4><a href="https://github.com/goodbyte-studio/NovelForge" rel="noopener">Source on GitHub</a><a href="https://github.com/goodbyte-studio/NovelForge/issues" rel="noopener">Report an issue</a><a href="https://github.com/goodbyte-studio/NovelForge/blob/main/CONTRIBUTING.md" rel="noopener">Contribute</a><a href="https://github.com/goodbyte-studio/NovelForge/blob/main/LICENSE" rel="noopener">MIT licence</a><a href="../support/">Support the project</a></div>
+    </div>
+    <p class="foot-fine">NovelForge 2.5.0 &middot; free and open source &middot; built by Om Abhyankar &middot; no cookies, no tracking.</p>
+  </div>
+</footer>
+<script src="../app.js" defer></script>
+</body>
+</html>

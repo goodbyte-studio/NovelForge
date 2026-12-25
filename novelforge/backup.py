@@ -190,25 +190,31 @@ def create_backup(project: "Project", reason: str = "manual") -> Tuple[Optional[
     if not files:
         return None, "Nothing to back up."
 
-    skipped = 0
+    # Refuse a misleading "complete" backup when a linked document lies
+    # outside the project or is already missing. Corrupt Word bytes can
+    # still be backed up for later repair; only absence is a blocker here.
+    files_set = {p.resolve() for p in files}
+    for entry in (*project.data.scenes, *project.data.entities, *project.data.notes):
+        if entry.docx and project.abs(entry.docx).resolve() not in files_set:
+            return None, f"Backup incomplete: linked document '{project.abs(entry.docx).name}' is missing or outside the project. No old backups removed."
     written = 0
     try:
         with zipfile.ZipFile(
             target, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6
         ) as archive:
             for path in files:
-                try:
-                    archive.write(path, path.relative_to(root))
-                    written += 1
-                except (OSError, ValueError):
-                    # A file locked by Word is skipped, not fatal.
-                    skipped += 1
-    except OSError as exc:
+                before = path.stat()
+                archive.write(path, path.relative_to(root))
+                after = path.stat()
+                if (before.st_mtime_ns, before.st_size, before.st_ino) != (after.st_mtime_ns, after.st_size, after.st_ino):
+                    raise OSError(f"{path.name} changed during backup")
+                written += 1
+    except (OSError, ValueError) as exc:
         try:
             target.unlink(missing_ok=True)
         except OSError:
             pass
-        return None, f"Backup failed: {exc}"
+        return None, f"Backup incomplete: {exc}. No old backups removed."
 
     ok, verify_msg = verify_backup(target)
     if not ok:
@@ -224,8 +230,6 @@ def create_backup(project: "Project", reason: str = "manual") -> Tuple[Optional[
     pruned = prune_backups(project, settings["backup_retention"])
     size_mb = target.stat().st_size / (1024 * 1024)
     message = f"Backed up {written} files ({size_mb:.1f} MB)"
-    if skipped:
-        message += f", skipped {skipped} locked"
     if pruned:
         message += f", pruned {pruned} old"
     return target, message
