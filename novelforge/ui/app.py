@@ -596,6 +596,12 @@ class App(WritingIntelligence, tk.Tk):
             column, "Commands", "commands", self.cmd_palette,
             "Find any command by typing  (Ctrl+Shift+P)")
 
+        from tkinter import font as tkfont
+        toolbar_font = tkfont.Font(root=self, font=(styling.UI_FONT, styling.BASE))
+        self._toolbar_label_widths = {
+            label: toolbar_font.measure(label) for _button, _icon, label in self._toolbar_buttons
+        }
+
         # Three cards on the window's backdrop; the gaps between them are the
         # splitters, so the panes can still be dragged.
         self.panes = ttk.PanedWindow(self, orient="horizontal")
@@ -940,7 +946,6 @@ class App(WritingIntelligence, tk.Tk):
         self._toolbar_fit_job = None
         if not self._toolbar_full_width or not self.icons.available:
             return
-        from tkinter import font as tkfont
         compact = self.toolbar.winfo_width() < self._toolbar_full_width
         self._toolbar_compact = compact
         hidden = set()
@@ -948,11 +953,13 @@ class App(WritingIntelligence, tk.Tk):
             # Prefer meaningful labels for frequent actions, instead of hiding
             # them all and making a new writer guess what nine icons mean.
             deficit = self._toolbar_full_width - self.toolbar.winfo_width() + 12
-            font = tkfont.Font(root=self, font=(styling.UI_FONT, styling.BASE))
+            widths = self._toolbar_label_widths
             for label in ("Diagnose", "Stats", "Sprint", "Open in Word", "Compile",
                           "Commands", "Find", "Save", "New Scene"):
+                if label not in widths:
+                    continue
                 hidden.add(label)
-                deficit -= font.measure(label) + 4
+                deficit -= widths[label]
                 if deficit <= 0:
                     break
         for button, _icon, label in self._toolbar_buttons:
@@ -1931,12 +1938,14 @@ class App(WritingIntelligence, tk.Tk):
         self.editor.grid(row=0, column=0, sticky="nsew")
 
     def _show_detail(self, title: str, body: str,
-                     actions: List[Tuple[str, Callable[[], None]]]) -> None:
+                     actions: List[Tuple[str, Callable[[], None]]],
+                     report_font: Optional[Tuple] = None) -> None:
         self.editor.grid_remove()
         self.dashboard_metrics.grid_remove()
         self.sheet.body.rowconfigure(0, weight=1)
         self.sheet.body.rowconfigure(1, weight=0)
         self.detail_text.grid(row=0, column=0, sticky="nsew")
+        self.detail_text.text.configure(font=report_font or ("Consolas", 10))
         self.detail_text.set_report(body)
         self.centre_title.configure(text=title)
 
@@ -3312,11 +3321,34 @@ class App(WritingIntelligence, tk.Tk):
 
         body = "\n".join(lines)
         if in_pane:
-            self._show_detail("Dashboard", body, [
+            # The workbench overview is designed for scanning. Use compact,
+            # proportional editorial lists; the stand-alone statistics report
+            # retains its existing complete aligned table and copy/export path.
+            overview = ["WRITING ACTIVITY", ""] + stats.summary_lines(data)[1:]
+            overview += ["", f"Last 30 days:  {stats.sparkline(data, 30)}",
+                         "", "CHAPTERS", ""]
+            overview += [f"{title} · {words:,} words · {count} scenes · {status}"
+                         for title, words, count, status in rows] or ["No chapters yet."]
+            overview += ["", "POINT OF VIEW", ""]
+            overview += [f"{name} · {count} scenes · {words:,} words · {share:.1f}%"
+                         for name, count, words, share in pov] or ["No POV assigned yet."]
+            overview += ["", "PLOT THREADS", ""]
+            overview += [f"{name} · {count} scenes · largest gap: {gap}"
+                         for name, count, gap in threads] or ["No plot threads defined."]
+            if threads:
+                overview += ["", "A long gap between appearances can make a plot thread feel abandoned."]
+            if projection.deadline:
+                overview += ["", "DEADLINE", "",
+                             f"{projection.deadline.strftime('%d %B %Y')} · {projection.days_left} days left",
+                             f"{projection.remaining:,} words left · {projection.required_daily:,} needed daily",
+                             f"Current average: {projection.average:,.0f} words per writing day"]
+                if projection.on_track is not None:
+                    overview += ["On track" if projection.on_track else "Behind target — adjust the pace or deadline."]
+            self._show_detail("Dashboard", "\n".join(overview), [
                 ("Compile", self.cmd_compile),
                 ("Diagnose book", lambda: self.cmd_diagnostics("book")),
                 ("Back up", self.cmd_backup),
-            ])
+            ], report_font=(styling.UI_FONT, styling.BASE))
             self.centre_kicker.configure(text="PROJECT OVERVIEW")
             self.centre_meta.configure(text=projection.headline())
             self.sheet.body.rowconfigure(0, weight=0)

@@ -715,12 +715,14 @@ class SearchWindow(tk.Toplevel):
         top.grid(row=0, column=0, sticky="ew")
         top.columnconfigure(0, weight=1)
 
+        ttk.Label(top, text="Find in project", style="Title.TLabel").grid(
+            row=0, column=0, columnspan=2, sticky="w", pady=(0, 8))
         self.query = tk.StringVar()
         entry = ttk.Entry(top, textvariable=self.query)
-        entry.grid(row=0, column=0, sticky="ew")
+        entry.grid(row=1, column=0, sticky="ew")
         entry.bind("<Return>", lambda _e: self.run())
-        ttk.Button(top, text="Find", command=self.run).grid(
-            row=0, column=1, padx=(6, 0))
+        ttk.Button(top, text="Find", style="Accent.TButton", command=self.run).grid(
+            row=1, column=1, padx=(6, 0))
 
         self.summary = ttk.Label(container, text="Searches scene prose, "
                                                 "character sheets and notes.",

@@ -68,7 +68,8 @@ class WorkbenchSafety(unittest.TestCase):
         toolbar.winfo_width.return_value=700
         app=SimpleNamespace(_toolbar_fit_job=None,_toolbar_full_width=1050,
                             icons=SimpleNamespace(available=True),toolbar=toolbar,
-                            _toolbar_compact=False,_toolbar_buttons=[(button,"save","Save")])
+                            _toolbar_compact=False,_toolbar_buttons=[(button,"save","Save")],
+                            _toolbar_label_widths={"Save": 31})
         App._apply_toolbar_fit(app)
         self.assertTrue(app._toolbar_compact)
         button.configure.assert_called_with(text="", compound="image")
