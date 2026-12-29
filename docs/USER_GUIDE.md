@@ -140,7 +140,7 @@ Use **Add → Research Note** or **Add → Note** for source details, observatio
 
 ## Create an illustrated fantasy map
 
-1. Choose **Planning → Map Maker...** (`Ctrl+M`). Select a map or create one inside the current project.
+1. In 2.5.1, select **Maps** in the binder, then **Open Map Maker**; the folder shows the saved map count. You can also choose **Planning → Map Maker...** (`Ctrl+M`). Select a map or create one inside the current project. Saved map renames change the display title without removing the original file.
 2. For a quick world, use **Surprise Me**. Use **Generate...** instead when you want to choose the preset, size, seed and counts. A seed helps reproduce generated results. Keep the saved map itself for subsequent hand edits.
 3. Use the tool rail and palette: Select for editing, Draw terrain for shapes and lines, Freehand for an organic outline, Pin for a settlement or landmark, Label for names, Erase for removal and Pan for navigation. Select the terrain, pin type and active layer before drawing.
 4. For a coast, choose Freehand and Land/coast, then draw a closed landmass. Use a mountain-range or river line for linear features. Add location pins, edit their names and use layers to keep geography and borders separate.
