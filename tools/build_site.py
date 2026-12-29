@@ -41,7 +41,7 @@ _version = re.search(r'^APP_VERSION = "([0-9]+\.[0-9]+\.[0-9]+)"$', (ROOT / "nov
 if not _version:
     raise ValueError("Expected a stable APP_VERSION in novelforge/__init__.py")
 VERSION = _version.group(1)
-RELEASED = "2026-12-25"  # deterministic local preview; Pages uses official published_at
+RELEASED = "2026-12-29"  # deterministic local preview; Pages uses official published_at
 NAME = "NovelForge"
 AUTHOR = "Om Abhyankar"
 VERIFICATION = "QoWigTsy_QxyrPABYvUnfKJEMl4INe3RrdUJNUFvf2E"   # Google Search Console
