@@ -50,6 +50,169 @@ jobs:
           $env:NOVELFORGE_TEST_EXE = (Resolve-Path dist/NovelForge.exe).Path
           python -u -m unittest -v tests.test_packaged_launch
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify exact public 2.5.0 to unpublished 2.5.1 native swap with local trust fixture
+        run: |
+          $ErrorActionPreference = "Stop"
+          $candidateVersion = python -c "from novelforge import APP_VERSION; print(APP_VERSION)"
+          if ($candidateVersion -ne "2.5.1") { Write-Host "Historical 2.5.1 acceptance not applicable."; exit 0 }
+          $newExe = (Resolve-Path dist/NovelForge.exe).Path
+          $oldName = "NovelForge-2.5.0-Windows-x64.exe"
+          $oldDir = Join-Path $env:RUNNER_TEMP "novelforge-public-2.5.0"
+          New-Item -ItemType Directory -Force $oldDir | Out-Null
+          $manifest = Join-Path $oldDir "SHA256SUMS.txt"
+          $oldExe = Join-Path $oldDir $oldName
+          $release = "https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.0"
+          Invoke-WebRequest -Uri "$release/SHA256SUMS.txt" -OutFile $manifest
+          $expectedManifest = "71a1d867c427fd8200a49cbfda29c96d52cd1732e31c8de69b42b67ba60e9c63"
+          if ((Get-FileHash $manifest -Algorithm SHA256).Hash.ToLower() -ne $expectedManifest) { throw "Historical release manifest changed" }
+          $matches = @(Get-Content $manifest | Where-Object { $_ -match '^([a-fA-F0-9]{64})\s+\*?NovelForge-2\.5\.0-Windows-x64\.exe
+        run: |
+          $old = (Resolve-Path dist/NovelForge.exe).Path
+          $fixtureOldDir = Join-Path $env:RUNNER_TEMP "novelforge-fixture-old"
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --noupx --paths . --name NovelForgeFixture --distpath $fixtureOldDir --icon brand/icon.ico --manifest tools/packaging/novelforge.manifest --add-data "brand/icon.png;brand" --add-data "README.md;." --add-data "docs/USER_GUIDE.md;docs" --collect-data docx tools/packaging/test_update_launcher.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $nextArchive = Join-Path $env:RUNNER_TEMP "novelforge-next-only.zip"
+          $nextRoot = Join-Path $env:RUNNER_TEMP "novelforge-next-only"
+          git archive --format=zip -o $nextArchive HEAD
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Expand-Archive $nextArchive $nextRoot
+          Push-Location $nextRoot
+          try {
+            python -c "from pathlib import Path; import novelforge; p=Path('novelforge/__init__.py'); old=novelforge.APP_VERSION; a,b,c=map(int,old.split('.')); p.write_text(p.read_text(encoding='utf-8').replace('APP_VERSION = '+chr(34)+old+chr(34),'APP_VERSION = '+chr(34)+f'{a}.{b}.{c+1}'+chr(34)),encoding='utf-8')"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            python -m PyInstaller --noconfirm --clean --onefile --windowed --noupx --paths . --name NovelForge --icon brand/icon.ico --manifest tools/packaging/novelforge.manifest --add-data "brand/icon.png;brand" --add-data "README.md;." --add-data "docs/USER_GUIDE.md;docs" --collect-data docx tools/packaging/launch.py
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            python -m PyInstaller --noconfirm --clean --onefile --windowed --noupx --paths . --name NovelForgeFixture --icon brand/icon.ico --manifest tools/packaging/novelforge.manifest --add-data "brand/icon.png;brand" --add-data "README.md;." --add-data "docs/USER_GUIDE.md;docs" --collect-data docx tools/packaging/test_update_launcher.py
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
+          $env:NOVELFORGE_TEST_EXE = $old
+          $env:NOVELFORGE_TEST_UPDATE_EXE = (Resolve-Path "$nextRoot/dist/NovelForge.exe").Path
+          $env:NOVELFORGE_TEST_FROZEN_OLD = (Resolve-Path "$fixtureOldDir/NovelForgeFixture.exe").Path
+          $env:NOVELFORGE_TEST_FROZEN_NEW = (Resolve-Path "$nextRoot/dist/NovelForgeFixture.exe").Path
+          python -u -m unittest -v tests.test_packaged_updater
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare exact tested release binaries
+        run: |
+          $version = python -c "from novelforge import APP_VERSION; print(APP_VERSION)"
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid stable release version" }
+          $name = "NovelForge-$version-Windows-x64"
+          New-Item -ItemType Directory -Force release-assets, portable | Out-Null
+          Copy-Item dist/NovelForge.exe "release-assets/$name.exe"
+          Copy-Item dist/NovelForge.exe portable/NovelForge.exe
+          Copy-Item LICENSE portable/LICENSE.txt
+          Copy-Item tools/packaging/README-portable.txt portable/README.txt
+          Compress-Archive -Path portable/* -DestinationPath "release-assets/$name.zip"
+          $hashes = Get-ChildItem release-assets/$name.* | Sort-Object Name | ForEach-Object {
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
+          }
+          $hashes | Set-Content -Encoding utf8 release-assets/SHA256SUMS.txt
+          @{ commit = $env:GITHUB_SHA; version = $version; executable = "$name.exe"; portable_zip = "$name.zip" } | ConvertTo-Json | Set-Content -Encoding utf8 release-assets/release-manifest.json
+          Copy-Item tools/packaging/release-notes.md release-assets/release-notes.md
+          Get-Content release-assets/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: novelforge-windows-release
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 14
+  publish-tested-review:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      actions: write  # explicit Pages dispatch after GITHUB_TOKEN publication
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Check whether this version already has a public release
+        id: release
+        shell: pwsh
+        run: |
+          $version = python -c "from novelforge import APP_VERSION; print(APP_VERSION)"
+          gh release view "v$version" --repo $env:GITHUB_REPOSITORY --json tagName 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            "publish=false" >> $env:GITHUB_OUTPUT
+            Write-Host "This version already exists; no release files will be replaced."
+          } else {
+            "publish=true" >> $env:GITHUB_OUTPUT
+          }
+          exit 0
+      - name: Collect only successful exact-SHA review builds on all platforms
+        if: steps.release.outputs.publish == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $version = python -c "from novelforge import APP_VERSION; print(APP_VERSION)"
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid stable version" }
+          function Find-ReviewRun($workflow) {
+            $runs = gh run list --repo $env:GITHUB_REPOSITORY --workflow $workflow --branch review/desktop-release --commit $env:GITHUB_SHA --status success --json databaseId,headSha,conclusion --limit 1 | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0 -or !$runs -or $runs[0].headSha -ne $env:GITHUB_SHA -or $runs[0].conclusion -ne "success") {
+              throw "No successful exact-SHA review for $workflow"
+            }
+            return $runs[0].databaseId
+          }
+          $winRun = Find-ReviewRun "windows-exe.yml"
+          $posixRun = Find-ReviewRun "desktop-posix-review.yml"
+          gh run download $winRun --repo $env:GITHUB_REPOSITORY --name novelforge-windows-release --dir incoming/windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $platforms = @("Linux-x64-Ubuntu22.04", "macOS15-arm64", "macOS15-x64")
+          foreach ($platform in $platforms) {
+            gh run download $posixRun --repo $env:GITHUB_REPOSITORY --name "novelforge-$platform-review" --dir "incoming/$platform"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          python tools/packaging/verify-release-assets.py --version $version --commit $env:GITHUB_SHA --incoming incoming --out release-assets
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Publish only verified portable and Mac/Linux artifacts (no rebuild)
+        if: steps.release.outputs.publish == 'true'
+        shell: pwsh
+        run: |
+          $manifest = Get-Content release-assets/release-manifest.json -Raw | ConvertFrom-Json
+          $tag = "v$($manifest.version)"
+          gh release view $tag --repo $env:GITHUB_REPOSITORY --json tagName 2>$null
+          if ($LASTEXITCODE -eq 0) { throw "Release already exists; refusing to overwrite" }
+          $assets = @($manifest.assets | ForEach-Object { "release-assets/$_" })
+          $assets += "release-assets/SHA256SUMS.txt"
+          gh release create $tag --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "NovelForge $($manifest.version)" --notes-file release-assets/release-notes.md @assets
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Refresh Pages after the complete release is public
+        if: steps.release.outputs.publish == 'true'
+        shell: pwsh
+        run: |
+          gh workflow run deploy-pages.yml --repo $env:GITHUB_REPOSITORY --ref main
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+ })
+          if ($matches.Count -ne 1) { throw "Historical EXE checksum absent or ambiguous" }
+          $expected = ($matches[0] -split '\s+')[0].ToLower()
+          Invoke-WebRequest -Uri "$release/$oldName" -OutFile $oldExe
+          if ((Get-FileHash $oldExe -Algorithm SHA256).Hash.ToLower() -ne $expected) { throw "Historical EXE checksum mismatch" }
+          $oldCommit = "1aae651b9a89c7dcc2e28fe13b65db14212a8ee6"
+          git fetch --depth=1 origin $oldCommit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $oldZip = Join-Path $oldDir "source.zip"
+          git archive --format=zip -o $oldZip $oldCommit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $oldSource = Join-Path $oldDir "source"
+          Expand-Archive $oldZip $oldSource
+          Push-Location $oldSource
+          try {
+            $historicalVersion = python -c "from novelforge import APP_VERSION; print(APP_VERSION)"
+            if ($historicalVersion -ne "2.5.0") { throw "Historical source version mismatch" }
+            $env:NOVELFORGE_TEST_EXE = $oldExe
+            $env:NOVELFORGE_TEST_UPDATE_EXE = $newExe
+            # This test injects only the local candidate hash. It exercises the real
+            # native wait/replace/restart and preserves the manuscript and settings.
+            # No public production updater transition is claimed before publication.
+            python -u -m unittest -v tests.test_packaged_updater.PackagedUpdater
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            Pop-Location
+          }
       - name: Verify actual native executable swap and rollback against a test-only next build
         run: |
           $old = (Resolve-Path dist/NovelForge.exe).Path
