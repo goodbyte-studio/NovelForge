@@ -41,6 +41,51 @@ class MapMaker(unittest.TestCase):
         finally:
             cls.box.stop()
 
+    def test_failed_rename_and_delete_keep_the_current_map(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from novelforge import mapmaker as mm
+        from novelforge.ui.mapeditor import settings
+
+        ed = self.editor
+        prior_folder, prior_map, prior_file, prior_dirty = ed.folder, ed.gm, ed.map_file, ed.dirty
+        previous_prompt = settings["map_prompt_on_close"]
+        try:
+            with TemporaryDirectory() as temp:
+                ed.folder = Path(temp)
+                ed.gm = mm.GameMap(name="Original map")
+                ed.map_file = None
+                ed.dirty = True
+                self.assertTrue(ed.cmd_save())
+                original = ed.map_file
+                saved = original.read_bytes()
+                ed.gm.name = "New title"
+                ed.dirty = True
+                with patch.object(mm, "write_json_atomic", side_effect=OSError("fixture")):
+                    with patch("novelforge.ui.mapeditor.messagebox.showerror"):
+                        settings["map_prompt_on_close"] = True
+                        with patch("novelforge.ui.mapeditor.messagebox.askyesnocancel", return_value=True):
+                            self.assertFalse(ed._confirm_discard())
+                self.assertTrue(ed.dirty)
+                self.assertEqual(original.read_bytes(), saved)
+                self.assertEqual(ed.map_file, original)
+                self.assertTrue(ed.cmd_save())
+                self.assertEqual(ed.map_file, original)
+                self.assertEqual(mm.load_map(original).name, "New title")
+                with patch.object(mm, "delete_map", return_value=False):
+                    with patch("novelforge.ui.mapeditor.messagebox.askyesno", return_value=True):
+                        with patch("novelforge.ui.mapeditor.messagebox.showerror") as error:
+                            ed.cmd_delete_map()
+                            error.assert_called_once()
+                self.assertEqual(ed.map_file, original)
+                self.assertIsNotNone(ed.gm)
+                self.assertTrue(original.exists())
+        finally:
+            settings["map_prompt_on_close"] = previous_prompt
+            ed.folder, ed.gm, ed.map_file, ed.dirty = prior_folder, prior_map, prior_file, prior_dirty
+            ed._after_load()
+
     # ------------------------------------------------------------------
     def test_it_fits_its_window_in_every_theme(self):
         ed, box = self.editor, self.box
