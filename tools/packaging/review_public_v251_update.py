@@ -90,19 +90,27 @@ def wait_for(text, path, timeout=90):
         time.sleep(.25)
     raise AssertionError(f"Timed out on {text!r}; owned windows: {[(title(h),children(h)) for h in windows() if image(owner(h))==path]}")
 
-def menu_command(menu, label):
-    for i in range(u.GetMenuItemCount(menu)):
-        b=ctypes.create_unicode_buffer(256)
-        u.GetMenuStringW(menu,i,b,len(b),0x400)
-        if label==b.value.replace("&","").split("\t")[0]:
-            command=u.GetMenuItemID(menu,i)
-            assert command not in (0,0xFFFFFFFF),b.value
-            return command
-        sub=u.GetSubMenu(menu,i)
-        if sub:
-            found=menu_command(sub,label)
-            if found:return found
-    return None
+def run_command_palette(hwnd,path):
+    u.GetForegroundWindow.restype=wintypes.HWND
+    u.SetForegroundWindow.argtypes=[wintypes.HWND]
+    u.keybd_event.argtypes=[wintypes.BYTE,wintypes.BYTE,wintypes.DWORD,ctypes.c_size_t]
+    def focus_guard():
+        assert image(owner(u.GetForegroundWindow()))==path,"Synthetic app is not foreground"
+    def key(vk,up=False):
+        u.keybd_event(vk,0,2 if up else 0,0)
+    def press(vk):
+        key(vk);key(vk,True);time.sleep(.04)
+    u.SetForegroundWindow(hwnd)
+    time.sleep(1)
+    focus_guard()
+    key(0x11);key(0x10);press(0x50);key(0x10,True);key(0x11,True)
+    time.sleep(1)
+    focus_guard()
+    for ch in "check for updates":
+        press(32 if ch==" " else ord(ch.upper()))
+    time.sleep(.5)
+    focus_guard()
+    press(0x0D)
 
 def approve(caption, expected, path):
     hwnd=wait_for(caption,path,180)
@@ -136,10 +144,8 @@ try:
     original=wait_for(app_title,target)
     original_pid=owner(original)
     assert sha(target)==old_hash
-    command=menu_command(u.GetMenu(original),"Check for Updates...")
-    assert command is not None, "Actual native Help menu command not found"
-    print("Invoking actual Help > Check for Updates from public 2.5.0 executable",flush=True)
-    assert u.PostMessageW(original,0x0111,command,0)
+    print("Invoking actual command palette Ctrl+Shift+P > Check for Updates from public 2.5.0 executable",flush=True)
+    run_command_palette(original,target)
     approve("Download NovelForge update","Version 2.5.1 is available",target)
     approve("Install verified update","NovelForge 2.5.1 is downloaded and matches the official release checksum",target)
     assert old_process.wait(timeout=180)==0
@@ -154,9 +160,9 @@ try:
     # Wait for its startup observation and lock release before closing.
     end=time.monotonic()+45
     while time.monotonic()<end:
-        if not list(root.glob("*.update.lock")):break
+        if not list(root.glob(".novelforge-update-*.lock")):break
         time.sleep(.25)
-    time.sleep(5)
+    assert not list(root.glob(".novelforge-update-*.lock")),"Frozen helper did not release update lock"
     backups=list(root.glob(".novelforge-update-*/previous.exe"))
     if not backups:backups=[p for p in root.rglob("previous.exe")]
     assert len(backups)==1 and sha(backups[0])==old_hash, backups
