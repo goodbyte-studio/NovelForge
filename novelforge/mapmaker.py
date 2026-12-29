@@ -7,7 +7,8 @@ Canvas; the PNG exporter draws the same list with Pillow; the SVG exporter
 writes the same list as XML. One display list, three backends, so what you see
 while editing is exactly what you export.
 
-Maps live in `13 Maps` as `<name>.map.json` alongside their exports. They are
+Maps live in `13 Maps` as `<name>.map.json` alongside their exports. A saved
+map keeps its filename when its display name changes. They are
 deliberately kept out of project.json - a hand-drawn coastline is thousands of
 points and would bloat the manifest that gets rewritten on every keystroke.
 """
@@ -1989,10 +1990,47 @@ def map_path(folder: Path, gm: GameMap) -> Path:
     return Path(folder) / f"{safe_filename(gm.name, 'Map')}{MAP_SUFFIX}"
 
 
-def save_map(folder: Path, gm: GameMap) -> Path:
+def save_map(folder: Path, gm: GameMap, *, existing_path: Optional[Path] = None) -> Path:
+    """Preserve the saved file's identity; never overwrite a different map.
+
+    A rename is an atomic JSON edit, not an unlink/copy. The display name
+    lives in the JSON and the browser reads it from there. Name comparisons
+    are deliberately case-insensitive on every platform.
+    """
+    folder = Path(folder)
+    wanted = map_path(folder, gm)
+    entries = [p for p in folder.iterdir()
+               if p.name.casefold().endswith(MAP_SUFFIX)] if folder.is_dir() else []
+    own = []
+    for candidate in entries:
+        if candidate.is_symlink():
+            if candidate.name.casefold() == wanted.name.casefold():
+                raise FileExistsError(f"Map filename is already in use: {candidate.name}")
+            continue
+        data = read_json(candidate)
+        if isinstance(data, dict) and data.get("id") == gm.id:
+            own.append(candidate)
+        elif (candidate.name.casefold() == wanted.name.casefold()
+              or (isinstance(data, dict) and
+                  safe_filename(str(data.get("name") or ""), "Map").casefold()
+                  == wanted.name[:-len(MAP_SUFFIX)].casefold())):
+            raise FileExistsError(f"A different map already uses this name: {gm.name}")
+    if len(own) > 1:
+        raise FileExistsError("More than one file has this map ID; resolve the duplicate first.")
+    if existing_path is not None:
+        existing_path = Path(existing_path)
+        if len(own) != 1 or own[0].absolute() != existing_path.absolute():
+            raise OSError("The original map file is missing or belongs to a different map.")
+    path = own[0] if own else wanted
+    if path.is_symlink():
+        raise OSError("Cannot save a map over a symbolic link.")
+    previous_modified = gm.modified
     gm.touch()
-    path = map_path(folder, gm)
-    write_json_atomic(path, gm.to_json())
+    try:
+        write_json_atomic(path, gm.to_json())
+    except Exception:
+        gm.modified = previous_modified
+        raise
     return path
 
 
