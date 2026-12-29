@@ -352,13 +352,14 @@ class MapEditor(tk.Toplevel):
     # Map list
     # ==================================================================
 
-    def _refresh_map_list(self, select: str = "") -> None:
+    def _refresh_map_list(self) -> None:
         self.maps = mm.list_maps(self.folder)
         names = [name for name, _p in self.maps]
         self.map_picker.configure(values=names)
-        target = select or (self.gm.name if self.gm else "")
-        if target in names:
-            self.map_picker.current(names.index(target))
+        index = next((i for i, (_name, path) in enumerate(self.maps)
+                      if self.map_file is not None and path == self.map_file), None)
+        if index is not None:
+            self.map_picker.current(index)
         elif self.gm:
             # A map that is on screen but not yet saved is not in the list.
             # Showing the first saved map's name instead said the opposite of
@@ -388,10 +389,11 @@ class MapEditor(tk.Toplevel):
     def _on_pick_map(self, _event=None) -> None:
         index = self.map_picker.current()
         if 0 <= index < len(self.maps):
+            path = self.maps[index][1]
             if not self._confirm_discard():
                 self._refresh_map_list()
                 return
-            self._open_map(self.maps[index][1])
+            self._open_map(path)
 
     def _open_map(self, path: Path) -> None:
         loaded = mm.load_map(path)
@@ -1499,25 +1501,23 @@ class MapEditor(tk.Toplevel):
         self._after_load()
         self._say(f"Created '{self.gm.name}'. Press Save to write it to disk.")
 
-    def cmd_save(self) -> None:
+    def cmd_save(self) -> bool:
         if not self.gm:
-            return
+            return False
         try:
-            new_path = mm.map_path(self.folder, self.gm)
-            # A rename changes the filename; remove the file under the old name.
-            if self.map_file and self.map_file != new_path and self.map_file.exists():
-                try:
-                    self.map_file.unlink()
-                except OSError:
-                    pass
-            self.map_file = mm.save_map(self.folder, self.gm)
-        except OSError as exc:
+            self.map_file = mm.save_map(self.folder, self.gm,
+                                        existing_path=self.map_file)
+        except (OSError, TypeError, ValueError) as exc:
+            self.dirty = True
+            self._update_status()
             messagebox.showerror("Could not save", str(exc), parent=self)
-            return
+            return False
         self.dirty = False
-        self._refresh_map_list(self.gm.name)
+        self._refresh_map_list()
+        self._update_status()
         self.on_change()
         self._say(f"Saved {self.map_file.name}")
+        return True
 
     def cmd_rename(self) -> None:
         if not self.gm:
@@ -1542,7 +1542,11 @@ class MapEditor(tk.Toplevel):
             f"stays on disk.", parent=self,
         ):
             return
-        mm.delete_map(self.map_file)
+        if not mm.delete_map(self.map_file):
+            messagebox.showerror("Could not delete",
+                                 "The map file could not be removed. It is still open.",
+                                 parent=self)
+            return
         self.map_file = None
         self.gm = None
         self._refresh_map_list()
@@ -1748,7 +1752,7 @@ A NOTE ON SCALE
             if answer is None:
                 return False
             if answer:
-                self.cmd_save()
+                return self.cmd_save()
             return True
 
         # cmd_save has already explained any failure. Keep offering to retry

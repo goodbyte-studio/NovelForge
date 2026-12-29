@@ -267,5 +267,54 @@ class Exports(unittest.TestCase):
         self.assertEqual(mm.build_primitives(again), mm.build_primitives(self.gm))
 
 
+class PersistenceSafety(unittest.TestCase):
+    def test_rename_keeps_original_path_and_collision_does_not_overwrite(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            first = mm.GameMap(name="Original")
+            original = mm.save_map(folder, first)
+            first.name = "Revised"
+            self.assertEqual(mm.save_map(folder, first, existing_path=original), original)
+            self.assertEqual(mm.load_map(original).name, "Revised")
+            before = original.read_bytes()
+            for candidate in ("original", "REVISED"):
+                with self.assertRaises(FileExistsError):
+                    mm.save_map(folder, mm.GameMap(name=candidate))
+            self.assertEqual(original.read_bytes(), before)
+            self.assertEqual(len(mm.list_maps(folder)), 1)
+
+    def test_sanitized_filename_collision_and_corrupt_target_preserve_bytes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            first = mm.GameMap(name="North/West")
+            original = mm.save_map(folder, first)
+            other = mm.GameMap(name="North:West")
+            self.assertEqual(mm.map_path(folder, first), mm.map_path(folder, other))
+            before = original.read_bytes()
+            with self.assertRaises(FileExistsError):
+                mm.save_map(folder, other)
+            self.assertEqual(original.read_bytes(), before)
+            original.write_bytes(b"not json")
+            with self.assertRaises(FileExistsError):
+                mm.save_map(folder, first)
+            self.assertEqual(original.read_bytes(), b"not json")
+
+    def test_failed_atomic_edit_leaves_original_bytes_and_id(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            gm = mm.GameMap(name="Original")
+            original = mm.save_map(folder, gm)
+            before = original.read_bytes()
+            gm.name = "Changed"
+            with patch.object(mm, "write_json_atomic", side_effect=OSError("fixture")):
+                with self.assertRaises(OSError):
+                    mm.save_map(folder, gm, existing_path=original)
+            self.assertEqual(original.read_bytes(), before)
+            self.assertEqual(mm.load_map(original).id, gm.id)
+            self.assertEqual(mm.load_map(original).name, "Original")
+            self.assertEqual(len(mm.list_maps(folder)), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
