@@ -1407,6 +1407,8 @@ class App(WritingIntelligence, tk.Tk):
                 menu.add_separator()
                 menu.add_command(label="Delete...", command=self.cmd_delete)
         elif kind == "group":
+            if ident == "maps":
+                menu.add_command(label="Open Map Maker", command=self.cmd_map_editor)
             menu.add_command(label="Show Folder in Explorer",
                              command=self.cmd_reveal_selected)
         else:
@@ -1449,6 +1451,9 @@ class App(WritingIntelligence, tk.Tk):
                 return
         if kind == "doc":
             self._render_document(ident)
+            return
+        if kind == "group" and ident == "maps":
+            self._render_maps_group()
             return
         if kind == "mapfile":
             self._render_map(ident)
@@ -1795,6 +1800,40 @@ class App(WritingIntelligence, tk.Tk):
                   "whenever it changes.")
 
     # -- map ------------------------------------------------------------
+    def _render_maps_group(self) -> None:
+        """Give the binder's Maps folder a clear first action, even when empty."""
+        self.current_scene_id = ""
+        from .. import mapmaker
+
+        maps = mapmaker.list_maps(self.project.folder("maps"))
+        count = len(maps)
+        summary = f"{count} saved map file" + ("s" if count != 1 else "")
+        lines = [
+            summary,
+            "",
+            "Open Map Maker to draw a new map or work on an existing one.",
+            "Your maps stay in this novel's Maps folder.",
+            "",
+        ]
+        if maps:
+            lines.append("Select a map in the binder to see its details, or "
+                         "double-click it to open it directly.")
+        else:
+            lines.append("No maps yet. The Map Maker offers a starter "
+                         "coastline or a blank canvas.")
+        self._show_detail("Maps", "\n".join(lines), [
+            ("Open Map Maker", self.cmd_map_editor),
+            ("Show Folder", self.cmd_reveal_selected),
+        ])
+        self.centre_meta.configure(text=summary)
+        self.inspector.clear()
+        self._form = None
+        form = Form(self.inspector.body, self.lexicon)
+        form.heading("Worldbuilding")
+        form.readonly("Saved map files", str(count))
+        form.hint("Maps are saved separately from the manuscript. "
+                  "Exported map documents appear in this binder folder.")
+
     def _render_map(self, relative: str) -> None:
         self.current_scene_id = ""
         from .. import mapmaker
