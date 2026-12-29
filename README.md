@@ -27,10 +27,7 @@ one desktop tool that never asks you to sign in.
 
 **[Download NovelForge](https://goodbyte-studio.github.io/NovelForge/download/)** for Windows x64, macOS 15 (Apple silicon or Intel), or Ubuntu 22.04 x64. No separate Python installation is required. See the [platform instructions](#requirements) or the [latest verified release](https://github.com/goodbyte-studio/NovelForge/releases/latest).
 
-**Development source (not in the current v2.5.0 release):** map display renames
-keep the original saved file path. Conflicting names/IDs are rejected, and a
-failed save keeps the map open and dirty. Reviewed Windows Tk and platform
-package checks passed in [CI 52456566658](https://github.com/goodbyte-studio/NovelForge/actions/runs/52456566658).
+**Map reliability (2.5.1 source):** saved map display renames keep their original file path. Conflicting names/IDs are refused; failed saves keep the map open and dirty. Select **Maps** in the binder for its count and a direct Open Map Maker action. The [latest verified release](https://github.com/goodbyte-studio/NovelForge/releases/latest) is the authority for available downloads.
 
 Desktop review: the manuscript is given more width; use **Hide/Show Binder**
 and **Hide/Show Inspector** as needed. On a narrow laptop window the two side panels
@@ -403,6 +400,7 @@ the story bible, and in the dependency map.
 
 ## Maps  (Ctrl+M)
 
+Select **Maps** in the binder, then **Open Map Maker**, or use Ctrl+M.
 A drawing tool for the world in your head. Continents, kingdoms, city plans,
 dungeons, treasure maps.
 
@@ -801,9 +799,9 @@ word count read in.
 
 Native packages contain the runtime and dependencies. Download the exact package for your CPU and OS from the official release:
 
-- Windows x64: `NovelForge-2.5.0-Windows-x64.exe` or ZIP. The portable app stores Projects and preferences beside the EXE.
-- macOS 15: `NovelForge-2.5.0-macOS15-arm64.zip` for Apple Silicon, or `NovelForge-2.5.0-macOS15-x64.zip` for Intel. Extract with Archive Utility. The .app is not Apple Developer-signed or notarized and may be blocked; do not disable macOS security protections. Data lives in `~/Library/Application Support/NovelForge/`.
-- Linux x64: `NovelForge-2.5.0-Linux-x64-Ubuntu22.04.tar.gz`. Extract and run `NovelForge/NovelForge` on a graphical desktop. Built against Ubuntu 22.04; older distributions and other architectures are not verified. Data lives in `$XDG_DATA_HOME/NovelForge/` or `~/.local/share/NovelForge/`.
+- Windows x64: `NovelForge-<version>-Windows-x64.exe` or ZIP. The portable app stores Projects and preferences beside the EXE.
+- macOS 15: `NovelForge-<version>-macOS15-arm64.zip` for Apple Silicon, or `NovelForge-<version>-macOS15-x64.zip` for Intel. Extract with Archive Utility. The .app is not Apple Developer-signed or notarized and may be blocked; do not disable macOS security protections. Data lives in `~/Library/Application Support/NovelForge/`.
+- Linux x64: `NovelForge-<version>-Linux-x64-Ubuntu22.04.tar.gz`. Extract and run `NovelForge/NovelForge` on a graphical desktop. Built against Ubuntu 22.04; older distributions and other architectures are not verified. Data lives in `$XDG_DATA_HOME/NovelForge/` or `~/.local/share/NovelForge/`.
 
 Move or copy a complete project folder with backups, then open it with File → Open Novel. Source-code users need Python, Tkinter and the following dependencies.
 
