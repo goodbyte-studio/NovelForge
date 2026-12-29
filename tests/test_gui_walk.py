@@ -463,6 +463,79 @@ class WritingFlow(unittest.TestCase):
         self.select(self.scene("A Stranger at the Gate"))
         self.assertIn("A sentence typed in the test.", app.editor.get_value())
 
+    def test_new_chapter_writes_exports_and_reopens_from_maps_folder(self):
+        from novelforge import mapmaker
+        from novelforge.ui.mapeditor import MapEditor
+
+        app = self.app
+        chapter_title = "A lantern in the flooded orchard"
+        scene_title = "The glass ferry"
+        prose = ("Mara set the lantern on the ferry rail. "
+                 "Under the pale water, the orchard bells rang once.")
+        with mock.patch.object(dialogs.TextPrompt, "show", return_value=chapter_title):
+            app.cmd_add_chapter()
+        self.box.pump(0.4)
+        chapter = next(c for c in app.project.data.chapters if c.title == chapter_title)
+        self.assertEqual(app.selection_kind, "chapter")
+        self.assertEqual(app.selection_id, chapter.id)
+        with mock.patch.object(dialogs.TextPrompt, "show", return_value=scene_title):
+            app.cmd_add_scene()
+        self.box.pump(0.4)
+        scene = next(s for s in app.project.data.scenes_in(chapter.id)
+                     if s.title == scene_title)
+        self.select(scene)
+        app.editor.text.insert("end", prose)
+        self.box.pump(0.4)
+        self.assertEqual(app.status._save_state, "dirty")
+
+        # A writer leaving the manuscript for worldbuilding saves as usual.
+        folder = app.project.folder("maps")
+        count_before = len(mapmaker.list_maps(folder))
+        map_path = mapmaker.save_map(folder, mapmaker.GameMap(name="Flooded Orchard"))
+        app.refresh_tree()
+        app.tree.selection_set("group:maps")
+        self.box.pump(0.4)
+        self.assertEqual(app.centre_title.cget("text"), "Maps")
+        count = count_before + 1
+        self.assertEqual(app.centre_meta.cget("text"),
+                         f"{count} saved map file" + ("s" if count != 1 else ""))
+        self.assertIn(prose, docxio.read_prose(app.project.abs(scene.docx)))
+        button = next(w for w in app.detail_buttons.winfo_children()
+                      if w.cget("text") == "Open Map Maker")
+        button.invoke()
+        self.box.pump(0.4)
+        makers = [w for w in app.winfo_children() if isinstance(w, MapEditor)]
+        self.assertTrue(makers, "The Maps group did not open the actual Map Maker")
+        for maker in makers:
+            maker.destroy()
+
+        map_iid = f"mapfile:{app.project.rel(map_path)}"
+        app.tree.selection_set(map_iid)
+        self.box.pump(0.3)
+        app.on_tree_double()
+        self.box.pump(0.3)
+        makers = [w for w in app.winfo_children() if isinstance(w, MapEditor)]
+        self.assertTrue(makers)
+        self.assertEqual(makers[-1].map_file, map_path)
+        for maker in makers:
+            maker.destroy()
+
+        app.cmd_export_text()
+        app.cmd_compile(quick=True)
+        self.box.pump(0.3)
+        exports = list(app.project.folder("compiled").glob("* - Manuscript.txt"))
+        self.assertEqual(len(exports), 1)
+        self.assertIn(prose, exports[0].read_text(encoding="utf-8"))
+        self.assertTrue(app.project.compiled_path.is_file())
+        from docx import Document
+        self.assertIn(prose, "\n".join(p.text for p in Document(app.project.compiled_path).paragraphs))
+        root = app.project.root
+        app.load_project(root)
+        self.box.pump(0.5)
+        self.select(self.scene(scene_title))
+        self.assertIn(prose, app.editor.get_value())
+        self.assertTrue(map_path.exists())
+
     def test_autosave_writes_without_being_asked(self):
         app = self.app
         scene = self.scene("The Warden's Price")
