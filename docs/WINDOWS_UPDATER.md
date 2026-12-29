@@ -51,6 +51,11 @@ bypass or elevation is attempted.
   updater gate in [CI 51694831145](https://github.com/goodbyte-studio/NovelForge/actions/runs/51694831145),
   preserving synthetic manuscript and settings. The v2.5.0 native package,
   helper and rollback review separately passed [CI 51693357813](https://github.com/goodbyte-studio/NovelForge/actions/runs/51693357813).
-  This documents that specific tested two-release transition; future releases
-  require their own exact-package acceptance. The Windows builds are still
-  unsigned, and the macOS packages are not notarized.
+- The exact official Windows v2.5.0 to v2.5.1 transition passed the native
+  [public updater acceptance test 52464184282](https://github.com/goodbyte-studio/NovelForge/actions/runs/52464184282).
+  The test used the published older EXE, the real official HTTPS release and
+  checksum, both consent dialogs, the frozen replacement helper and restart.
+  The synthetic DOCX manuscript and settings remained unchanged; the previous
+  executable was retained. This is a CI test, not a test on every physical PC.
+- Future releases require their own exact-package acceptance. The Windows
+  builds are unsigned, and macOS packages are not notarized.
