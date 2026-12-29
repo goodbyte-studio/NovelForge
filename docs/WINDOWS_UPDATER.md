@@ -47,5 +47,10 @@ bypass or elevation is attempted.
   and settings, update from the older release, confirm the title/version
   changes and those file contents remain intact, then exercise an invalid
   checksum and a blocked replacement. Do not target a user's real folder.
-- Unsigned downloadable builds and lack of a second confirmed release must
-  be reported as limitations; a mock test is not proof of a live update.
+- The exact published Windows v2.4.0 to v2.5.0 transition passed the real
+  updater gate in [CI 51694831145](https://github.com/goodbyte-studio/NovelForge/actions/runs/51694831145),
+  preserving synthetic manuscript and settings. The v2.5.0 native package,
+  helper and rollback review separately passed [CI 51693357813](https://github.com/goodbyte-studio/NovelForge/actions/runs/51693357813).
+  This documents that specific tested two-release transition; future releases
+  require their own exact-package acceptance. The Windows builds are still
+  unsigned, and the macOS packages are not notarized.
