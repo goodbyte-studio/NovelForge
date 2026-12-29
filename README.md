@@ -14,11 +14,10 @@ database you hope to export from someday.**
 [![Support this project](https://img.shields.io/badge/Support-Donate-ff69b4.svg)](#support-novelforge)
 [![Website](https://img.shields.io/badge/website-NovelForge-6e3a22.svg)](https://goodbyte-studio.github.io/NovelForge/)
 
-Every single thing NovelForge creates — every scene, every character sheet,
-every map — is a real Microsoft Word document sitting in a folder on your own
-disk. Nothing is uploaded, there is no account, and it works with the network
-unplugged. If NovelForge vanished tomorrow, your novel would still be sitting
-there in Word format, exactly as readable as it is today.
+Your manuscript and character documents live in ordinary Word files on your
+own disk. Editable maps are saved locally as JSON, with PNG and SVG export
+options. Nothing is uploaded, no account is required, and writing works offline.
+Your Word manuscript remains readable outside NovelForge.
 
 It bundles what a novelist otherwise pieces together from five different
 apps — a Scrivener-style binder and corkboard, nine outline frameworks, a
@@ -27,6 +26,11 @@ maker with one-click procedural worlds, and offline prose diagnostics — into
 one desktop tool that never asks you to sign in.
 
 **[Download NovelForge](https://goodbyte-studio.github.io/NovelForge/download/)** for Windows x64, macOS 15 (Apple silicon or Intel), or Ubuntu 22.04 x64. No separate Python installation is required. See the [platform instructions](#requirements) or the [latest verified release](https://github.com/goodbyte-studio/NovelForge/releases/latest).
+
+**Development source (not in the current v2.5.0 release):** map display renames
+keep the original saved file path. Conflicting names/IDs are rejected, and a
+failed save keeps the map open and dirty. Reviewed Windows Tk and platform
+package checks passed in [CI 52456566658](https://github.com/goodbyte-studio/NovelForge/actions/runs/52456566658).
 
 Desktop review: the manuscript is given more width; use **Hide/Show Binder**
 and **Hide/Show Inspector** as needed. On a narrow laptop window the two side panels
