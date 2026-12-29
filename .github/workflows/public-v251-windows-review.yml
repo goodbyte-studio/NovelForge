@@ -1,0 +1,44 @@
+name: Public v2.5.0 to v2.5.1 Windows updater acceptance
+on:
+  push:
+    branches: [review/public-v251-updater]
+permissions:
+  contents: read
+jobs:
+  actual-public-update:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          architecture: x64
+      - run: python -m pip install -r requirements.txt
+      - name: Download and independently verify the existing public Windows EXE and manifests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $oldDir = Join-Path $env:RUNNER_TEMP "novelforge-public-2.5.0"
+          New-Item -ItemType Directory -Force $oldDir | Out-Null
+          $manifest = Join-Path $oldDir "SHA256SUMS.txt"
+          $oldExe = Join-Path $oldDir "NovelForge-2.5.0-Windows-x64.exe"
+          $release = "https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.0"
+          Invoke-WebRequest -Uri "$release/SHA256SUMS.txt" -OutFile $manifest
+          if ((Get-FileHash $manifest -Algorithm SHA256).Hash.ToLower() -ne "71a1d867c427fd8200a49cbfda29c96d52cd1732e31c8de69b42b67ba60e9c63") { throw "Historical release manifest changed" }
+          $matches = @(Get-Content $manifest | Where-Object { $_ -match '^([a-fA-F0-9]{64})\s+\*?NovelForge-2\.5\.0-Windows-x64\.exe$' })
+          if ($matches.Count -ne 1) { throw "No unique official old executable hash" }
+          $oldHash = ($matches[0] -split '\s+')[0].ToLower()
+          Invoke-WebRequest -Uri "$release/NovelForge-2.5.0-Windows-x64.exe" -OutFile $oldExe
+          if ((Get-FileHash $oldExe -Algorithm SHA256).Hash.ToLower() -ne $oldHash) { throw "Historical executable checksum mismatch" }
+          $newManifest = Join-Path $oldDir "v251-SHA256SUMS.txt"
+          Invoke-WebRequest -Uri "https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.1/SHA256SUMS.txt" -OutFile $newManifest
+          $matches = @(Get-Content $newManifest | Where-Object { $_ -match '^([a-fA-F0-9]{64})\s+\*?NovelForge-2\.5\.1-Windows-x64\.exe$' })
+          if ($matches.Count -ne 1) { throw "No unique official new executable hash" }
+          $newHash = ($matches[0] -split '\s+')[0].ToLower()
+          if ($newHash -ne "c873b7af43a8e0e5d16c97171c1d1b783deeac11100df04b9b25a0da0b6c510f") { throw "Published 2.5.1 EXE digest differs from the tested artifact" }
+          "NF_PUBLIC_OLD=$oldExe" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "NF_PUBLIC_NEW_SHA=$newHash" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "Verified old EXE SHA256 $oldHash. Public new expected SHA256 $newHash."
+      - name: Real packaged old GUI checks release, downloads through production network, installs and restarts
+        run: python -u -m tools.packaging.review_public_v251_update
