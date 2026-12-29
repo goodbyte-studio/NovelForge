@@ -4,8 +4,7 @@
 
 # NovelForge
 
-**A local novel-writing studio that writes real Word documents, not a
-database you hope to export from someday.**
+**A local writing studio that saves manuscript scenes as ordinary Word documents.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform: Desktop](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-555555.svg)](#requirements)
@@ -19,15 +18,11 @@ own disk. Editable maps are saved locally as JSON, with PNG and SVG export
 options. Nothing is uploaded, no account is required, and writing works offline.
 Your Word manuscript remains readable outside NovelForge.
 
-It bundles what a novelist otherwise pieces together from five different
-apps — a Scrivener-style binder and corkboard, nine outline frameworks, a
-timeline, a continuity checker that reads your actual prose, a fantasy map
-maker with one-click procedural worlds, and offline prose diagnostics — into
-one desktop tool that never asks you to sign in.
+Write in the manuscript editor, organize scenes in the binder or corkboard, and use nine outline frameworks, a timeline, a continuity checker, editable fantasy maps and offline prose diagnostics. No account is needed.
 
 **[Download NovelForge](https://goodbyte-studio.github.io/NovelForge/download/)** for Windows x64, macOS 15 (Apple silicon or Intel), or Ubuntu 22.04 x64. No separate Python installation is required. See the [platform instructions](#requirements) or the [latest verified release](https://github.com/goodbyte-studio/NovelForge/releases/latest).
 
-**Map reliability (2.5.1 source):** saved map display renames keep their original file path. Conflicting names/IDs are refused; failed saves keep the map open and dirty. Select **Maps** in the binder for its count and a direct Open Map Maker action. The [latest verified release](https://github.com/goodbyte-studio/NovelForge/releases/latest) is the authority for available downloads.
+**Map reliability in version 2.5.1:** saved map display renames keep their original file path. Conflicting names/IDs are refused; failed saves keep the map open and dirty. Select **Maps** in the binder for its count and a direct Open Map Maker action. The [latest verified release](https://github.com/goodbyte-studio/NovelForge/releases/latest) is the authority for available downloads.
 
 Desktop review: the manuscript is given more width; use **Hide/Show Binder**
 and **Hide/Show Inspector** as needed. On a narrow laptop window the two side panels
@@ -84,7 +79,7 @@ new text file without modifying your manuscript. See the
 
 ### While you write
 
-- Real `.docx` files, one per scene — open and edit in Word or in-app, either direction, always in sync
+- Ordinary `.docx` files, one per scene. Edit them in Word or NovelForge; the editor checks for external changes before saving to avoid overwriting them.
 - Focus mode, distraction-free mode, ghost mode (hides your text as you type, for perfectionists), typewriter scrolling, sprint timer
 - Live spelling/grammar marks and completion, tuned to *your* manuscript's names and invented words, not a generic dictionary
 
@@ -100,7 +95,7 @@ new text file without modifying your manuscript. See the
 
 - The **story graph** (Ctrl+G): mines your actual prose for character/place/object mentions and builds a living map of who was where, cross-checked against a 15-point continuity checker
 - "What depends on this scene?" — see what breaks before you delete something
-- One-click **Story Bible** generation, always current because it's built from the manuscript itself
+- Generate a Word **Story Bible** from your current project; regenerate it after changes.
 - Idea inbox that suggests where a stray thought belongs, by matching it against your own scenes and characters
 
 ### Maps and worldbuilding
@@ -341,8 +336,7 @@ A question box that answers from your own book:
 - …or any word, which falls back to a full-text search
 
 **This is not a chatbot and there is no AI in it.** It recognises the shapes of
-question a story map can actually answer and looks them up. That means it cannot
-invent a fact, never needs the internet, and answers instantly.
+question a story map can actually answer and looks them up. It looks up project information locally. Matches can be incomplete or inaccurate, so check the source scene when a detail matters.
 
 ### Story bible, in one click
 
@@ -351,9 +345,7 @@ glance, every character with their full sheet and first/last appearance, every
 location, item, faction and thread, who knows whom, your structure and beats,
 every chapter and scene with synopses, the chronology, and your research index.
 
-Generated from the manuscript itself, so it is never out of date. Regenerate it
-any time — it is written whole each time and holds nothing your project does not
-already hold.
+The generated document is a snapshot of the project when you run the command. Regenerate it after changes; it is rebuilt from the existing manuscript and reference sheets.
 
 ---
 
