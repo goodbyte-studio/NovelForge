@@ -2,7 +2,7 @@
 
 > NovelForge is a free, open-source novel-writing studio for Windows, macOS and Linux. Every scene, character sheet and map it creates is a real Microsoft Word (.docx) file in a folder on your own disk. It has a binder and corkboard, nine outline frameworks, a timeline, a story graph that checks continuity, a procedural fantasy map maker and offline prose diagnostics. There is no account, no cloud, no subscription, no telemetry and no generative AI.
 
-This file is the readable text of every page on https://goodbyte-studio.github.io/NovelForge/, generated from the site itself (version 2.5.0, 2026-12-25).
+This file is the readable text of every page on https://goodbyte-studio.github.io/NovelForge/, generated from the site itself (version 2.5.1, 2026-12-29).
 
 
 ---
@@ -715,7 +715,7 @@ Figure 6. Actual 2.5.0 Windows capture of the story graph.
 
 ## Create an illustrated fantasy map
 
-- Choose Planning → Map Maker... (Ctrl+M). Select a map or create one inside the current project.
+- In 2.5.1, select Maps in the binder, then Open Map Maker; the folder shows the saved map count. You can also choose Planning → Map Maker... (Ctrl+M). Select a map or create one inside the current project. Saved map renames change the display title without removing the original file.
 - For a quick world, use Surprise Me. Use Generate... instead when you want to choose the preset, size, seed and counts. A seed helps reproduce generated results. Keep the saved map itself for subsequent hand edits.
 - Use the tool rail and palette: Select for editing, Draw terrain for shapes and lines, Freehand for an organic outline, Pin for a settlement or landmark, Label for names, Erase for removal and Pan for navigation. Select the terrain, pin type and active layer before drawing.
 - For a coast, choose Freehand and Land/coast, then draw a closed landmass. Use a mountain-range or river line for linear features. Add location pins, edit their names and use layers to keep geography and borders separate.
@@ -908,17 +908,17 @@ It is free and there is no account to create. You can walk away with your files 
 <!-- Source: https://goodbyte-studio.github.io/NovelForge/download/ -->
 
 [Home](https://goodbyte-studio.github.io/NovelForge/)/Download
-Version 2.5.0 · Desktop
+Version 2.5.1 · Desktop
 
 # Download NovelForge for Windows, macOS and Linux
 
 Portable, open-source novel writing software. No account, no subscription, and no separate Python installation for the packaged desktop builds. Select the release built for your system.
 
-[Download Windows EXE ↓](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.0/NovelForge-2.5.0-Windows-x64.exe)
-[Portable ZIP](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.0/NovelForge-2.5.0-Windows-x64.zip)
-[Release notes](https://github.com/goodbyte-studio/NovelForge/releases/tag/v2.5.0)
+[Download Windows EXE ↓](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.1/NovelForge-2.5.1-Windows-x64.exe)
+[Portable ZIP](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.1/NovelForge-2.5.1-Windows-x64.zip)
+[Release notes](https://github.com/goodbyte-studio/NovelForge/releases/tag/v2.5.1)
 
-[SHA-256 checksums](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.0/SHA256SUMS.txt) · MIT licence · Review platform notes below
+[SHA-256 checksums](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.1/SHA256SUMS.txt) · MIT licence · Review platform notes below
 
 Choose your platform
 
@@ -928,19 +928,19 @@ Choose your platform
 
 64-bit Windows 10 and 11. Portable, unsigned, with no installer.
 
-[Windows EXE](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.0/NovelForge-2.5.0-Windows-x64.exe)[ZIP](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.0/NovelForge-2.5.0-Windows-x64.zip)
+[Windows EXE](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.1/NovelForge-2.5.1-Windows-x64.exe)[ZIP](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.1/NovelForge-2.5.1-Windows-x64.zip)
 
 ### macOS 15
 
 Choose Apple Silicon or Intel. These .app bundles are not Apple Developer-signed or notarized; macOS may block them. Do not disable security protections.
 
-[Apple Silicon](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.0/NovelForge-2.5.0-macOS15-arm64.zip)[Intel Mac](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.0/NovelForge-2.5.0-macOS15-x64.zip)
+[Apple Silicon](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.1/NovelForge-2.5.1-macOS15-arm64.zip)[Intel Mac](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.1/NovelForge-2.5.1-macOS15-x64.zip)
 
 ### Linux x64
 
 Built against Ubuntu 22.04 x86_64. A working graphical desktop is required. Older distributions and other architectures are unverified.
 
-[Linux archive](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.0/NovelForge-2.5.0-Linux-x64-Ubuntu22.04.tar.gz)
+[Linux archive](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.1/NovelForge-2.5.1-Linux-x64-Ubuntu22.04.tar.gz)
 
 Native packages contain Python and the required libraries. The exact tested targets are listed above; compatibility outside them is not guaranteed.
 
@@ -986,14 +986,14 @@ Choose Help → Check for Updates to look up the latest stable release. There is
 
 ## Checking the download
 
-The Windows executable is unsigned, so Windows may show a SmartScreen warning. Mac application bundles are not notarized and may be blocked by macOS. Do not disable operating-system protections. Download only from the official GitHub release and compare the SHA-256 hash with [the published checksums](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.0/SHA256SUMS.txt). In PowerShell, run:
-Get-FileHash .\NovelForge-2.5.0-Windows-x64.exe -Algorithm SHA256
+The Windows executable is unsigned, so Windows may show a SmartScreen warning. Mac application bundles are not notarized and may be blocked by macOS. Do not disable operating-system protections. Download only from the official GitHub release and compare the SHA-256 hash with [the published checksums](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.1/SHA256SUMS.txt). In PowerShell, run:
+Get-FileHash .\NovelForge-2.5.1-Windows-x64.exe -Algorithm SHA256
 
 On Mac use shasum -a 256 <archive>; on Linux use sha256sum <archive>. A matching hash verifies file integrity, not publisher identity. If you are unsure about the warning or the hash differs, do not run the file.
 
 ## Prefer the source code?
 
-Get the [release source ZIP](https://github.com/goodbyte-studio/NovelForge/releases/tag/v2.5.0), extract it, install Python 3.13 or newer from [python.org](https://www.python.org/downloads/), and double-click Write.bat on Windows. On Mac/Linux use a working Tkinter installation, install requirements with python -m pip install -r requirements.txt, then run python -m novelforge. The source remains available under the MIT licence.
+Get the [release source ZIP](https://github.com/goodbyte-studio/NovelForge/releases/tag/v2.5.1), extract it, install Python 3.13 or newer from [python.org](https://www.python.org/downloads/), and double-click Write.bat on Windows. On Mac/Linux use a working Tkinter installation, install requirements with python -m pip install -r requirements.txt, then run python -m novelforge. The source remains available under the MIT licence.
 
 ## Troubleshooting
 
@@ -1007,7 +1007,7 @@ There is no installer to remove. Back up and move your project and settings file
 
 Free, offline, and built for writing.
 
-[Download Windows EXE ↓](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.0/NovelForge-2.5.0-Windows-x64.exe)[Read the FAQ](https://goodbyte-studio.github.io/NovelForge/faq/)
+[Download Windows EXE ↓](https://github.com/goodbyte-studio/NovelForge/releases/download/v2.5.1/NovelForge-2.5.1-Windows-x64.exe)[Read the FAQ](https://goodbyte-studio.github.io/NovelForge/faq/)
 
 ---
 
@@ -1110,7 +1110,17 @@ Changelog
 
 # What is new in NovelForge
 
-Every release, newest first. Your novels and Word documents are never changed by an upgrade; releases change the program, not your files. Latest release: [v2.5.0](https://github.com/goodbyte-studio/NovelForge/releases/tag/v2.5.0). For its official notes and all downloads, see [GitHub Releases](https://github.com/goodbyte-studio/NovelForge/releases).
+Every release, newest first. Your novels and Word documents are never changed by an upgrade; releases change the program, not your files. Latest release: [v2.5.1](https://github.com/goodbyte-studio/NovelForge/releases/tag/v2.5.1). For its official notes and all downloads, see [GitHub Releases](https://github.com/goodbyte-studio/NovelForge/releases).
+
+## Version 2.5.1
+
+Released 2026-12-29
+
+Safer saved maps and a clearer route into worldbuilding.
+
+- Display renames keep a saved map's original file and ID. Conflicting names and duplicate map IDs are refused.
+- Failed saves or deletions keep the original map open; closing after a failed save is refused.
+- The Maps binder shows the saved count and a direct Open Map Maker action, without changing the writing workspace.
 
 ## Version 2.5.0
 
