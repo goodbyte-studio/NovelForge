@@ -472,13 +472,17 @@ class WritingFlow(unittest.TestCase):
         scene_title = "The glass ferry"
         prose = ("Mara set the lantern on the ferry rail. "
                  "Under the pale water, the orchard bells rang once.")
-        with mock.patch.object(dialogs.TextPrompt, "show", return_value=chapter_title):
+        # Stub the modal factory, not just show(): constructing a real
+        # dialog would acquire a Tk grab that a mocked show() never releases.
+        with mock.patch.object(dialogs, "TextPrompt") as prompt:
+            prompt.return_value.show.return_value = chapter_title
             app.cmd_add_chapter()
         self.box.pump(0.4)
         chapter = next(c for c in app.project.data.chapters if c.title == chapter_title)
         self.assertEqual(app.selection_kind, "chapter")
         self.assertEqual(app.selection_id, chapter.id)
-        with mock.patch.object(dialogs.TextPrompt, "show", return_value=scene_title):
+        with mock.patch.object(dialogs, "TextPrompt") as prompt:
+            prompt.return_value.show.return_value = scene_title
             app.cmd_add_scene()
         self.box.pump(0.4)
         scene = next(s for s in app.project.data.scenes_in(chapter.id)
